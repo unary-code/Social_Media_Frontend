@@ -1,4 +1,6 @@
 import { slog } from "./slog";
+import { View, LoginEvent } from "./view";
+import { Model } from "./model";
 
 /**
  * Declare names and types of environment variables.
@@ -12,44 +14,35 @@ declare const process: {
 };
 
 /**
- * Inital entry to point of the application.
+ * Initial entry to point of the application.
  */
 function main(): void {
   slog.info("Using database", [
     "database",
     `${process.env.DATABASE_HOST}${process.env.DATABASE_PATH}`,
   ]);
+  
+  const model = new Model(process.env.DATABASE_HOST);
+  const view = new View();
+
+  loginEventListen(model, view);
 }
 
-// Maybe move this stuff into View()?
-function login(): void {
-    // Login button
-    const loginButton = document.querySelector("#Login");
-    const userInput = document.querySelector("#Username");
-
-    // Confirm the elements are the expected types
-    if (!(loginButton instanceof HTMLButtonElement)) {
-      console.log("Login is not a button:", loginButton)
-      return;
-    }
-
-    // Confirm the elements are the expected types
-    if (!(userInput instanceof HTMLInputElement)) {
-      console.log("Username is not an input:", userInput)
-      return;
-    }
-    
-    // Handle clicks on "login" button
-    loginButton.addEventListener("click", (event: MouseEvent) => {
-      // TODO: validate the user input?
-      var newUser = userInput.value
-      
-    });
-    
+function loginEventListen(model: Model, view: View): void {
+    // Handle events from view
+    document.addEventListener(
+      "loginEvent",
+      function (evt: CustomEvent<LoginEvent>) {
+        console.log("loginEvent", evt);
+        model.loginNewUser(evt.detail.username, process.env.AUTH_PATH)
+        .then(() => {
+          view.loginUpdate();
+        })
+      }
+    );
 }
 
 /* Register event handler to run after the page is fully loaded. */
 document.addEventListener("DOMContentLoaded", () => {
   main();
-  login();
 });
