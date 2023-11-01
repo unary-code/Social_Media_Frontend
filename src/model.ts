@@ -1,7 +1,11 @@
+import { slog } from "./slog";
 
 function typedFetch<T>(url: string, options?: RequestInit): Promise<T> {
     return fetch(url, options).then((response: Response) => {
+        slog.info("typedFetch returned. Processing response");
+
         if (!response.ok) {
+            slog.info("typedFetch: response returned error");
             throw new Error(response.statusText);
         }
 
@@ -31,8 +35,11 @@ export class Model {
         const options = {
             method: "POST",
             body: `{"username": "${username}"}`,
+            headers: {
+                "Content-Type": "application/json",
+            },
         };
-        const authUrl = this.url + auth_path;
+        const authUrl = this.url + "/" + auth_path;
         return typedFetch<string>(authUrl, options);
     }
 }

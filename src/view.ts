@@ -9,7 +9,7 @@ declare global {
     interface DocumentEventMap {
       loginEvent: CustomEvent<LoginEvent>;
     }
-  }
+}
 
 export class View {
     constructor() {
@@ -30,64 +30,31 @@ export class View {
         }
         
         // Handle clicks on "login" button
-        loginButton.addEventListener("click", (event: MouseEvent) => {
-        // TODO: validate the user input?
-        var newUser = userInput.value;
+        loginButton.addEventListener("click", async (event: MouseEvent) => {
+            event.preventDefault();
 
-        // Send a login event to main.ts, which will call login for OwlDB.
-        const newLoginEvent = new CustomEvent("loginEvent", {
-            detail: { username: newUser },
-        });
-        document.dispatchEvent(newLoginEvent);
-        
-        // TODO: Check to see if the username (newUser) exists in the database?
-        // If the username does not exist, then we should display a message
-        // on the website that says that the user does not exist.
+            // TODO: validate the user input?
+            slog.info("loginButtonListener: beginning");
+            var newUser = userInput.value;
 
-        // TODO: If the username does exist, then we should update the website
-        // to show the workspaces of the user.
+            slog.info("loginButtonListener: creating and sending loginEvent");
+            // Send a login event to main.ts, which will call login for OwlDB.
+            const newLoginEvent = new CustomEvent("loginEvent", {
+                detail: { username: newUser },
+            });
+            document.dispatchEvent(newLoginEvent);
+            
+            // TODO: Check to see if the username (newUser) exists in the database?
+            // If the username does not exist, then we should display a message
+            // on the website that says that the user does not exist.
+
+            // TODO: If the username does exist, then we should update the website
+            // to show the workspaces of the user.
         });
     }
 
     loginUpdate(): void {
-        slog.info("login success");
+        // need to update the UI in this method
+        slog.info("loginUpdate() beginning");
     }
 }
-
-// function login(): void {
-//     // Login button
-//     const loginButton = document.querySelector("#Login");
-//     const userInput = document.querySelector("#Username");
-
-//     // Confirm the elements are the expected types
-//     if (!(loginButton instanceof HTMLButtonElement)) {
-//     console.log("Login is not a button:", loginButton)
-//     return;
-//     }
-
-//     // Confirm the elements are the expected types
-//     if (!(userInput instanceof HTMLInputElement)) {
-//     console.log("Username is not an input:", userInput)
-//     return;
-//     }
-    
-//     // Handle clicks on "login" button
-//     loginButton.addEventListener("click", (event: MouseEvent) => {
-//     // TODO: validate the user input?
-//     var newUser = userInput.value;
-
-//     // Send a login event to main.ts, which will call login for OwlDB.
-//     const newLoginEvent = new CustomEvent("loginEvent", {
-//         detail: { username: newUser },
-//     });
-//     document.dispatchEvent(newLoginEvent);
-    
-//     // TODO: Check to see if the username (newUser) exists in the database?
-//     // If the username does not exist, then we should display a message
-//     // on the website that says that the user does not exist.
-
-//     // TODO: If the username does exist, then we should update the website
-//     // to show the workspaces of the user.
-//     });
-    
-// }

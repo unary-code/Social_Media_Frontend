@@ -21,25 +21,26 @@ function main(): void {
     "database",
     `${process.env.DATABASE_HOST}${process.env.DATABASE_PATH}`,
   ]);
-  
   const model = new Model(process.env.DATABASE_HOST);
   const view = new View();
+  slog.info("Main: instantiated model and view");
 
-  loginEventListen(model, view);
-}
-
-function loginEventListen(model: Model, view: View): void {
-    // Handle events from view
-    document.addEventListener(
-      "loginEvent",
-      function (evt: CustomEvent<LoginEvent>) {
-        console.log("loginEvent", evt);
-        model.loginNewUser(evt.detail.username, process.env.AUTH_PATH)
-        .then(() => {
-          view.loginUpdate();
-        })
-      }
-    );
+  // Add a listener for loginEvents
+  document.addEventListener(
+    "loginEvent",
+    function (evt: CustomEvent<LoginEvent>) {
+      console.log("loginEvent", evt);
+      model.loginNewUser(evt.detail.username, process.env.AUTH_PATH)
+      .then((response: string) => {
+        view.loginUpdate();
+      }).catch((error) => {
+        console.log(error);
+        // Some type of error handling in the future
+        //view.displayError(error);
+      });
+    }
+  );
+  slog.info("loginEventListen(): finished added listeners");
 }
 
 /* Register event handler to run after the page is fully loaded. */
