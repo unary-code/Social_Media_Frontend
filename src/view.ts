@@ -5,9 +5,14 @@ export type LoginEvent = {
   username: string;
 };
 
+export type CreateWorkspaceEvent = {
+  name: string;
+};
+
 declare global {
   interface DocumentEventMap {
     loginEvent: CustomEvent<LoginEvent>;
+    createWorkspaceEvent: CustomEvent<CreateWorkspaceEvent>;
   }
 }
 
@@ -51,6 +56,17 @@ export class View {
       // TODO: If the username does exist, then we should update the website
       // to show the workspaces of the user.
     });
+
+    const tmpl = document.querySelector("#main-page-template");
+    if (!(tmpl instanceof HTMLTemplateElement)) {
+      // handle error...
+    } else {
+
+      // Clone template for use (pass true for deep clone)
+      const clone = tmpl.content.cloneNode(true);
+
+      document.body.append(clone);
+    }
   }
 
   loginUpdate(): void {

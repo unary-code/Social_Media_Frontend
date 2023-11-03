@@ -1,5 +1,16 @@
 import { slog } from "./slog";
 
+/**
+ * Wrapper around fetch to return a Promise that resolves to the desired
+ * type. This function does not validate whether the response actually
+ * conforms to that type.
+ *
+ * @param url      url to fetch from
+ * @param options  fetch options
+ * @returns        a Promise that resolves to the unmarshaled JSON response
+ * @throws         an error if the fetch fails, there is no response body,
+ *                 or the response is not valid JSON
+ */
 function typedFetch<T>(url: string, options?: RequestInit): Promise<T> {
   return fetch(url, options).then((response: Response) => {
     slog.info("typedFetch returned. Processing response");
@@ -34,10 +45,11 @@ export class Model {
   /**
    * Logs in a new user to the model's given database. Authenticates the user
    * and returns their respective authentication token in JSON format.
-   * @param username a string representing the user's given name
+   * 
+   * @param username  a string that represents the user's given name.
    * @param auth_path a string representing the path to the database's authenticator
-   * @returns type any representing a JSON object that was returned by the database
-   *          after requesting a user authentication.
+   * @returns         a Promise of type any representing a JSON object that was
+   *                  returned by the database after requesting a user authentication
    */
   loginNewUser(username: string, auth_path: string): Promise<any> {
     const options = {
@@ -49,5 +61,106 @@ export class Model {
     };
     const authUrl = this.url + "/" + auth_path;
     return typedFetch<any>(authUrl, options);
+  }
+
+  /**
+   * Creates a document at the given location.
+   * 
+   * @param path  a string that represents the path to the desired document.
+   * @returns     a Promise of type any that represents a JSON object that was returned by the given database.
+   */
+  putDoc(path: string): Promise<any> {
+    const options = {
+      method: "PUT",
+      body: `{""}`,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    };
+    const docUrl = this.url + "/" + path;
+    return typedFetch<any>(docUrl, options);
+  }
+
+  /**
+   * Creates a collection at the given location. 
+   * This collection will always be named "col".
+   *
+   * @param path  a string that represents the path to the document the collection
+   *              should be added to
+   * @returns     a Promise of type any that represents a JSON object that was returned
+   */
+  putCol(path: string): Promise<any> {
+    const options = {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    };
+    // Always names the new collection "col"
+    const colUrl = this.url + "/" + path + "/col/";
+    return typedFetch<any>(colUrl, options);
+  }
+
+  /**
+   * Retrieves a document by calling the given database's GET method.
+   *
+   * @param dbPath   a string that represents the name of database
+   * @param docName  a string that represents the document name
+   * @returns        a Promise of type any that represents a JSON object that was returned
+   */
+  getDoc(dbPath: string, docName: string): Promise<any> {
+    const options = {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    };
+    const docUrl = this.url + "/" + dbPath + "/" + docName;
+    return typedFetch<any>(docUrl, options);
+  }
+
+  /**
+   * Queries a collection to retrieve all its documents by calling the given
+   * database's GET method.
+   *
+   * @param dbPath   a string that represents the name of database
+   * @param colName  a string that represents the collection name
+   * @returns        a Promise of type any that represents a JSON object that was returned
+   */
+  getCol(dbPath: string, colName: string): Promise<any> {
+    const options = {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    };
+    const colUrl = this.url + "/" + dbPath + "/" + colName;
+    return typedFetch<any>(colUrl, options);
+  }
+
+  /**
+   * Creates a document representing a posted message. 
+   * It will have a random name at the given location.
+   * 
+   * @param path is a string representing the path of the document to add the new
+   *             document to.
+   * @param msg is a string representing the post's message.
+   * @param parent is a string representing the post's parent message.
+   * @param reactions is a JSON object representing a map of reactions to reacting users.
+   * @returns type any representing a JSON object that was returned by the given database.
+   */
+  postDoc(path: string, msg: string, parent: string, reactions: any): Promise<any> {
+    const options = {
+      method: "POST",
+      body: `{"msg": "${msg}",
+              "parent": "${parent}",
+              "reactions": "",
+              "extensions": ""}`,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    };
+    const docUrl = this.url + "/col/";
+    return typedFetch<any>(docUrl, options);
   }
 }
