@@ -26,6 +26,7 @@ function main(): void {
   const view = new View();
 
   loginEventListen(model, view);
+  // workspaceEventListen(model, view);
 }
 
 function loginEventListen(model: Model, view: View): void {
@@ -34,10 +35,13 @@ function loginEventListen(model: Model, view: View): void {
       "loginEvent",
       function (evt: CustomEvent<LoginEvent>) {
         console.log("loginEvent", evt);
+
+        
         model.loginNewUser(evt.detail.username, process.env.AUTH_PATH)
         .then(() => {
           view.loginUpdate();
         })
+        
       }
     );
 }

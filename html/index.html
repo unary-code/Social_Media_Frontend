@@ -11,11 +11,110 @@
   </head>
 
   <body>
-    <h1>COMP 318 M3ssag1n8</h1>
-    <form>
-      <label for="Username">Username:</label><br>
-      <input id="Username" name="Username"><br>
-      <button id="Login">Login</button>
-    </form>
+
+
+    <template id="main-page-template">
+      <style>
+        .full-page {
+          display: flex;
+          height: 100vh;
+          flex-direction: column;
+        }
+        .app-page {
+          display: flex;
+          /* height: 100%; */
+          flex-grow: 1;
+          /* does flex-grow: 1; expand the height to take up the rest of the parent container, just like flex: 1 0 auto; */
+          background-color: #bbf;
+        }
+
+        div.header {
+          background-color: #006600;
+          height: 100px;
+          display: flex;
+          align-items: center;
+        }
+        .left-sidebar {
+          /*
+          position: absolute;
+          top: 0;
+          left: 0;
+          height: 100vh;
+          width: 85px;
+          padding: .4rem .8rem;
+          */
+          width: 200px;
+          background-color: #aedcc0;
+        }
+
+        
+        .main-content {
+          /*
+          position: relative;
+          left: 130px;
+          */
+          flex: 1 0 auto;
+          /* height: 100vh; */
+          height: 100%;
+          color: red;
+        }
+
+        li.selected-channel {
+          color: #006600;
+        }
+
+        ul#sidebar-channel-list {
+          list-style-type: none;
+          margin: 0;
+          padding: 0;
+        }
+
+        .sidebar-workspace-name {
+          color: #660033;
+        }
+
+        #owl-logo-image {
+          border: 2px solid black;
+        }
+
+        #header-project-title {
+          font-size: 3em;
+        }
+      </style>
+
+      <div id="full-page-div" class="full-page">
+
+
+    <div id="main-page-header" class="header">
+      <img src="./Owl_Logo_for_Messaging_Project_No_Background.png" alt="Owl Logo" id="owl-logo-image" width="95" height="95"/>
+      <p id="header-project-title">M3ssag1n8</p>
+    </div>
+      <div id="main-page" class="app-page">
+        
+      <div id="main-page-sidebar" class="left-sidebar">
+        <h2 class="sidebar-workspace-name">[INSERT THE NAME OF THE OPEN WORKSPACE]</h2>
+        <ul id="sidebar-channel-list">
+          <li>One</li>
+          <li class="selected-channel">Two</li>
+          <li>Three</li>
+        </ul>
+      </div>
+      <div id="main-page-main-content" class="main-content">
+        hey hi how are you doing? Today is Friday
+        <h1>COMP 318 M3ssag1n8</h1>
+        <form>
+          <label for="Username">Username:</label><br>
+          <input id="Username" name="Username"><br>
+          <button id="Login">Login</button>
+        </form>
+      </div>
+        
+      </div>
+
+    </div>
+      
+      
+    </template>
+    
   </body>
 </html>

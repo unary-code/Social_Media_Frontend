@@ -33,6 +33,7 @@ export class Model {
             body: `{"username": "${username}"}`,
         };
         const authUrl = this.url + auth_path;
+
         return typedFetch<string>(authUrl, options);
     }
 }
