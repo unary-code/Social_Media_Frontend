@@ -26,6 +26,19 @@ function main(): void {
     `${process.env.DATABASE_HOST}${process.env.DATABASE_PATH}`,
   ]);
 
+  let selectedWorkspaceName: string = "COMP 318";
+  let selectedChannelName: string = "Project 1";
+
+
+  // WE NEED TO DO A GET REQUEST to get ALL THE WORKSPACES IN THE ENTIRE DATABASE,
+  // then update the variable workspaceNames to be this.
+  let workspaceNames: workspaceNameType[] = [
+  {
+  name: "COMP 318", channelNames: [{name: "Project 1"}, {name: "Project 2"}, {name: "Tutorials"}]
+  },
+  {
+  name: "stat", channelNames: [{name: "Lasso Regression"}, {name: "Ridge Regression"}, {name: "Polynomial Regression"}]
+  }]
   // Instantiate a view and model, using the given database host in .env
   const model = new Model(process.env.DATABASE_HOST);
   const view = new View();
@@ -49,7 +62,7 @@ function main(): void {
             slog.info("LoginEvent: Failed to validate response.");
             console.log(ajv.errors);
             throw new Error(
-              "Internal Server Error: could not validate JSON object",
+              `internal server error: could not validate JSON object`
             );
           }
           // Update the user's authentication token
@@ -57,7 +70,7 @@ function main(): void {
             auth_token = response.token;
           } else {
             slog.info("LoginEvent: response token is undefined.");
-            throw new Error("model database returned empty JSON object");
+            throw new Error(`model database returned empty JSON object`);
           }
           console.log(auth_token);
           // Update the UI
@@ -71,11 +84,11 @@ function main(): void {
     },
   );
 
-  // Add a listener for CreateWorkspaceEvent
+  //Add a listener for CreateWorkspaceEvent
   // document.addEventListener(
-  //   "loginEvent",
+  //   "createWorkspaceEvent",
   //   function (evt: CustomEvent<CreateWorkspaceEvent>) {
-  //     console.log("loginEvent", evt);
+  //     console.log("createWorkspaceEvent", evt);
   //     model
   //       .loginNewUser(evt.detail.username, process.env.AUTH_PATH)
   //       .then((response: any) => {
