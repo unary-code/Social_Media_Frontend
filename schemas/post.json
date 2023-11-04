@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "doc": {
+      "msg": {"type": "string"},
+      "parent": {"type": "string"},
+      "reactions": {"type": "object"}
+    },
+    "meta": {
+      "createdAt": {"type": "int64"},
+      "createdBy": {"type": "string"},
+      "lastModifiedAt": {"type": "int64"},
+      "lastModifiedBy": {"type": "string"}
+    }
+  },
+  "required": ["path", "doc", "meta"],
+  "additionalProperties": false
+}
