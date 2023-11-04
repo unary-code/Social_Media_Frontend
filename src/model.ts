@@ -1,4 +1,5 @@
 import { slog } from "./slog";
+import { workspaceNameType } from "./main";
 import PostSchema from "../schemas/post.json";
 
 /**
@@ -238,12 +239,39 @@ export class Model {
     return typedFetch<any>(docUrl, options);
   }
 
-  validateAndCreateWorkspace(name: string): Promise<any> {
-    const docUrl = this.url + "/" + name;
-    // First attempt to get the workspace
-    this.getDoc(docUrl)
-    .then(() => {
+  getWorkspacesAndChannels(path: string): void {
+    let newWorkspaceList: workspaceNameType[];
 
-    });
+    // Query all workspaces
+    this.getCol(path)
+      .then((result: any) => {
+        for (let workspace of result) {
+          // Create a new workspace object
+          const newWorkspace = <workspaceNameType>({
+            name: workspace.name,
+            channelNames: []
+          });
+          // Get the workspaces channels for the workspace object
+          this.getCol(path + workspace.name + "/col/")
+            .then((result: any) => {
+              for (let channel of result) {
+                // Add channel name to workspace
+                newWorkspace.channelNames.push(channel.name)
+              }
+            })
+        }
+      })
+      .catch(error)
+
+
   }
+
+  // validateAndCreateWorkspace(name: string): Promise<any> {
+  //   const docUrl = this.url + "/" + name;
+  //   // First attempt to get the workspace
+  //   this.getDoc(docUrl)
+  //   .then(() => {
+
+  //   });
+  // }
 }
