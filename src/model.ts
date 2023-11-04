@@ -163,4 +163,17 @@ export class Model {
     const docUrl = this.url + "/col/";
     return typedFetch<any>(docUrl, options);
   }
+
+  /**
+   * Creates a new channel to the model's given database.
+   * 
+   * @param newChannelName  a string that is the name of the channel to create.
+   * @returns         a Promise of type any representing a JSON object that was
+   *                  returned by the database after requesting a user authentication
+   */
+  /*
+  createNewChannel(partialPathToPutNewChannel: string): Promise<any> {
+    return this.putDoc(partialPathToPutNewChannel);
+  }
+  */
 }

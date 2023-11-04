@@ -1,5 +1,7 @@
 import { slog } from "./slog";
-import { View, LoginEvent, CreateWorkspaceEvent } from "./view";
+import { View, LoginEvent,
+  // CreateChannelEvent,
+  CreateWorkspaceEvent } from "./view";
 import { Model } from "./model";
 import TokenSchema from "../schemas/token.json";
 // import { Token } from "../types/token";
@@ -15,11 +17,30 @@ declare const process: {
   };
 };
 
+export interface workspaceNameType {name: string, channelNames: {name: string}[]}
+
 /**
  * Initial entry to point of the application.
  */
 function main(): void {
   let auth_token: string;
+
+  let selectedWorkspaceName: string = "COMP 318";
+  let selectedChannelName: string = "Project 1";
+
+  // WE NEED TO DO A GET REQUEST to get ALL THE WORKSPACES IN THE ENTIRE DATABASE,
+  // then update the variable workspaceNames to be this.
+  
+  let workspaceNames: workspaceNameType[] = [
+    {
+      name: "COMP 318", channelNames: [{name: "Project 1"}, {name: "Project 2"}, {name: "Tutorials"}]
+    },
+    {
+      name: "stat", channelNames: [{name: "Lasso Regression"}, {name: "Ridge Regression"}, {name: "Polynomial Regression"}]
+    }
+  ];
+
+  console.log(workspaceNames);
 
   slog.info("Using database", [
     "database",
@@ -28,11 +49,13 @@ function main(): void {
 
   // Instantiate a view and model, using the given database host in .env
   const model = new Model(process.env.DATABASE_HOST);
-  const view = new View();
+  const view = new View(workspaceNames, selectedWorkspaceName, selectedChannelName);
 
   // JSON validator
   const Ajv = require("ajv");
   const ajv = new Ajv();
+
+
 
   // Add a listener for LoginEvents
   document.addEventListener(
@@ -70,6 +93,40 @@ function main(): void {
         });
     },
   );
+
+  /*
+  document.addEventListener(
+    "createChannelEvent",
+    function (evt: CustomEvent<CreateChannelEvent>) {
+      console.log("createChannelEvent", evt);
+      // const pathToPutNewChannel = `${process.env.DATABASE_HOST}$/{process.env.DATABASE_PATH}/${selectedWorkspaceName}/channels/${selectedChannelName}`;
+      
+      const partialPathToPutNewChannel = `${process.env.DATABASE_PATH}/${selectedWorkspaceName}/channels/${evt.detail.nameOfChannelToCreate}`;
+
+      // I should eventually delete this print of the partialPathToPutNewChannel,
+      // for security purposes.
+
+      // Example value of partialPathToPutNewChannel is:
+      // "v1/m3ssag1n8/COMP318/channels/Project1"
+      console.log("partialPathToPostNewChannel=", partialPathToPutNewChannel);
+
+      model
+        // .createNewChannel(evt.detail.newChannelName, partialPathToPutNewChannel)
+        .putDoc(partialPathToPutNewChannel)
+        .then((response: any) => {
+          console.log("response=", response)
+          // Update the UI
+          // view.updateDisplayToShowNewChannel();
+        })
+        .catch((error) => {
+          console.log(error);
+          // Some type of error handling in the future
+          // view.displayError(error);
+        });
+    },
+    );
+    */
+
 
   // Add a listener for CreateWorkspaceEvent
   // document.addEventListener(

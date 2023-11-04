@@ -59,11 +59,7 @@
           color: red;
         }
 
-        li.selected-channel {
-          color: #006600;
-        }
-
-        ul#sidebar-channel-list {
+        ul#sidebar-channels-list {
           list-style-type: none;
           margin: 0;
           padding: 0;
@@ -80,6 +76,30 @@
         #header-project-title {
           font-size: 3em;
         }
+
+        .sidebar-channel-div {
+          margin-left: 20px;
+          margin-right: 20px;
+          height: 40px;
+          margin-top: 20px;
+          margin-bottom: 20px;
+          border-radius: 8px;
+          /* text-align: center; */
+          padding-left: 10px;
+          display: flex;
+          align-items: center;
+          font-size: 25px;
+          overflow: hidden;
+          white-space: nowrap;
+          border: 2px dashed black;
+          user-select: none;
+        }
+
+        .selected-channel {
+          background-color: #006600;
+          color: #fff;
+          border: none;
+        }
       </style>
 
       <div id="full-page-div" class="full-page">
@@ -93,18 +113,20 @@
         
       <div id="main-page-sidebar" class="left-sidebar">
         <h2 class="sidebar-workspace-name">[INSERT THE NAME OF THE OPEN WORKSPACE]</h2>
-        <ul id="sidebar-channel-list">
-          <li>One</li>
-          <li class="selected-channel">Two</li>
-          <li>Three</li>
+        <ul id="sidebar-channels-list">
         </ul>
+        <form>
+          <label for="newChannel">Create Channel</label><br>
+          <input id="newChannel" name="newChannel" /><br>
+          <button id="createChannelButton">+</button>
+        </form>
       </div>
       <div id="main-page-main-content" class="main-content">
         hey hi how are you doing? Today is Friday
         <h1>COMP 318 M3ssag1n8</h1>
         <form>
           <label for="Username">Username:</label><br>
-          <input id="Username" name="Username"><br>
+          <input id="Username" name="Username" /><br>
           <button id="Login">Login</button>
         </form>
       </div>
