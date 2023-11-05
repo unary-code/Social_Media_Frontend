@@ -16,12 +16,15 @@ export type CreateWorkspaceEvent = {
   name: string;
 };
 
+export type GetWorkspacesEvent = {
+};
 
 declare global {
   interface DocumentEventMap {
     loginEvent: CustomEvent<LoginEvent>;
     // createChannelEvent: CustomEvent<CreateChannelEvent>;
     createWorkspaceEvent: CustomEvent<CreateWorkspaceEvent>;
+    getWorkspacesEvent: CustomEvent<GetWorkspacesEvent>;
   }
 }
 
@@ -82,12 +85,17 @@ export class View {
               slog.info("loginButtonListener: beginning");
               var newUser = userInput.value;
 
-              slog.info("loginButtonListener: creating and sending loginEvent");
-              // Send a login event to main.ts, which will call login for OwlDB.
-              const newLoginEvent = new CustomEvent("loginEvent", {
-                detail: { username: newUser },
-              });
-              document.dispatchEvent(newLoginEvent);
+      // Send a login event to main, which will call login for OwlDB.
+      slog.info("loginButtonListener: creating and sending loginEvent");
+      const newLoginEvent = new CustomEvent("loginEvent", {
+        detail: { username: newUser },
+      });
+      document.dispatchEvent(newLoginEvent);
+
+      // Send a get workspaces event to main to pull all available workspaces
+      slog.info("loginButtonListener: getting all available workspaces");
+      const newGetWorkspacesEvent = new CustomEvent("getWorkspacesEvent", {});
+      document.dispatchEvent(newGetWorkspacesEvent);
 
             // TODO: Check to see if the username (newUser) exists in the database?
             // If the username does not exist, then we should display a message

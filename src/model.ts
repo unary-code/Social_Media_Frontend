@@ -1,4 +1,16 @@
 import { slog } from "./slog";
+import { workspaceNameType } from "./main";
+import PostSchema from "../schemas/post.json";
+
+/**
+ * A custom type to represent a message in a channel.
+ */
+type message = {
+  msgContent: string;
+  user: string;
+  time: number;
+  children: message[];
+}
 
 /**
  * Wrapper around fetch to return a Promise that resolves to the desired
@@ -28,6 +40,30 @@ function typedFetch<T>(url: string, options?: RequestInit): Promise<T> {
     } else {
       // No content
       throw new Error(`unexpected empty response`);
+    }
+  });
+}
+
+/**
+ * Wrapper around fetch to return a Promise that resolves when a "Not Found"
+ * response is received.
+ * 
+ * @param url      url to fetch from
+ * @param options  fetch options
+ * @returns        a Promise that resolves to the unmarshaled JSON response
+ * @throws         an error if the fetch fails, there is no response body,
+ *                 or the response is not valid JSON
+ */
+function checkNotExistsFetch(url: string, options?: RequestInit): Promise<void> {
+  return fetch(url, options).then((response: Response) => {
+    slog.info("checkNotExistsFetch returned. Processing response");
+
+    if (response.status == 404) {
+      slog.info("checkNotExistsFetch: response returned successfully");
+      return;
+    } else {
+      // Element at url already exists, throw error
+      throw new Error(`element already exists`);
     }
   });
 }
@@ -104,18 +140,17 @@ export class Model {
   /**
    * Retrieves a document by calling the given database's GET method.
    *
-   * @param dbPath   a string that represents the name of database
-   * @param docName  a string that represents the document name
-   * @returns        a Promise of type any that represents a JSON object that was returned
+   * @param path   a string that represents the document path
+   * @returns      a Promise of type any that represents a JSON object that was returned
    */
-  getDoc(dbPath: string, docName: string): Promise<any> {
+  getDoc(path: string): Promise<any> {
     const options = {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
       },
     };
-    const docUrl = this.url + "/" + dbPath + "/" + docName;
+    const docUrl = this.url + "/" + path;
     return typedFetch<any>(docUrl, options);
   }
 
@@ -123,19 +158,59 @@ export class Model {
    * Queries a collection to retrieve all its documents by calling the given
    * database's GET method.
    *
-   * @param dbPath   a string that represents the name of database
-   * @param colName  a string that represents the collection name
-   * @returns        a Promise of type any that represents a JSON object that was returned
+   * @param path   a string that represents the collection path
+   * @returns      a Promise of type any that represents a JSON object that was returned
    */
-  getCol(dbPath: string, colName: string): Promise<any> {
+  getCol(path: string): Promise<any> {
     const options = {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
       },
     };
-    const colUrl = this.url + "/" + dbPath + "/" + colName;
+    const colUrl = this.url + "/" + path;
     return typedFetch<any>(colUrl, options);
+  }
+
+  /**
+   * Retrieves all the posts and replies in a channel.
+   *
+   * @param path   a string that represents the collection path from the given channel
+   * @returns      an array of messages
+   */
+  getPosts(path: string): message[] {
+    let messages: message[] = [];
+    let queriedDocs = this.getCol(path);
+
+    // JSON validator
+    const Ajv = require("ajv");
+    const ajv = new Ajv();
+
+    queriedDocs.then((result: any) => {
+      for (let doc of result) {
+        // Validate the document from the query
+        const valid = ajv.validate(PostSchema, doc);
+        if (!valid) {
+          console.log(ajv.errors);
+          throw new Error(`internal server error: could not validate document`);
+        }
+
+        let docMsg: message =
+        {
+          msgContent: doc.msg,
+          user: doc.metadata.createdBy,
+          time: doc.metadata.createdAt,
+          children: this.getPosts(path + doc.name),
+        };
+        messages.push(docMsg);
+      }
+    });
+
+    queriedDocs.catch((error: Error) => {
+      console.log(error);
+    });
+    
+    return messages;
   }
 
   /**
@@ -164,16 +239,39 @@ export class Model {
     return typedFetch<any>(docUrl, options);
   }
 
-  /**
-   * Creates a new channel to the model's given database.
-   * 
-   * @param newChannelName  a string that is the name of the channel to create.
-   * @returns         a Promise of type any representing a JSON object that was
-   *                  returned by the database after requesting a user authentication
-   */
-  /*
-  createNewChannel(partialPathToPutNewChannel: string): Promise<any> {
-    return this.putDoc(partialPathToPutNewChannel);
+  getWorkspacesAndChannels(path: string): void {
+    let newWorkspaceList: workspaceNameType[];
+
+    // Query all workspaces
+    this.getCol(path)
+      .then((result: any) => {
+        for (let workspace of result) {
+          // Create a new workspace object
+          const newWorkspace = <workspaceNameType>({
+            name: workspace.name,
+            channelNames: []
+          });
+          // Get the workspaces channels for the workspace object
+          this.getCol(path + workspace.name + "/col/")
+            .then((result: any) => {
+              for (let channel of result) {
+                // Add channel name to workspace
+                newWorkspace.channelNames.push(channel.name)
+              }
+            })
+        }
+      })
+      .catch(error)
+
+
   }
-  */
+
+  // validateAndCreateWorkspace(name: string): Promise<any> {
+  //   const docUrl = this.url + "/" + name;
+  //   // First attempt to get the workspace
+  //   this.getDoc(docUrl)
+  //   .then(() => {
+
+  //   });
+  // }
 }
