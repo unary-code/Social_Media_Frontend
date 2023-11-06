@@ -1,16 +1,34 @@
 import { slog } from "./slog";
-import { workspaceNameType } from "./main";
 import PostSchema from "../schemas/post.json";
 
 /**
- * A custom type to represent a message in a channel.
+ * A custom type that represents a document in the database with
+ * a workspace's data.
  */
-type message = {
-  msgContent: string;
-  user: string;
-  time: number;
-  children: message[];
-}
+export type WorkspaceDoc = {
+  Name: string;
+  ChannelDocs: ChannelDoc[];
+};
+
+/**
+ * A custom type that represents a document in the database with
+ * a workspace's data.
+ */
+export type ChannelDoc = {
+  Name: string;
+  PostDocs: PostDoc[];
+};
+
+/**
+ * A custom type that represents a document in the database with
+ * a message's data.
+ */
+export type PostDoc = {
+  MsgContent: string;
+  Parent: string;
+  User: string;
+  Time: number;
+};
 
 /**
  * Wrapper around fetch to return a Promise that resolves to the desired
@@ -113,7 +131,7 @@ export class Model {
         "Content-Type": "application/json",
       },
     };
-    const docUrl = this.url + "/" + path;
+    const docUrl = this.url + path;
     return typedFetch<any>(docUrl, options);
   }
 
@@ -132,8 +150,8 @@ export class Model {
         "Content-Type": "application/json",
       },
     };
-    // Always names the new collection "col"
-    const colUrl = this.url + "/" + path + "/col/";
+    // Always names the new collection "col" *MIGHT CHANGE NAME LATER*
+    const colUrl = this.url + path + "/col/";
     return typedFetch<any>(colUrl, options);
   }
 
@@ -150,7 +168,7 @@ export class Model {
         "Content-Type": "application/json",
       },
     };
-    const docUrl = this.url + "/" + path;
+    const docUrl = this.url + path;
     return typedFetch<any>(docUrl, options);
   }
 
@@ -168,7 +186,7 @@ export class Model {
         "Content-Type": "application/json",
       },
     };
-    const colUrl = this.url + "/" + path;
+    const colUrl = this.url + path;
     return typedFetch<any>(colUrl, options);
   }
 
@@ -178,8 +196,8 @@ export class Model {
    * @param path   a string that represents the collection path from the given channel
    * @returns      an array of messages
    */
-  getPosts(path: string): message[] {
-    let messages: message[] = [];
+  getPosts(path: string): PostDoc[] {
+    let messages: PostDoc[] = [];
     let queriedDocs = this.getCol(path);
 
     // JSON validator
@@ -195,12 +213,12 @@ export class Model {
           throw new Error(`internal server error: could not validate document`);
         }
 
-        let docMsg: message =
+        let docMsg: PostDoc =
         {
-          msgContent: doc.msg,
-          user: doc.metadata.createdBy,
-          time: doc.metadata.createdAt,
-          children: this.getPosts(path + doc.name),
+          MsgContent: doc.doc.msg,
+          Parent: doc.doc.parent,
+          User: doc.metadata.createdBy,
+          Time: doc.metadata.createdAt,
         };
         messages.push(docMsg);
       }
@@ -229,41 +247,13 @@ export class Model {
       method: "POST",
       body: `{"msg": "${msg}",
               "parent": "${parent}",
-              "reactions": "",
-              "extensions": ""}`,
+              "reactions": ""}`,
       headers: {
         "Content-Type": "application/json",
       },
     };
-    const docUrl = this.url + "/col/";
+    const docUrl = this.url + "/replies/";
     return typedFetch<any>(docUrl, options);
-  }
-
-  getWorkspacesAndChannels(path: string): void {
-    let newWorkspaceList: workspaceNameType[];
-
-    // Query all workspaces
-    this.getCol(path)
-      .then((result: any) => {
-        for (let workspace of result) {
-          // Create a new workspace object
-          const newWorkspace = <workspaceNameType>({
-            name: workspace.name,
-            channelNames: []
-          });
-          // Get the workspaces channels for the workspace object
-          this.getCol(path + workspace.name + "/col/")
-            .then((result: any) => {
-              for (let channel of result) {
-                // Add channel name to workspace
-                newWorkspace.channelNames.push(channel.name)
-              }
-            })
-        }
-      })
-      .catch(error)
-
-
   }
 
   // validateAndCreateWorkspace(name: string): Promise<any> {

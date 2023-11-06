@@ -1,12 +1,11 @@
 import { slog } from "./slog";
-import { View, LoginEvent,
-  // CreateChannelEvent,
-  CreateWorkspaceEvent } from "./view";
-import { Model } from "./model";
+import { View, 
+  LoginEvent, CreateChannelEvent, CreateWorkspaceEvent, GetWorkspacesEvent,
+  Workspace, Channel, Post} from "./view";
+import { Model, WorkspaceDoc, ChannelDoc, PostDoc } from "./model";
 import TokenSchema from "../schemas/token.json";
-// import { Token } from "../types/token";
 
-export interface workspaceNameType {name: string, channelNames: {name: string}[]}
+// export interface workspaceNameType {name: string, channels: {name: string}[]}
 
 /**
  * Declare names and types of environment variables.
@@ -19,8 +18,6 @@ declare const process: {
   };
 };
 
-export interface workspaceNameType {name: string, channelNames: {name: string}[]}
-
 /**
  * Initial entry to point of the application.
  */
@@ -29,16 +26,17 @@ function main(): void {
 
   let selectedWorkspaceName: string = "COMP 318";
   let selectedChannelName: string = "Project 1";
+  let allWorkspaces: Workspace[] = [];
 
   // WE NEED TO DO A GET REQUEST to get ALL THE WORKSPACES IN THE ENTIRE DATABASE,
   // then update the variable workspaceNames to be this.
   
-  let workspaceNames: workspaceNameType[] = [
+  let workspaceNames: Workspace[] = [
     {
-      name: "COMP 318", channelNames: [{name: "Project 1"}, {name: "Project 2"}, {name: "Tutorials"}]
+      Name: "COMP 318", Channels: [{Name: "Project 1", Posts: []}, {Name: "Project 2", Posts: []}, {Name: "Tutorials", Posts: []}]
     },
     {
-      name: "stat", channelNames: [{name: "Lasso Regression"}, {name: "Ridge Regression"}, {name: "Polynomial Regression"}]
+      Name: "stat", Channels: [{Name: "Lasso Regression", Posts: []}, {Name: "Ridge Regression", Posts: []}, {Name: "Polynomial Regression", Posts: []}]
     }
   ];
 
@@ -90,47 +88,54 @@ function main(): void {
           // Update the UI
           view.loginUpdate();
         })
-        .catch((error) => {
-          console.log(error);
-          // Some type of error handling in the future
-          // view.displayError(error);
+        .catch((error: Error) => {
+          console.log(error.message);
+          view.displayError(error.message);
         });
     },
   );
 
-  //Add a listener for CreateWorkspaceEvent
+  // Add a listener for GetWorkspaceEvent
   document.addEventListener(
     "getWorkspacesEvent",
     function (evt: CustomEvent<GetWorkspacesEvent>) {
       console.log("getWorkspacesEvent", evt);
-      model.getCol()
-        .then((response: any) => {
-          // Validate response as a token string
-          const valid = ajv.validate(TokenSchema, response);
-          // Failed to validate
-          if (!valid) {
-            slog.info("LoginEvent: Failed to validate response.");
-            console.log(ajv.errors);
-            throw new Error(
-              "Internal Server Error: could not validate JSON object",
-            );
-          }
-          // Update the user's authentication token
-          if (response.token != undefined) {
-            auth_token = response.token;
-          } else {
-            slog.info("LoginEvent: response token is undefined.");
-            throw new Error("model database returned empty JSON object");
-          }
-          console.log(auth_token);
-          // Update the UI
-          view.loginUpdate();
-        })
-        .catch((error) => {
-          console.log(error);
-          // Some type of error handling in the future
-          // view.displayError(error);
-        });
+      // Query all workspaces in database
+      let path = process.env.DATABASE_PATH + "/";
+      model.getCol(path)
+      .then((result: any) => {
+        for (let workspace of result) {
+          // ------------------ Need to validate in the future!!! -----------------------
+          // Create a new workspace object
+          const workspaceName = workspace.path.slice(1);
+          const newWorkspace = <Workspace>({
+            Name: workspaceName,
+            Channels: []
+          });
+
+          // Get the workspace's channels
+          path = path + workspaceName + "/channels/";
+          model.getCol(path)
+            .then((result: any) => {
+              for (let channel of result) {
+                // ------------------ Need to validate in the future!!! -----------------------
+                // Add channel to workspace
+                const channelName = channel.path.slice(1);
+                const newChannel = <Channel>({
+                  Name: channelName,
+                  Posts: []
+                });
+                newWorkspace.Channels.push(newChannel);
+              }
+            })
+          allWorkspaces.push(newWorkspace);
+          view.workspacesUpdate(allWorkspaces);
+        }
+      })
+      .catch((error: Error) => {
+        console.log(error.message);
+        view.displayError(error.message);
+      });
     },
   );
 

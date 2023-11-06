@@ -1,22 +1,45 @@
 import { slog } from "./slog";
-import { workspaceNameType } from './main'
 
 // View events
 export type LoginEvent = {
   username: string;
 };
 
-/*
-export type CreateChannelEvent = {
-  nameOfChannelToCreate: string;
-};
-*/
-
 export type CreateWorkspaceEvent = {
   name: string;
 };
 
+export type CreateChannelEvent = {
+  name: string;
+};
+
 export type GetWorkspacesEvent = {
+};
+
+/**
+ * A custom type that represents a workspace in the app.
+ */
+export type Workspace = {
+  Name: string;
+  Channels: Channel[];
+};
+
+/**
+ * A custom type that represents a channel in a workspace.
+ */
+export type Channel = {
+  Name: string;
+  Posts: Post[];
+};
+
+/**
+ * A custom type that represents a post or reply in a channel.
+ */
+export type Post = {
+  MsgContent: string;
+  Parent: string;
+  User: string;
+  Time: number;
 };
 
 declare global {
@@ -253,8 +276,30 @@ export class View {
         }
     }
 
+  // ------------------ Need to add these update functions!!! -----------------------
+
+  /**
+   * Updates the UI after a login has successfully occurred.
+   * Hides the login modal, and allows the user to access other parts of the app.
+   */
   loginUpdate(): void {
-    // need to update the UI in this method
     slog.info("loginUpdate() beginning");
+  }
+
+  /**
+   * Updates the UI with up-to-date workspaces and channels.
+   * @param allWorkspaces Array of Workspace objects, containing the active workspaces and
+   *                      their channels.
+   */
+  workspacesUpdate(allWorkspaces: Workspace[]): void {
+    slog.info("workspacesUpdate() beginning");
+  }
+
+  /**
+   * Displays the given error message to the user.
+   * @param error A string representing the error message.
+   */
+  displayError(error: string): void {
+    slog.info("workspacesUpdate() beginning");
   }
 }
