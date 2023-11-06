@@ -5,15 +5,15 @@ export type LoginEvent = {
   username: string;
 };
 
-export type CreateWorkspaceEvent = {
-  name: string;
-};
-
-export type CreateChannelEvent = {
-  name: string;
+export type CreateWorkspaceOrChannelEvent = {
+  path: string;
 };
 
 export type GetWorkspacesEvent = {
+};
+
+export type GetPostsEvent = {
+  channelPath: string;
 };
 
 /**
@@ -37,77 +37,85 @@ export type Channel = {
  */
 export type Post = {
   MsgContent: string;
-  Parent: string;
   User: string;
   Time: number;
+  Parent: string;
+  Children: Post[];
 };
 
 declare global {
   interface DocumentEventMap {
     loginEvent: CustomEvent<LoginEvent>;
-    // createChannelEvent: CustomEvent<CreateChannelEvent>;
-    createWorkspaceEvent: CustomEvent<CreateWorkspaceEvent>;
+    createWorkspaceOrChannelEvent: CustomEvent<CreateWorkspaceOrChannelEvent>;
     getWorkspacesEvent: CustomEvent<GetWorkspacesEvent>;
+    getPostsEvent: CustomEvent<GetPostsEvent>;
   }
 }
 
 export class View {
+    private currWorkspaces: Workspace[] = [];
+    private currChannels: Channel[] = [];
+
+    /*
     private selectedWorkspaceName: string;
     private selectedChannelName: string;
 
-    constructor(workspaceNames: workspaceNameType[], selectedWorkspaceName: string, selectedChannelName: string) {
+    constructor(workspaceNames: Workspace[], selectedWorkspaceName: string, selectedChannelName: string) {
         console.log("RUN of View");
         console.log("workspaceNames=", workspaceNames);
 
         this.selectedWorkspaceName = selectedWorkspaceName;
         this.selectedChannelName = selectedChannelName;
-        
-        console.log("IN constructor of VIEW");
-        const tmpl = document.querySelector("#main-page-template");
-        if (!(tmpl instanceof HTMLTemplateElement)) {
-            console.log("!(tmpl is instanceof HTMLTemplateElement)");
-            console.log("tmpl=", tmpl);
-            console.log("typeof(tmpl)=", typeof(tmpl));
-            // handle error...
-        } else {
-            console.log("tmpl is instanceof HTMLTemplateElement");
-            // Clone template for use (pass true for deep clone)
-            const clone = tmpl.content.cloneNode(true);
-            console.log("BEFORE appending clone to document.body");
+        this.currWorkspaces = workspaceNames;
+        */
+    constructor() {
+      console.log("IN constructor of VIEW");
+      const tmpl = document.querySelector("#main-page-template");
+      if (!(tmpl instanceof HTMLTemplateElement)) {
+          console.log("!(tmpl is instanceof HTMLTemplateElement)");
+          console.log("tmpl=", tmpl);
+          console.log("typeof(tmpl)=", typeof(tmpl));
+          // handle error...
+      } else {
+          console.log("tmpl is instanceof HTMLTemplateElement");
+          // Clone template for use (pass true for deep clone)
+          const clone = tmpl.content.cloneNode(true);
+          console.log("BEFORE appending clone to document.body");
 
-            document.body.append(clone);
+          document.body.append(clone);
 
-            //
-            // Login button
-            const loginButton = document.querySelector("#Login");
-            const userInput = document.querySelector("#Username");
+          //
+          // Login button
+          const loginButton = document.querySelector("#Login");
+          const userInput = document.querySelector("#Username");
 
-            console.log("BEFORE checking if loginButton and userInput are the two corresponding correct types of HTML Elements");
+          console.log("BEFORE checking if loginButton and userInput are the two corresponding correct types of HTML Elements");
 
-            // console.log("loginButton=", loginButton)
+          // console.log("loginButton=", loginButton)
 
-            // Confirm the elements are the expected types
-            if (!(loginButton instanceof HTMLButtonElement)) {
-            console.log("Login is not a button:", loginButton)
+          // Confirm the elements are the expected types
+          if (!(loginButton instanceof HTMLButtonElement)) {
+          console.log("Login is not a button:", loginButton)
+          return;
+          }
+
+          // Confirm the elements are the expected types
+          if (!(userInput instanceof HTMLInputElement)) {
+            console.log("Username is not an input:", userInput);
             return;
-            }
+          }
 
-            // Confirm the elements are the expected types
-            if (!(userInput instanceof HTMLInputElement)) {
-              console.log("Username is not an input:", userInput);
-              return;
-            }
+          console.log("BEFORE addEventListener on loginButton");
 
-            console.log("BEFORE addEventListener on loginButton");
+          // Handle clicks on "login" button
+          loginButton.addEventListener("click", async (event: MouseEvent) => {
+            event.preventDefault();
 
-            // Handle clicks on "login" button
-            loginButton.addEventListener("click", async (event: MouseEvent) => {
-              event.preventDefault();
+            // TODO: validate the user input?
+            slog.info("loginButtonListener: beginning");
+            var newUser = userInput.value;
 
-              // TODO: validate the user input?
-              slog.info("loginButtonListener: beginning");
-              var newUser = userInput.value;
-
+    
       // Send a login event to main, which will call login for OwlDB.
       slog.info("loginButtonListener: creating and sending loginEvent");
       const newLoginEvent = new CustomEvent("loginEvent", {
@@ -262,7 +270,6 @@ export class View {
                 // Now, add this <div> element to the <li> element
                 listItemEle.append(listItemDivEle);
 
-                
 
 
                 // Now, add this <li> element to the <ul> element
@@ -280,7 +287,7 @@ export class View {
 
   /**
    * Updates the UI after a login has successfully occurred.
-   * Hides the login modal, and allows the user to access other parts of the app.
+   * Hides the log in modal, and allows the user to access other parts of the app.
    */
   loginUpdate(): void {
     slog.info("loginUpdate() beginning");
@@ -296,10 +303,20 @@ export class View {
   }
 
   /**
+   * Updates the UI with up-to-date posts and replies.
+   * @param allMessages Array of Post objects, containing the active posts and
+   *                      their replies.
+   */
+  postsUpdate(allMessages: Post[]): void {
+    slog.info("postsUpdate() beginning");
+
+  }
+
+  /**
    * Displays the given error message to the user.
    * @param error A string representing the error message.
    */
   displayError(error: string): void {
-    slog.info("workspacesUpdate() beginning");
+    slog.info("displayError() beginning");
   }
 }

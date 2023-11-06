@@ -2,35 +2,6 @@ import { slog } from "./slog";
 import PostSchema from "../schemas/post.json";
 
 /**
- * A custom type that represents a document in the database with
- * a workspace's data.
- */
-export type WorkspaceDoc = {
-  Name: string;
-  ChannelDocs: ChannelDoc[];
-};
-
-/**
- * A custom type that represents a document in the database with
- * a workspace's data.
- */
-export type ChannelDoc = {
-  Name: string;
-  PostDocs: PostDoc[];
-};
-
-/**
- * A custom type that represents a document in the database with
- * a message's data.
- */
-export type PostDoc = {
-  MsgContent: string;
-  Parent: string;
-  User: string;
-  Time: number;
-};
-
-/**
  * Wrapper around fetch to return a Promise that resolves to the desired
  * type. This function does not validate whether the response actually
  * conforms to that type.
@@ -50,21 +21,18 @@ function typedFetch<T>(url: string, options?: RequestInit): Promise<T> {
       throw new Error(response.statusText);
     }
 
-    // Return decoded JSON if there is a response body or null otherwise
-    const contentLength = response.headers.get("Content-Length");
-    if (contentLength && contentLength !== "0") {
-      // Type of unmarshaled response needs to be validated
+    // Return decoded JSON
+    try {
       return response.json() as Promise<T>;
-    } else {
-      // No content
-      throw new Error(`unexpected empty response`);
+    } catch (error) {
+      throw new Error(`Could not convert database response to JSON`);
     }
   });
 }
 
 /**
- * Wrapper around fetch to return a Promise that resolves when a "Not Found"
- * response is received.
+ * Wrapper around fetch to return a Promise that resolves to the response code
+ * returned by the database.
  * 
  * @param url      url to fetch from
  * @param options  fetch options
@@ -72,17 +40,10 @@ function typedFetch<T>(url: string, options?: RequestInit): Promise<T> {
  * @throws         an error if the fetch fails, there is no response body,
  *                 or the response is not valid JSON
  */
-function checkNotExistsFetch(url: string, options?: RequestInit): Promise<void> {
+function checkResponseFetch(url: string, options?: RequestInit): Promise<number> {
   return fetch(url, options).then((response: Response) => {
-    slog.info("checkNotExistsFetch returned. Processing response");
-
-    if (response.status == 404) {
-      slog.info("checkNotExistsFetch: response returned successfully");
-      return;
-    } else {
-      // Element at url already exists, throw error
-      throw new Error(`element already exists`);
-    }
+    slog.info("checkResponseFetch returned");
+    return response.status;
   });
 }
 
@@ -132,7 +93,7 @@ export class Model {
       },
     };
     const docUrl = this.url + path;
-    return typedFetch<any>(docUrl, options);
+    return checkResponseFetch(docUrl, options);
   }
 
   /**
@@ -255,13 +216,4 @@ export class Model {
     const docUrl = this.url + "/replies/";
     return typedFetch<any>(docUrl, options);
   }
-
-  // validateAndCreateWorkspace(name: string): Promise<any> {
-  //   const docUrl = this.url + "/" + name;
-  //   // First attempt to get the workspace
-  //   this.getDoc(docUrl)
-  //   .then(() => {
-
-  //   });
-  // }
 }
