@@ -158,8 +158,11 @@ function main(): void {
           }
   
           let emptyMessages: Post[] = [];
+          let splitPath = doc.doc.path.split("/");
+          let postId = splitPath[splitPath.length - 1];
           let msg: Post =
           {
+            Name: postId,
             MsgContent: doc.doc.msg,
             User: doc.metadata.createdBy,
             Time: doc.metadata.createdAt,
@@ -169,19 +172,48 @@ function main(): void {
           allMessages.push(msg);
         }
         
-        // Sort all top-level posts by time.
+        // Sort all messages in the channel by time.
         allMessages.sort((x, y) => x.Time - y.Time);
-        
-        // Sort all replies for each top-level post by time.
-        let emptyChildren: Post[] = [];
-        for (let post of allMessages) {
-          let child = post.Children
-          while (child != emptyChildren) {
-            post.Children.sort((x, y) => x.Time - y.Time);
-            child = child.Children;
-          }
-          
 
+        // Store the messages hierarchy.
+        let sortedMessages: Post[] = [];
+
+        // Create a mapping of post IDs to their corresponding parents.
+        let parentMap = new Map<string, string>(); 
+
+        for (let msg of allMessages) {
+          let parent = msg.Parent;
+          parentMap.set(msg.Name, parent);
+          if (parent == "") {
+            sortedMessages.push(msg);
+          } else {
+            // Construct the full path to the message.
+            let path = [];
+            let name = parent;
+            while (name != "") {
+              path.unshift(name);
+              let val = parentMap.get(name);
+              if (val != undefined) {
+                name = val;
+              }
+            }
+
+            // Find the message's parent in the hierarchy.
+            let post = msg;
+            let list = sortedMessages;
+            for (let elem of path) {
+              for (let postElem of list) {
+                if (postElem.Name == elem) {
+                  post = postElem;
+                  list = post.Children;
+                  break;
+                }
+              }
+            };
+
+            // Insert the message into the hierarchy.
+            post.Children.push(msg);
+          }
         }
         
         view.postsUpdate(allMessages);
@@ -227,21 +259,3 @@ function main(): void {
 document.addEventListener("DOMContentLoaded", () => {
   main();
 });
-
-/**
- * Helper function that sorts messages in the same level based on posting time.
- */
-function sortPosts(msgList: Post[]): void {
-  // make a deep copy of msgList
-  let emptyList: Post[] = [];
-
-  // change msgList in while loop to the deep copy
-  while (msgList != emptyList) {
-    // do the actual sorting on the msgList
-    for (let post of msgList) {
-      sortPosts(post.Children);
-    }
-    
-    // update the msgList
-  };
-}

@@ -36,6 +36,7 @@ export type Channel = {
  * A custom type that represents a post or reply in a channel.
  */
 export type Post = {
+  Name: string;
   MsgContent: string;
   User: string;
   Time: number;
