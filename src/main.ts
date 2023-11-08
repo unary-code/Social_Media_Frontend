@@ -1,6 +1,6 @@
 import { slog } from "./slog";
 import { View, 
-  LoginEvent, GetWorkspacesEvent, GetPostsEvent, CreateWorkspaceOrChannelEvent,
+  LoginEvent, GetWorkspacesAndChannelsEvent, GetPostsEvent, CreateWorkspaceOrChannelEvent,
   Workspace, Channel, Post} from "./view";
 import { Model } from "./model";
 import TokenSchema from "../schemas/token.json";
@@ -24,35 +24,32 @@ declare const process: {
  */
 function main(): void {
   let auth_token: string;
-
-  let selectedWorkspaceName: string = "COMP 318";
-  let selectedChannelName: string = "Project 1";
   let allWorkspaces: Workspace[] = [];
   let allMessages: Post[] = [];
 
   // WE NEED TO DO A GET REQUEST to get ALL THE WORKSPACES IN THE ENTIRE DATABASE,
   // then update the variable workspaceNames to be this.
   
-  let workspaceNames: Workspace[] = [
-    {
-      Name: "COMP 318", Channels: [{Name: "Project 1", Posts: []}, {Name: "Project 2", Posts: []}, {Name: "Tutorials", Posts: []}]
-    },
-    {
-      Name: "stat", Channels: [{Name: "Lasso Regression", Posts: []}, {Name: "Ridge Regression", Posts: []}, {Name: "Polynomial Regression", Posts: []}]
-    }
-  ];
+  // let workspaceNames: Workspace[] = [
+  //   {
+  //     Name: "COMP 318", Channels: [{Name: "Project 1", Posts: []}, {Name: "Project 2", Posts: []}, {Name: "Tutorials", Posts: []}]
+  //   },
+  //   {
+  //     Name: "stat", Channels: [{Name: "Lasso Regression", Posts: []}, {Name: "Ridge Regression", Posts: []}, {Name: "Polynomial Regression", Posts: []}]
+  //   }
+  // ];
 
   slog.info("Using database", [
     "database",
     `${process.env.DATABASE_HOST}${process.env.DATABASE_PATH}`,
   ]);
 
-  console.log("Workspace names:");
-  console.log(workspaceNames);
+  // console.log("Workspace names:");
+  // console.log(workspaceNames);
 
   // Instantiate a view and model, using the given database host in .env
   const model = new Model(process.env.DATABASE_HOST);
-  const view = new View(workspaceNames, selectedWorkspaceName, selectedChannelName);
+  const view = new View();
 
   // JSON validator
   const Ajv = require("ajv");
@@ -81,7 +78,8 @@ function main(): void {
             slog.info("LoginEvent: response token is undefined.");
             throw new Error(`Internal Server Error: Could not log in`);
           }
-          console.log(auth_token);
+          console.log("Got auth token: " + auth_token);
+
           // Update the UI
           view.loginUpdate();
         })
@@ -92,39 +90,49 @@ function main(): void {
     },
   );
 
-  // Add a listener for GetWorkspaceEvent
+  // Add a listener for GetWorkspaceAndChannelsEvents
   document.addEventListener(
-    "getWorkspacesEvent",
-    function (evt: CustomEvent<GetWorkspacesEvent>) {
-      console.log("getWorkspacesEvent", evt);
+    "getWorkspacesAndChannelsEvent",
+    function (evt: CustomEvent<GetWorkspacesAndChannelsEvent>) {
+      console.log("getWorkspacesAndChannelsEvent", evt);
       // Query all workspaces in database
-      let path = process.env.DATABASE_PATH + "/";
-      model.getCol(path)
+      let wsPath = process.env.DATABASE_PATH + "/";
+      console.log("PATH THAT IS BEING FETCHED:");
+      console.log(process.env.DATABASE_HOST + wsPath);
+      model.getCol(wsPath, auth_token)
       .then((result: any) => {
         for (let workspace of result) {
           // ------------------ Need to validate in the future!!! -----------------------
           // Create a new workspace object
           const workspaceName = workspace.path.slice(1);
+          console.log("getCol: returned workspace names:")
+          console.log(workspaceName);
           const newWorkspace = <Workspace>({
             Name: workspaceName,
             Channels: []
           });
 
           // Get the workspace's channels
-          path = path + workspaceName + "/channels/";
-          model.getCol(path)
+          let chanPath = process.env.DATABASE_PATH + "/" + workspaceName + "/channels/";
+          model.getCol(chanPath, auth_token)
             .then((result: any) => {
               for (let channel of result) {
                 // ------------------ Need to validate in the future!!! -----------------------
                 // Add channel to workspace
-                const channelName = channel.path.slice(1);
+                const splitPath = channel.path.split("/");
+                const channelName = splitPath[splitPath.length - 1];
+                console.log("getCol: returned workspace channel names:")
+                console.log(channelName);
                 const newChannel = <Channel>({
                   Name: channelName,
                   Posts: []
                 });
                 newWorkspace.Channels.push(newChannel);
               }
-            })
+            }).catch((error: Error) => {
+              console.log(error.message);
+              view.displayError(error.message);
+            });
           allWorkspaces.push(newWorkspace);
           view.workspacesUpdate(allWorkspaces);
         }
@@ -142,7 +150,7 @@ function main(): void {
     function (evt: CustomEvent<GetPostsEvent>) {
       console.log("getPostsEvent", evt);
       let path = process.env.DATABASE_PATH + evt.detail.channelPath;
-      let queriedDocs = model.getCol(path);
+      let queriedDocs = model.getCol(path, auth_token);
 
       // JSON validator
       const Ajv = require("ajv");
@@ -157,9 +165,9 @@ function main(): void {
             throw new Error(`Internal Server Error: Could not validate document`);
           }
   
-          let emptyMessages: Post[] = [];
           let splitPath = doc.doc.path.split("/");
           let postId = splitPath[splitPath.length - 1];
+          let emptyMessages: Post[] = [];
           let msg: Post =
           {
             Name: postId,
@@ -168,6 +176,7 @@ function main(): void {
             Time: doc.metadata.createdAt,
             Parent: doc.doc.parent,
             Children: emptyMessages,
+            Reactions: new Map<string, string[]>(),
           };
           allMessages.push(msg);
         }
@@ -215,7 +224,7 @@ function main(): void {
             post.Children.push(msg);
           }
         }
-        
+        allMessages = sortedMessages;
         view.postsUpdate(allMessages);
       });
   
@@ -232,7 +241,7 @@ function main(): void {
       console.log("createWorkspaceOrChannelEvent", evt);
       // Call PUT on model to create a workspace
       let path = process.env.DATABASE_PATH + evt.detail.path;
-      model.putDoc(path)
+      model.putDoc(path, auth_token)
       .then((responseCode: number) => {
         // A new workspace/channel was successfully created
         if (responseCode == 201) {

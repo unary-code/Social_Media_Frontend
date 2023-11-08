@@ -1,5 +1,48 @@
 <!doctype html>
 <html>
+<style>
+  /* Full width inputs */   
+  input[type=text] {
+    width: 100%;
+    padding: 12px 20px;
+    margin: 8px 0;
+    display: inline-block;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+  }
+  
+  /* Set button style */
+  button {
+    background-color: #4CAF50;
+    color: white;
+    padding: 14px 20px;
+    margin: 8px 0;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+  }
+  
+  /* Set hover effect for button */
+  button:hover {
+    opacity: 0.8;
+  }
+</style>
+ 
+<body>
+  <h2>Login</h2>
+  <!-- <form action="/action_page.php"> -->
+  <form>
+    <div class="container">
+      <label for="Username">Username:</label><br>
+      <input type="text" placeholder="Enter Username" id="Username" name="Username" required><br>
+      <button type="submit" id="Login">Login</button>
+    </div>
+  </form>
+</body>
+ 
+</html>
+
+<html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -112,7 +155,11 @@
       <div id="main-page" class="app-page">
         
       <div id="main-page-sidebar" class="left-sidebar">
-        <h2 class="sidebar-workspace-name">[INSERT THE NAME OF THE OPEN WORKSPACE]</h2>
+        <h2 class="sidebar-workspace-name">Select a Workspace</h2>
+        <label for="workspaces">Workspace:</label>
+          <select name="workspaces-dropdown" id="workspaces-dropdown"> 
+            <option value="example">Example Workspace</option>
+          </select>
         <ul id="sidebar-channels-list">
         </ul>
         <form>
@@ -124,11 +171,11 @@
       <div id="main-page-main-content" class="main-content">
         hey hi how are you doing? Today is Friday
         <h1>COMP 318 M3ssag1n8</h1>
-        <form>
+        <!-- <form>
           <label for="Username">Username:</label><br>
           <input id="Username" name="Username" /><br>
           <button id="Login">Login</button>
-        </form>
+        </form> -->
       </div>
         
       </div>

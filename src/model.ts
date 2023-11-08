@@ -84,12 +84,13 @@ export class Model {
    * @param path  a string that represents the path to the desired document.
    * @returns     a Promise of type any that represents a JSON object that was returned by the given database.
    */
-  putDoc(path: string): Promise<any> {
+  putDoc(path: string, auth_token: string): Promise<any> {
     const options = {
       method: "PUT",
       body: `{""}`,
       headers: {
         "Content-Type": "application/json",
+        "Authorization": "Bearer " + auth_token
       },
     };
     const docUrl = this.url + path;
@@ -104,11 +105,12 @@ export class Model {
    *              should be added to
    * @returns     a Promise of type any that represents a JSON object that was returned
    */
-  putCol(path: string): Promise<any> {
+  putCol(path: string, auth_token: string): Promise<any> {
     const options = {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": "Bearer " + auth_token
       },
     };
     // Always names the new collection "col" *MIGHT CHANGE NAME LATER*
@@ -122,11 +124,12 @@ export class Model {
    * @param path   a string that represents the document path
    * @returns      a Promise of type any that represents a JSON object that was returned
    */
-  getDoc(path: string): Promise<any> {
+  getDoc(path: string, auth_token: string): Promise<any> {
     const options = {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": "Bearer " + auth_token
       },
     };
     const docUrl = this.url + path;
@@ -140,11 +143,12 @@ export class Model {
    * @param path   a string that represents the collection path
    * @returns      a Promise of type any that represents a JSON object that was returned
    */
-  getCol(path: string): Promise<any> {
+  getCol(path: string, auth_token: string): Promise<any> {
     const options = {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": "Bearer " + auth_token
       },
     };
     const colUrl = this.url + path;
@@ -196,14 +200,14 @@ export class Model {
    * Creates a document representing a posted message. 
    * It will have a random name at the given location.
    * 
-   * @param path is a string representing the path of the document to add the new
-   *             document to.
+   * @param path is a string representing the path of the document's collection to add 
+   *             the new document to.
    * @param msg is a string representing the post's message.
    * @param parent is a string representing the post's parent message.
    * @param reactions is a JSON object representing a map of reactions to reacting users.
    * @returns type any representing a JSON object that was returned by the given database.
    */
-  postDoc(path: string, msg: string, parent: string, reactions: any): Promise<any> {
+  postDoc(path: string, auth_token: string, msg: string, parent: string, reactions: any): Promise<any> {
     const options = {
       method: "POST",
       body: `{"msg": "${msg}",
@@ -211,9 +215,10 @@ export class Model {
               "reactions": ""}`,
       headers: {
         "Content-Type": "application/json",
+        "Authorization": "Bearer " + auth_token
       },
     };
-    const docUrl = this.url + "/replies/";
+    const docUrl = this.url + path;
     return typedFetch<any>(docUrl, options);
   }
 }
