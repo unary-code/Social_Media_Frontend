@@ -33,14 +33,17 @@ function typedFetch<T>(url: string, options?: RequestInit): Promise<T> {
 /**
  * Wrapper around fetch to return a Promise that resolves to the response code
  * returned by the database.
- * 
+ *
  * @param url      url to fetch from
  * @param options  fetch options
  * @returns        a Promise that resolves to the unmarshaled JSON response
  * @throws         an error if the fetch fails, there is no response body,
  *                 or the response is not valid JSON
  */
-function checkResponseFetch(url: string, options?: RequestInit): Promise<number> {
+function checkResponseFetch(
+  url: string,
+  options?: RequestInit,
+): Promise<number> {
   return fetch(url, options).then((response: Response) => {
     slog.info("checkResponseFetch returned");
     return response.status;
@@ -60,7 +63,7 @@ export class Model {
   /**
    * Logs in a new user to the model's given database. Authenticates the user
    * and returns their respective authentication token in JSON format.
-   * 
+   *
    * @param username  a string that represents the user's given name.
    * @param auth_path a string representing the path to the database's authenticator
    * @returns         a Promise of type any representing a JSON object that was
@@ -80,7 +83,7 @@ export class Model {
 
   /**
    * Creates a document at the given location.
-   * 
+   *
    * @param path  a string that represents the path to the desired document.
    * @returns     a Promise of type any that represents a JSON object that was returned by the given database.
    */
@@ -90,7 +93,7 @@ export class Model {
       body: `{""}`,
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + auth_token
+        Authorization: "Bearer " + auth_token,
       },
     };
     const docUrl = this.url + path;
@@ -98,7 +101,7 @@ export class Model {
   }
 
   /**
-   * Creates a collection at the given location. 
+   * Creates a collection at the given location.
    * This collection will always be named "col".
    *
    * @param path  a string that represents the path to the document the collection
@@ -110,7 +113,7 @@ export class Model {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + auth_token
+        Authorization: "Bearer " + auth_token,
       },
     };
     // Always names the new collection "col" *MIGHT CHANGE NAME LATER*
@@ -129,7 +132,7 @@ export class Model {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + auth_token
+        Authorization: "Bearer " + auth_token,
       },
     };
     const docUrl = this.url + path;
@@ -148,7 +151,7 @@ export class Model {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + auth_token
+        Authorization: "Bearer " + auth_token,
       },
     };
     const colUrl = this.url + path;
@@ -192,22 +195,28 @@ export class Model {
   //   queriedDocs.catch((error: Error) => {
   //     console.log(error);
   //   });
-    
+
   //   return messages;
   // }
 
   /**
-   * Creates a document representing a posted message. 
+   * Creates a document representing a posted message.
    * It will have a random name at the given location.
-   * 
-   * @param path is a string representing the path of the document's collection to add 
+   *
+   * @param path is a string representing the path of the document's collection to add
    *             the new document to.
    * @param msg is a string representing the post's message.
    * @param parent is a string representing the post's parent message.
    * @param reactions is a JSON object representing a map of reactions to reacting users.
    * @returns type any representing a JSON object that was returned by the given database.
    */
-  postDoc(path: string, auth_token: string, msg: string, parent: string, reactions: any): Promise<any> {
+  postDoc(
+    path: string,
+    auth_token: string,
+    msg: string,
+    parent: string,
+    reactions: any,
+  ): Promise<any> {
     const options = {
       method: "POST",
       body: `{"msg": "${msg}",
@@ -215,7 +224,7 @@ export class Model {
               "reactions": ""}`,
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + auth_token
+        Authorization: "Bearer " + auth_token,
       },
     };
     const docUrl = this.url + path;

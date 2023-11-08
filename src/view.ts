@@ -74,7 +74,7 @@ export class View {
     if (!(tmpl instanceof HTMLTemplateElement)) {
       console.log("!(tmpl is instanceof HTMLTemplateElement)");
       console.log("tmpl=", tmpl);
-      console.log("typeof(tmpl)=", typeof(tmpl));
+      console.log("typeof(tmpl)=", typeof tmpl);
       // handle error...
     } else {
       console.log("tmpl is instanceof HTMLTemplateElement");
@@ -89,14 +89,16 @@ export class View {
       const loginButton = document.querySelector("#Login");
       const userInput = document.querySelector("#Username");
 
-      console.log("BEFORE checking if loginButton and userInput are the two corresponding correct types of HTML Elements");
+      console.log(
+        "BEFORE checking if loginButton and userInput are the two corresponding correct types of HTML Elements",
+      );
 
       // console.log("loginButton=", loginButton)
 
       // Confirm the elements are the expected types
       if (!(loginButton instanceof HTMLButtonElement)) {
-      console.log("Login is not a button:", loginButton)
-      return;
+        console.log("Login is not a button:", loginButton);
+        return;
       }
 
       // Confirm the elements are the expected types
@@ -129,14 +131,17 @@ export class View {
         // TODO: If the username does exist, then we should update the website
         // to show the workspaces of the user.
       });
-        // AFTER the addEventListener
+      // AFTER the addEventListener
 
-
-        
-      const createChannelButton = document.querySelector("#createChannelButton");
+      const createChannelButton = document.querySelector(
+        "#createChannelButton",
+      );
       console.log("createChannelButton=", createChannelButton);
       if (!(createChannelButton instanceof HTMLButtonElement)) {
-        console.log("Create Channel Button is not a button:", createChannelButton)
+        console.log(
+          "Create Channel Button is not a button:",
+          createChannelButton,
+        );
         return;
       }
 
@@ -149,7 +154,7 @@ export class View {
         return;
       }
 
-        /*
+      /*
         // Handle clicks on "create channel" button
         createChannelButton.addEventListener("click", async (event: MouseEvent) => {
           event.preventDefault();
@@ -173,59 +178,66 @@ export class View {
         // AFTER the addEventListener
         */
 
-        const sidebarChannelsListEle = document.querySelector("#sidebar-channels-list");
-        
-        // Try to find the current workspace in workspaceNames
-        var selectedWorkspaceObjectsList = this.currWorkspaces.filter(currWorkspaceObject => {
-          return currWorkspaceObject.Name === this.selectedWorkspaceName
-        });
+      const sidebarChannelsListEle = document.querySelector(
+        "#sidebar-channels-list",
+      );
 
-        // We expect selectedWorkspaceObjectsList to be of length 1,
-        // NOT of length 0 and NOT of length 2 or more.
-        // In addition, we also expect selectedWorkspaceObjectsList to NOT be null.
+      // Try to find the current workspace in workspaceNames
+      var selectedWorkspaceObjectsList = this.currWorkspaces.filter(
+        (currWorkspaceObject) => {
+          return currWorkspaceObject.Name === this.selectedWorkspaceName;
+        },
+      );
 
-        console.log("BEFORE IF selectedWorkspaceObjectsList.length == 1");
+      // We expect selectedWorkspaceObjectsList to be of length 1,
+      // NOT of length 0 and NOT of length 2 or more.
+      // In addition, we also expect selectedWorkspaceObjectsList to NOT be null.
 
-        if (selectedWorkspaceObjectsList.length == 1) {
-          console.log("selectedWorkspaceObjectsList.length == 1");
-          const selectedWorkspaceObject = selectedWorkspaceObjectsList[0];
-          const selectedWorkspaceObjectChannelNames = selectedWorkspaceObject.Channels;
+      console.log("BEFORE IF selectedWorkspaceObjectsList.length == 1");
 
-          // Loop through the workspace's channels and add them to the HTML
-          for (let i = 0; i < selectedWorkspaceObjectChannelNames.length; i++) {
-            const currentChannelObject = selectedWorkspaceObjectChannelNames[i];
-            const currentChannelName = currentChannelObject.Name;
-            const listItemEle = document.createElement("li");
-            const listItemDivEle = document.createElement("div");
-            listItemDivEle.innerHTML = currentChannelName;
-            listItemDivEle.classList.add("sidebar-channel-div");
-            if (currentChannelName === this.selectedChannelName) {
-              listItemDivEle.classList.add("selected-channel");
-            }
+      if (selectedWorkspaceObjectsList.length == 1) {
+        console.log("selectedWorkspaceObjectsList.length == 1");
+        const selectedWorkspaceObject = selectedWorkspaceObjectsList[0];
+        const selectedWorkspaceObjectChannelNames =
+          selectedWorkspaceObject.Channels;
 
-            // Now, add a event listener to listen for the user's click
-            // on this <div> element.
+        // Loop through the workspace's channels and add them to the HTML
+        for (let i = 0; i < selectedWorkspaceObjectChannelNames.length; i++) {
+          const currentChannelObject = selectedWorkspaceObjectChannelNames[i];
+          const currentChannelName = currentChannelObject.Name;
+          const listItemEle = document.createElement("li");
+          const listItemDivEle = document.createElement("div");
+          listItemDivEle.innerHTML = currentChannelName;
+          listItemDivEle.classList.add("sidebar-channel-div");
+          if (currentChannelName === this.selectedChannelName) {
+            listItemDivEle.classList.add("selected-channel");
+          }
 
-            listItemDivEle.addEventListener(
-                "click",
-                  // is the parameter of the function that is called when you click on a element,
-                  // a "Event" object or "MouseEvent" object or a object of some other class ?
-                (evt: Event) => {
-                  
-                    console.log("clicked on <div> element. evt=", evt);
-                    console.log("this.selectedChannelName=", this.selectedChannelName);
-                    if (evt.target != null) {
-                    const targetEle = evt.target as HTMLInputElement;
-                    if (targetEle.innerHTML != null) {
-                      if (targetEle.innerHTML === this.selectedChannelName) {
-                        /*
+          // Now, add a event listener to listen for the user's click
+          // on this <div> element.
+
+          listItemDivEle.addEventListener(
+            "click",
+            // is the parameter of the function that is called when you click on a element,
+            // a "Event" object or "MouseEvent" object or a object of some other class ?
+            (evt: Event) => {
+              console.log("clicked on <div> element. evt=", evt);
+              console.log(
+                "this.selectedChannelName=",
+                this.selectedChannelName,
+              );
+              if (evt.target != null) {
+                const targetEle = evt.target as HTMLInputElement;
+                if (targetEle.innerHTML != null) {
+                  if (targetEle.innerHTML === this.selectedChannelName) {
+                    /*
                         This means that the user clicked on the same channel
                         that was already selected,
                         so we should not update any variables and we should not update
                         the display of the page.
                         */
-                      } else {
-                        /*
+                  } else {
+                    /*
                         We need to remove the "selected-channel" class
                         from the <div> element whose innerHTML matches
                         the old value of this.selectedChannelName.
@@ -235,43 +247,45 @@ export class View {
                         just clicked on.
                         */
 
-                        /*
+                    /*
                         QUESTION FOR A TA: What is the best way to search
                         for the <div> element whose innerHTML is equal to
                         this.selectedChannelName ?
                         */
 
-                        const channelsArrayAtCurrentTime = document.querySelectorAll(".sidebar-channel-div");
-                        for (let indOfChannel = 0; indOfChannel < channelsArrayAtCurrentTime.length; indOfChannel++) {
-                          // if (channelsArrayAtCurrentTime[indOfChannel].innerHTML === this.selectedChannelName) {
-                            channelsArrayAtCurrentTime[indOfChannel].classList.remove("selected-channel");
-                          // }
-                        }
-
-                        targetEle.classList.add("selected-channel");
-
-                        this.selectedChannelName = targetEle.innerHTML;
-                      }
+                    const channelsArrayAtCurrentTime =
+                      document.querySelectorAll(".sidebar-channel-div");
+                    for (
+                      let indOfChannel = 0;
+                      indOfChannel < channelsArrayAtCurrentTime.length;
+                      indOfChannel++
+                    ) {
+                      // if (channelsArrayAtCurrentTime[indOfChannel].innerHTML === this.selectedChannelName) {
+                      channelsArrayAtCurrentTime[indOfChannel].classList.remove(
+                        "selected-channel",
+                      );
+                      // }
                     }
+
+                    targetEle.classList.add("selected-channel");
+
+                    this.selectedChannelName = targetEle.innerHTML;
                   }
-                    
-                });
+                }
+              }
+            },
+          );
 
-            
-            // Now, add this <div> element to the <li> element
-            listItemEle.append(listItemDivEle);
+          // Now, add this <div> element to the <li> element
+          listItemEle.append(listItemDivEle);
 
-
-
-            // Now, add this <li> element to the <ul> element
-            sidebarChannelsListEle?.append(listItemEle);
-          }
-
+          // Now, add this <li> element to the <ul> element
+          sidebarChannelsListEle?.append(listItemEle);
         }
-
-
-        //
       }
+
+      //
+    }
   }
 
   // ------------------ Need to add these update functions!!! -----------------------
@@ -285,7 +299,10 @@ export class View {
 
     // Get all workspaces and channels and update UI
     slog.info("loginUpdate(): getting all available workspaces");
-    const newGetWorkspacesAndChannelsEvent = new CustomEvent("getWorkspacesAndChannelsEvent", {});
+    const newGetWorkspacesAndChannelsEvent = new CustomEvent(
+      "getWorkspacesAndChannelsEvent",
+      {},
+    );
     document.dispatchEvent(newGetWorkspacesAndChannelsEvent);
   }
 
@@ -299,11 +316,13 @@ export class View {
     this.currWorkspaces = allWorkspaces;
 
     // Get the workspace dropdown list
-    let workspacesDropdown = <HTMLSelectElement>document.getElementById("workspaces-dropdown");
+    let workspacesDropdown = <HTMLSelectElement>(
+      document.getElementById("workspaces-dropdown")
+    );
 
     // Empty out the dropdown list
     workspacesDropdown.innerHTML = "";
-    
+
     // Find the current workspace
     for (let workspace of allWorkspaces) {
       // Update the workspace dropdown list UI
@@ -326,7 +345,6 @@ export class View {
    */
   postsUpdate(allMessages: Post[]): void {
     slog.info("postsUpdate() beginning");
-
   }
 
   /**
