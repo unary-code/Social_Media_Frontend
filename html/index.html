@@ -35,13 +35,10 @@
   </head>
 
   <body>
-    <input type="text" class="modal-input" />
-    <button class="modal-button">Login</button>
-
-    <div class="modal" id="loginModal">
+    <dialog modal id="loginModal">
       <div class="modal-content">
-        <h2>Login</h2>
-        <form id="loginForm">
+        <h1>Login</h1>
+        <form>
           <label for="Username">Username:</label><br />
           <input
             type="text"
@@ -54,7 +51,7 @@
           <button type="submit" class="modal-button" id="Login">Login</button>
         </form>
       </div>
-    </div>
+    </dialog>
 
     <template id="main-page-template">
       <style>
@@ -176,30 +173,5 @@
         </div>
       </div>
     </template>
-
-    <script>
-      // Display the modal.
-      window.addEventListener("load", function () {
-        const loginModal = document.getElementById("loginModal");
-        loginModal.style.display = "block";
-
-        // Prevent interactions with the rest of the website.
-        const mainPage = document.getElementById("main-page-template");
-        mainPage.style.pointerEvents = "none";
-
-        // Add an event listener to close the modal after a successful login.
-        const loginForm = document.getElementById("loginForm");
-        loginForm.addEventListener("submit", function (event) {
-          // Prevent the default form submission behavior.
-          event.preventDefault();
-
-          // Close the modal.
-          loginModal.style.display = "none";
-
-          // Enable interactions with the rest of the website.
-          mainPage.style.pointerEvents = "auto";
-        });
-      });
-    </script>
   </body>
 </html>

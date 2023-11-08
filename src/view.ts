@@ -84,33 +84,40 @@ export class View {
 
       document.body.append(clone);
 
-      //
       // Login button
-      const loginButton = document.querySelector("#Login");
-      const userInput = document.querySelector("#Username");
+      const loginModal = document.getElementById("loginModal");
+      const userInput = document.getElementById("Username");
+      const loginButton = document.getElementById("Login");
 
       console.log(
-        "BEFORE checking if loginButton and userInput are the two corresponding correct types of HTML Elements",
+        "BEFORE checking if loginModal, userInput, and loginButton are the correct types of HTML Elements",
       );
 
-      // console.log("loginButton=", loginButton)
-
       // Confirm the elements are the expected types
-      if (!(loginButton instanceof HTMLButtonElement)) {
-        console.log("Login is not a button:", loginButton);
+      if (!(loginModal instanceof HTMLDialogElement)) {
+        console.log(loginModal);
+        console.log("loginModal is not a dialog box:", loginModal);
         return;
       }
 
-      // Confirm the elements are the expected types
       if (!(userInput instanceof HTMLInputElement)) {
         console.log("Username is not an input:", userInput);
         return;
       }
 
+      if (!(loginButton instanceof HTMLButtonElement)) {
+        console.log("loginButton is not a button:", loginButton);
+        return;
+      }
+
+      // Prevent interaction with the rest of the website.
+      loginModal.showModal();
+
       console.log("BEFORE addEventListener on loginButton");
 
       // Handle clicks on "login" button
       loginButton.addEventListener("click", async (event: MouseEvent) => {
+        // Prevent the default form submission behavior.
         event.preventDefault();
 
         // TODO: validate the user input?
@@ -130,6 +137,9 @@ export class View {
 
         // TODO: If the username does exist, then we should update the website
         // to show the workspaces of the user.
+
+        // Close the modal.
+        loginModal.close();
       });
       // AFTER the addEventListener
 
