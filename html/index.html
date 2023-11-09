@@ -8,35 +8,11 @@
     <link rel="stylesheet" href="../styles/styles.css" />
     <script src="https://code.iconify.design/iconify-icon/1.0.6/iconify-icon.min.js"></script>
     <script defer type="module" src="../src/main.ts"></script>
-
-    <style>
-      .modal {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0, 0, 0, 0.7);
-        z-index: 999;
-      }
-
-      .modal-content {
-        background-color: #fff;
-        padding: 20px;
-        border-radius: 5px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-        max-width: 400px;
-        text-align: center;
-      }
-    </style>
   </head>
 
   <body>
     <dialog modal id="loginModal">
-      <div class="modal-content">
+      <section class="modal-content">
         <h1>Login</h1>
         <form>
           <label for="Username">Username:</label><br />
@@ -50,99 +26,12 @@
           /><br />
           <button type="submit" class="modal-button" id="Login">Login</button>
         </form>
-      </div>
+      </section>
     </dialog>
 
     <template id="main-page-template">
-      <style>
-        .full-page {
-          display: flex;
-          height: 100vh;
-          flex-direction: column;
-        }
-        .app-page {
-          display: flex;
-          /* height: 100%; */
-          flex-grow: 1;
-          /* does flex-grow: 1; expand the height to take up the rest of the parent container, just like flex: 1 0 auto; */
-          background-color: #bbf;
-        }
-
-        div.header {
-          background-color: #006600;
-          height: 100px;
-          display: flex;
-          align-items: center;
-        }
-        .left-sidebar {
-          /*
-          position: absolute;
-          top: 0;
-          left: 0;
-          height: 100vh;
-          width: 85px;
-          padding: .4rem .8rem;
-          */
-          width: 200px;
-          background-color: #aedcc0;
-        }
-
-        .main-content {
-          /*
-          position: relative;
-          left: 130px;
-          */
-          flex: 1 0 auto;
-          /* height: 100vh; */
-          height: 100%;
-          color: red;
-        }
-
-        ul#sidebar-channels-list {
-          list-style-type: none;
-          margin: 0;
-          padding: 0;
-        }
-
-        .sidebar-workspace-name {
-          color: #660033;
-        }
-
-        #owl-logo-image {
-          border: 2px solid black;
-        }
-
-        #header-project-title {
-          font-size: 3em;
-        }
-
-        .sidebar-channel-div {
-          margin-left: 20px;
-          margin-right: 20px;
-          height: 40px;
-          margin-top: 20px;
-          margin-bottom: 20px;
-          border-radius: 8px;
-          /* text-align: center; */
-          padding-left: 10px;
-          display: flex;
-          align-items: center;
-          font-size: 25px;
-          overflow: hidden;
-          white-space: nowrap;
-          border: 2px dashed black;
-          user-select: none;
-        }
-
-        .selected-channel {
-          background-color: #006600;
-          color: #fff;
-          border: none;
-        }
-      </style>
-
-      <div id="full-page-div" class="full-page">
-        <div id="main-page-header" class="header">
+      <section id="full-page-section" class="full-page">
+        <section id="main-page-header" class="header">
           <img
             src="./Owl_Logo_for_Messaging_Project_No_Background.png"
             alt="Owl Logo"
@@ -151,27 +40,35 @@
             height="95"
           />
           <p id="header-project-title">M3ssag1n8</p>
-        </div>
-        <div id="main-page" class="app-page">
-          <div id="main-page-sidebar" class="left-sidebar">
-            <h2 class="sidebar-workspace-name">Select a Workspace</h2>
+        </section>
+        <section id="main-page" class="app-page">
+          <section id="main-page-sidebar" class="left-sidebar">
+            <h1></h1>
             <label for="workspaces">Workspace:</label>
             <select name="workspaces-dropdown" id="workspaces-dropdown">
-              <option value="example">Example Workspace</option>
+              <option value="none" selected disabled hidden>Select a Workspace</option> 
             </select>
-            <ul id="sidebar-channels-list"></ul>
+            <ul class="channel-sidebar" id="sidebar-channels-list"></ul>
             <form>
-              <label for="newChannel">Create Channel</label><br />
-              <input id="newChannel" name="newChannel" /><br />
+              <label for="newChannel">Create Channel:</label><br />
+              <input id="newChannel" name="newChannel" />
               <button id="createChannelButton">+</button>
             </form>
-          </div>
-          <div id="main-page-main-content" class="main-content">
-            hey hi how are you doing? Today is Friday
+          </section>
+          <section id="main-page-main-content" class="main-content">
             <h1>COMP 318 M3ssag1n8</h1>
-          </div>
-        </div>
-      </div>
+            <section class="container" id="container"> 
+              <section class="comment-container" id="comment-container"> 
+                <section class="post" id="post"> 
+                  <!-- <section class="card">
+                    <section id="message" class="message-text"></section>
+                  </section>  -->
+                </section>
+              </section>
+            </section>
+          </section>
+        </section>
+      </section>
     </template>
   </body>
 </html>

@@ -12,36 +12,37 @@ export type CreateWorkspaceOrChannelEvent = {
 export type GetWorkspacesAndChannelsEvent = {};
 
 export type GetPostsEvent = {
-  channelPath: string;
+  workspace: string;
+  channel: string;
 };
 
 /**
  * A custom type that represents a workspace in the app.
  */
 export type Workspace = {
-  Name: string;
-  Channels: Channel[];
+  name: string;
+  channels: Channel[];
 };
 
 /**
  * A custom type that represents a channel in a workspace.
  */
 export type Channel = {
-  Name: string;
-  Posts: Post[];
+  name: string;
+  posts: Post[];
 };
 
 /**
  * A custom type that represents a post or reply in a channel.
  */
 export type Post = {
-  Name: string;
-  MsgContent: string;
-  User: string;
-  Time: number;
-  Parent: string;
-  Children: Post[];
-  Reactions: Map<string, string[]>;
+  name: string;
+  msgContent: string;
+  user: string;
+  time: number;
+  parent: string;
+  children: Post[];
+  reactions: Map<string, string[]>;
 };
 
 declare global {
@@ -56,18 +57,9 @@ declare global {
 export class View {
   private currWorkspaces: Workspace[] = [];
   private currChannels: Channel[] = [];
-  private selectedWorkspaceName: string = "";
-  private selectedChannelName: string = "";
+  private selectedWorkspace = <Workspace>{};
+  private selectedChannel = <Channel>{};
 
-  /*
-  constructor(workspaceNames: Workspace[], selectedWorkspaceName: string, selectedChannelName: string) {
-      console.log("RUN of View");
-      console.log("workspaceNames=", workspaceNames);
-
-      this.selectedWorkspaceName = selectedWorkspaceName;
-      this.selectedChannelName = selectedChannelName;
-      this.currWorkspaces = workspaceNames;
-      */
   constructor() {
     console.log("IN constructor of VIEW");
     const tmpl = document.querySelector("#main-page-template");
@@ -77,31 +69,26 @@ export class View {
       console.log("typeof(tmpl)=", typeof tmpl);
       // handle error...
     } else {
-      console.log("tmpl is instanceof HTMLTemplateElement");
       // Clone template for use (pass true for deep clone)
       const clone = tmpl.content.cloneNode(true);
       console.log("BEFORE appending clone to document.body");
 
       document.body.append(clone);
 
-      // Login button
+      // Login modal dialog.
       const loginModal = document.getElementById("loginModal");
-      const userInput = document.getElementById("Username");
+      const username = document.getElementById("Username");
       const loginButton = document.getElementById("Login");
 
-      console.log(
-        "BEFORE checking if loginModal, userInput, and loginButton are the correct types of HTML Elements",
-      );
-
-      // Confirm the elements are the expected types
+      // Confirm the login elements are the expected types.
       if (!(loginModal instanceof HTMLDialogElement)) {
         console.log(loginModal);
         console.log("loginModal is not a dialog box:", loginModal);
         return;
       }
 
-      if (!(userInput instanceof HTMLInputElement)) {
-        console.log("Username is not an input:", userInput);
+      if (!(username instanceof HTMLInputElement)) {
+        console.log("Username is not an input:", username);
         return;
       }
 
@@ -122,7 +109,7 @@ export class View {
 
         // TODO: validate the user input?
         slog.info("loginButtonListener: beginning");
-        var newUser = userInput.value;
+        var newUser = username.value;
 
         // Send a login event to main, which will call login for OwlDB.
         slog.info("loginButtonListener: creating and sending loginEvent");
@@ -130,37 +117,60 @@ export class View {
           detail: { username: newUser },
         });
         document.dispatchEvent(newLoginEvent);
-
-        // TODO: Check to see if the username (newUser) exists in the database?
-        // If the username does not exist, then we should display a message
-        // on the website that says that the user does not exist.
-
-        // TODO: If the username does exist, then we should update the website
-        // to show the workspaces of the user.
-
-        // Close the modal.
-        loginModal.close();
       });
-      // AFTER the addEventListener
 
+      // Get the workspace dropdown list
+      let workspacesDropdownElem = document.getElementById("workspaces-dropdown");
+
+      if (!(workspacesDropdownElem instanceof HTMLSelectElement)) {
+        console.log("WorkspacesDropdown is not a select element!", workspacesDropdownElem);
+        return;
+      }
+
+      let workspacesDropdown = <HTMLSelectElement>(workspacesDropdownElem);
+
+      // Handle changes on the workspace dropdown list
+      workspacesDropdown.addEventListener("change", async () => {
+        console.log("workspacesDropdownListener beginning");
+        let selectedWorkspace = workspacesDropdown.options[workspacesDropdown.selectedIndex];
+        console.log("selectedworkspace text: ", selectedWorkspace.text);
+        // Find the workspace object.
+        for (let workspace of this.currWorkspaces) {
+          if (workspace.name == selectedWorkspace.text) {
+            console.log("Found the selected workspace:", selectedWorkspace.text);
+            // Update selected workspace
+            this.selectedWorkspace = workspace;
+            // Update displayed channels after selecting a workspace.
+            slog.info("workspacesDropdownListener: updating channels");
+            this.channelsUpdate();
+            break;
+          }
+        }
+      });
+      
+      if (!(workspacesDropdownElem instanceof HTMLSelectElement)) {
+        console.log("WorkspacesDropdown is not a select element!", workspacesDropdownElem);
+        return;
+      }
+
+      const newChannelInput = document.querySelector("#newChannel");
       const createChannelButton = document.querySelector(
         "#createChannelButton",
       );
+      console.log("newChannelInput=", newChannelInput);
       console.log("createChannelButton=", createChannelButton);
+
+      // Confirm the new channel elements are the expected types.
+      if (!(newChannelInput instanceof HTMLInputElement)) {
+        console.log("newChannelInput is not an input:", newChannelInput);
+        return;
+      }
+
       if (!(createChannelButton instanceof HTMLButtonElement)) {
         console.log(
           "Create Channel Button is not a button:",
           createChannelButton,
         );
-        return;
-      }
-
-      const newChannelInput = document.querySelector("#newChannel");
-      console.log("newChannelInput=", newChannelInput);
-
-      // Confirm that the newChannelInput is a HTML Input Element.
-      if (!(newChannelInput instanceof HTMLInputElement)) {
-        console.log("newChannelInput is not an input:", newChannelInput);
         return;
       }
 
@@ -188,115 +198,115 @@ export class View {
         // AFTER the addEventListener
         */
 
-      const sidebarChannelsListEle = document.querySelector(
-        "#sidebar-channels-list",
-      );
+      // const sidebarChannelsListEle = document.querySelector(
+      //   "#sidebar-channels-list",
+      // );
 
-      // Try to find the current workspace in workspaceNames
-      var selectedWorkspaceObjectsList = this.currWorkspaces.filter(
-        (currWorkspaceObject) => {
-          return currWorkspaceObject.Name === this.selectedWorkspaceName;
-        },
-      );
+      // // Try to find the current workspace in workspaceNames
+      // var selectedWorkspaceObjectsList = this.currWorkspaces.filter(
+      //   (currWorkspaceObject) => {
+      //     return currWorkspaceObject.Name === this.selectedWorkspaceName;
+      //   },
+      // );
 
       // We expect selectedWorkspaceObjectsList to be of length 1,
       // NOT of length 0 and NOT of length 2 or more.
       // In addition, we also expect selectedWorkspaceObjectsList to NOT be null.
 
-      console.log("BEFORE IF selectedWorkspaceObjectsList.length == 1");
+      // console.log("BEFORE IF selectedWorkspaceObjectsList.length == 1");
+      // console.log("selectedWorkspaceObjectsList:", selectedWorkspaceObjectsList);
 
-      if (selectedWorkspaceObjectsList.length == 1) {
-        console.log("selectedWorkspaceObjectsList.length == 1");
-        const selectedWorkspaceObject = selectedWorkspaceObjectsList[0];
-        const selectedWorkspaceObjectChannelNames =
-          selectedWorkspaceObject.Channels;
+      // if (selectedWorkspaceObjectsList.length == 1) {
+      //   console.log("selectedWorkspaceObjectsList.length == 1");
+      //   const selectedWorkspaceObject = selectedWorkspaceObjectsList[0];
+      //   const selectedWorkspaceObjectChannelNames =
+      //     selectedWorkspaceObject.Channels;
 
-        // Loop through the workspace's channels and add them to the HTML
-        for (let i = 0; i < selectedWorkspaceObjectChannelNames.length; i++) {
-          const currentChannelObject = selectedWorkspaceObjectChannelNames[i];
-          const currentChannelName = currentChannelObject.Name;
-          const listItemEle = document.createElement("li");
-          const listItemDivEle = document.createElement("div");
-          listItemDivEle.innerHTML = currentChannelName;
-          listItemDivEle.classList.add("sidebar-channel-div");
-          if (currentChannelName === this.selectedChannelName) {
-            listItemDivEle.classList.add("selected-channel");
-          }
+      //   // Loop through the workspace's channels and add them to the HTML
+      //   for (let i = 0; i < selectedWorkspaceObjectChannelNames.length; i++) {
+      //     const currentChannelObject = selectedWorkspaceObjectChannelNames[i];
+      //     const currentChannelName = currentChannelObject.Name;
+      //     const listItemEle = document.createElement("li");
+      //     const listItemDivEle = document.createElement("div");
+      //     listItemDivEle.innerHTML = currentChannelName;
+      //     listItemDivEle.classList.add("sidebar-channel-div");
+      //     if (currentChannelName === this.selectedChannelName) {
+      //       listItemDivEle.classList.add("selected-channel");
+      //     }
 
           // Now, add a event listener to listen for the user's click
           // on this <div> element.
 
-          listItemDivEle.addEventListener(
-            "click",
-            // is the parameter of the function that is called when you click on a element,
-            // a "Event" object or "MouseEvent" object or a object of some other class ?
-            (evt: Event) => {
-              console.log("clicked on <div> element. evt=", evt);
-              console.log(
-                "this.selectedChannelName=",
-                this.selectedChannelName,
-              );
-              if (evt.target != null) {
-                const targetEle = evt.target as HTMLInputElement;
-                if (targetEle.innerHTML != null) {
-                  if (targetEle.innerHTML === this.selectedChannelName) {
-                    /*
-                        This means that the user clicked on the same channel
-                        that was already selected,
-                        so we should not update any variables and we should not update
-                        the display of the page.
-                        */
-                  } else {
-                    /*
-                        We need to remove the "selected-channel" class
-                        from the <div> element whose innerHTML matches
-                        the old value of this.selectedChannelName.
+          // listItemDivEle.addEventListener(
+          //   "click",
+          //   // is the parameter of the function that is called when you click on a element,
+          //   // a "Event" object or "MouseEvent" object or a object of some other class ?
+          //   (evt: Event) => {
+          //     console.log("clicked on <div> element. evt=", evt);
+          //     console.log(
+          //       "this.selectedChannelName=",
+          //       this.selectedChannelName,
+          //     );
+          //     if (evt.target != null) {
+          //       const targetEle = evt.target as HTMLInputElement;
+          //       if (targetEle.innerHTML != null) {
+          //         if (targetEle.innerHTML === this.selectedChannelName) {
+          //           /*
+          //               This means that the user clicked on the same channel
+          //               that was already selected,
+          //               so we should not update any variables and we should not update
+          //               the display of the page.
+          //               */
+          //         } else {
+          //           /*
+          //               We need to remove the "selected-channel" class
+          //               from the <div> element whose innerHTML matches
+          //               the old value of this.selectedChannelName.
 
-                        We also need to add the "selected-channel" class
-                        to the targetEle <div> element that the user has
-                        just clicked on.
-                        */
+          //               We also need to add the "selected-channel" class
+          //               to the targetEle <div> element that the user has
+          //               just clicked on.
+          //               */
 
-                    /*
-                        QUESTION FOR A TA: What is the best way to search
-                        for the <div> element whose innerHTML is equal to
-                        this.selectedChannelName ?
-                        */
+          //           /*
+          //               QUESTION FOR A TA: What is the best way to search
+          //               for the <div> element whose innerHTML is equal to
+          //               this.selectedChannelName ?
+          //               */
 
-                    const channelsArrayAtCurrentTime =
-                      document.querySelectorAll(".sidebar-channel-div");
-                    for (
-                      let indOfChannel = 0;
-                      indOfChannel < channelsArrayAtCurrentTime.length;
-                      indOfChannel++
-                    ) {
-                      // if (channelsArrayAtCurrentTime[indOfChannel].innerHTML === this.selectedChannelName) {
-                      channelsArrayAtCurrentTime[indOfChannel].classList.remove(
-                        "selected-channel",
-                      );
-                      // }
-                    }
+          //           const channelsArrayAtCurrentTime =
+          //             document.querySelectorAll(".sidebar-channel-div");
+          //           for (
+          //             let indOfChannel = 0;
+          //             indOfChannel < channelsArrayAtCurrentTime.length;
+          //             indOfChannel++
+          //           ) {
+          //             // if (channelsArrayAtCurrentTime[indOfChannel].innerHTML === this.selectedChannelName) {
+          //             channelsArrayAtCurrentTime[indOfChannel].classList.remove(
+          //               "selected-channel",
+          //             );
+          //             // }
+          //           }
 
-                    targetEle.classList.add("selected-channel");
+          //           targetEle.classList.add("selected-channel");
 
-                    this.selectedChannelName = targetEle.innerHTML;
-                  }
-                }
-              }
-            },
-          );
+          //           this.selectedChannelName = targetEle.innerHTML;
+          //         }
+          //       }
+          //     }
+          //   },
+          // );
 
-          // Now, add this <div> element to the <li> element
-          listItemEle.append(listItemDivEle);
+        //   // Now, add this <div> element to the <li> element
+        //   listItemEle.append(listItemDivEle);
 
-          // Now, add this <li> element to the <ul> element
-          sidebarChannelsListEle?.append(listItemEle);
+        //   // Now, add this <li> element to the <ul> element
+        //   sidebarChannelsListEle?.append(listItemEle);
         }
-      }
 
-      //
-    }
-  }
+        // this.updateChannels(selectedWorkspaceObjectsList[0]);
+      }
+    
 
   // ------------------ Need to add these update functions!!! -----------------------
 
@@ -314,10 +324,23 @@ export class View {
       {},
     );
     document.dispatchEvent(newGetWorkspacesAndChannelsEvent);
+
+    const loginModal = document.getElementById("loginModal");
+
+    // Confirm the login modal dialog is the expected type.
+    if (!(loginModal instanceof HTMLDialogElement)) {
+      console.log(loginModal);
+      console.log("loginModal is not a dialog box:", loginModal);
+      return;
+    }
+
+    // Close the modal.
+    loginModal.close();
   }
 
   /**
    * Updates the UI with up-to-date workspaces and channels.
+   * 
    * @param allWorkspaces Array of Workspace objects, containing the active workspaces and
    *                      their channels.
    */
@@ -326,26 +349,82 @@ export class View {
     this.currWorkspaces = allWorkspaces;
 
     // Get the workspace dropdown list
-    let workspacesDropdown = <HTMLSelectElement>(
-      document.getElementById("workspaces-dropdown")
-    );
+    let workspacesDropdownElem = document.getElementById("workspaces-dropdown");
 
+    if (!(workspacesDropdownElem instanceof HTMLSelectElement)) {
+      console.log("WorkspacesDropdown is not a select element!", workspacesDropdownElem);
+      return;
+    }
+    
     // Empty out the dropdown list
-    workspacesDropdown.innerHTML = "";
+    workspacesDropdownElem.innerHTML = "";
+
+    // Create and add a default option
+    let defaultOption = document.createElement("option");
+    defaultOption.text = "Select a Workspace";
+    defaultOption.selected = true;
+    defaultOption.disabled = true;
+    defaultOption.hidden = true;
+    workspacesDropdownElem.add(defaultOption);
 
     // Find the current workspace
     for (let workspace of allWorkspaces) {
       // Update the workspace dropdown list UI
       let newOption = document.createElement("option");
-      newOption.text = workspace.Name;
-      workspacesDropdown.add(newOption);
+      newOption.text = workspace.name;
+      workspacesDropdownElem.add(newOption);
 
       // Check if the iterated workspace is selected
-      if (workspace.Name == this.selectedWorkspaceName) {
+      if (workspace.name == this.selectedWorkspace.name) {
         // Update the current list of channels
-        this.currChannels = workspace.Channels;
+        this.currChannels = workspace.channels;
       }
     }
+  }
+
+  /**
+   * Updates the UI with the channels associated with a selected workspace.
+   * 
+   * @param selectedWorkspace a Workspace object representing the
+   *                          currently selected workspaces
+   */
+  channelsUpdate() {
+    slog.info("channelsUpdate() beginning");
+    const channelsList = document.getElementById("sidebar-channels-list");
+
+    if (!(channelsList instanceof HTMLElement)) {
+      console.log("channelsList is not an HTMLElement:", channelsList);
+      return;
+    }
+
+    // Clear the existing content in the channel list.
+    channelsList.innerHTML = "";
+
+    // Retreive the channels associated with the selected workspace.
+    const wsChannels = this.selectedWorkspace.channels;
+    console.log("workspace channels:", wsChannels);
+    
+    // Create and append list items for each channel.
+    wsChannels.forEach((channel) => {
+      const listItem = document.createElement("ul");
+      // Create buttons for each channel
+      const chanButton = document.createElement("button");
+      chanButton.textContent = channel.name;
+      chanButton.className = "channel-list-button";
+      // Add a listener for each button created
+      chanButton.addEventListener("click", async => {
+        console.log("CREATING A LISTENER FOR CHANNEL BUTTON");
+        // Send a getPosts event to main, which display the channel's posts
+        const newPostsEvent = new CustomEvent("getPostsEvent", {
+          detail: { workspace: this.selectedWorkspace.name,
+            channel: channel.name },
+        });
+        document.dispatchEvent(newPostsEvent);
+      });
+
+      listItem.appendChild(chanButton);
+      channelsList.appendChild(listItem);
+    });
   }
 
   /**
@@ -355,6 +434,22 @@ export class View {
    */
   postsUpdate(allMessages: Post[]): void {
     slog.info("postsUpdate() beginning");
+
+    // Get the section with all posts
+    const postList = document.getElementById("comment-container");
+
+    if (!(postList instanceof HTMLElement)) {
+      console.log("postList is not an HTMLElement:", postList);
+      return;
+    }
+
+    // Clear the post list
+    postList.innerHTML = "";
+
+    // Display each post
+    for (let post of allMessages) {
+      displayPost(post, postList);
+    }
   }
 
   /**
@@ -363,5 +458,30 @@ export class View {
    */
   displayError(error: string): void {
     slog.info("displayError() beginning");
+  }
+}
+
+function displayPost(post: Post, postList: HTMLElement): void {
+  console.log("Creating each post");
+  // Create the post HTML elements
+  const posts = document.createElement("section");
+  posts.className = "post";
+  posts.id = "post";
+  const cardSection = document.createElement("section");
+  cardSection.className = "card";
+  // Create the section with the post's message
+  const newMessage = document.createElement("section");
+  newMessage.className = "message-text";
+  newMessage.id = "message";
+  newMessage.textContent = post.msgContent;
+  // Add the post's user to the card
+  cardSection.appendChild(newMessage);
+  posts.appendChild(cardSection);
+  postList.appendChild(posts);
+  console.log("done adding a post");
+  console.log("post's children: ", post.children);
+  for (let reply of post.children) {
+    console.log("calling displaypost on replies");
+    displayPost(reply, postList);
   }
 }

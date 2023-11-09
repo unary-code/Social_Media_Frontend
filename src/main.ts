@@ -13,8 +13,6 @@ import { Model } from "./model";
 import TokenSchema from "../schemas/token.json";
 import PostSchema from "../schemas/post.json";
 
-// export interface workspaceNameType {name: string, channels: {name: string}[]}
-
 /**
  * Declare names and types of environment variables.
  */
@@ -31,28 +29,13 @@ declare const process: {
  */
 function main(): void {
   let auth_token: string;
-  let allWorkspaces: Workspace[] = [];
-  let allMessages: Post[] = [];
-
-  // WE NEED TO DO A GET REQUEST to get ALL THE WORKSPACES IN THE ENTIRE DATABASE,
-  // then update the variable workspaceNames to be this.
-
-  // let workspaceNames: Workspace[] = [
-  //   {
-  //     Name: "COMP 318", Channels: [{Name: "Project 1", Posts: []}, {Name: "Project 2", Posts: []}, {Name: "Tutorials", Posts: []}]
-  //   },
-  //   {
-  //     Name: "stat", Channels: [{Name: "Lasso Regression", Posts: []}, {Name: "Ridge Regression", Posts: []}, {Name: "Polynomial Regression", Posts: []}]
-  //   }
-  // ];
+  //let allWorkspaces: Workspace[] = [];
+  //let allMessages: Post[] = [];
 
   slog.info("Using database", [
     "database",
     `${process.env.DATABASE_HOST}${process.env.DATABASE_PATH}`,
   ]);
-
-  // console.log("Workspace names:");
-  // console.log(workspaceNames);
 
   // Instantiate a view and model, using the given database host in .env
   const model = new Model(process.env.DATABASE_HOST);
@@ -69,7 +52,7 @@ function main(): void {
       console.log("loginEvent", evt);
       model
         .loginNewUser(evt.detail.username, process.env.AUTH_PATH)
-        .then((response: any) => {
+        .then((response) => {
           // Validate response as a token string
           const valid = ajv.validate(TokenSchema, response);
           // Failed to validate
@@ -110,45 +93,8 @@ function main(): void {
       console.log(process.env.DATABASE_HOST + wsPath);
       model
         .getCol(wsPath, auth_token)
-        .then((result: any) => {
-          for (let workspace of result) {
-            // ------------------ Need to validate in the future!!! -----------------------
-            // Create a new workspace object
-            const workspaceName = workspace.path.slice(1);
-            console.log("getCol: returned workspace names:");
-            console.log(workspaceName);
-            const newWorkspace = <Workspace>{
-              Name: workspaceName,
-              Channels: [],
-            };
-
-            // Get the workspace's channels
-            let chanPath =
-              process.env.DATABASE_PATH + "/" + workspaceName + "/channels/";
-            model
-              .getCol(chanPath, auth_token)
-              .then((result: any) => {
-                for (let channel of result) {
-                  // ------------------ Need to validate in the future!!! -----------------------
-                  // Add channel to workspace
-                  const splitPath = channel.path.split("/");
-                  const channelName = splitPath[splitPath.length - 1];
-                  console.log("getCol: returned workspace channel names:");
-                  console.log(channelName);
-                  const newChannel = <Channel>{
-                    Name: channelName,
-                    Posts: [],
-                  };
-                  newWorkspace.Channels.push(newChannel);
-                }
-              })
-              .catch((error: Error) => {
-                console.log(error.message);
-                view.displayError(error.message);
-              });
-            allWorkspaces.push(newWorkspace);
-            view.workspacesUpdate(allWorkspaces);
-          }
+        .then((result) => {
+          getWorkspacesChannels(result, model, view, auth_token);
         })
         .catch((error: Error) => {
           console.log(error.message);
@@ -162,41 +108,44 @@ function main(): void {
     "getPostsEvent",
     function (evt: CustomEvent<GetPostsEvent>) {
       console.log("getPostsEvent", evt);
-      let path = process.env.DATABASE_PATH + evt.detail.channelPath;
+      let path = process.env.DATABASE_PATH + "/" + evt.detail.workspace + "/channels/" + evt.detail.channel + "/posts/";
       let queriedDocs = model.getCol(path, auth_token);
 
-      // JSON validator
-      const Ajv = require("ajv");
-      const ajv = new Ajv();
+      // // JSON validator
+      // const Ajv = require("ajv");
+      // const ajv = new Ajv();
 
-      queriedDocs.then((result: any) => {
+      queriedDocs.then((result) => {
+        let allMessages: Post[] = [];
+        console.log("Starting to loop through the docs in result");
         for (let doc of result) {
-          // Validate the document from the query
-          const valid = ajv.validate(PostSchema, doc);
-          if (!valid) {
-            console.log(ajv.errors);
-            throw new Error(
-              `Internal Server Error: Could not validate document`,
-            );
-          }
-
-          let splitPath = doc.doc.path.split("/");
+          // // Validate the document from the query
+          // const valid = ajv.validate(PostSchema, doc);
+          // if (!valid) {
+          //   console.log(ajv.errors);
+          //   throw new Error(
+          //     `Internal Server Error: Could not validate document`,
+          //   );
+          // }
+          console.log("doc contents: ", doc);
+          let splitPath = <string>(doc.path).split("/");
           let postId = splitPath[splitPath.length - 1];
           let emptyMessages: Post[] = [];
+          console.log("Printing doc.doc: ", doc.doc);
           let msg: Post = {
-            Name: postId,
-            MsgContent: doc.doc.msg,
-            User: doc.metadata.createdBy,
-            Time: doc.metadata.createdAt,
-            Parent: doc.doc.parent,
-            Children: emptyMessages,
-            Reactions: new Map<string, string[]>(),
+            name: postId,
+            msgContent: doc.doc.msg,
+            user: doc.meta.createdBy,
+            time: doc.meta.createdAt,
+            parent: doc.doc.parent,
+            children: emptyMessages,
+            reactions: new Map<string, string[]>(),
           };
           allMessages.push(msg);
         }
 
         // Sort all messages in the channel by time.
-        allMessages.sort((x, y) => x.Time - y.Time);
+        allMessages.sort((x, y) => x.time - y.time);
 
         // Store the messages hierarchy.
         let sortedMessages: Post[] = [];
@@ -205,44 +154,49 @@ function main(): void {
         let parentMap = new Map<string, string>();
 
         for (let msg of allMessages) {
-          let parent = msg.Parent;
-          parentMap.set(msg.Name, parent);
+          let parent = msg.parent;
+          if (!parent) {
+            parent = "";
+          }
+          parentMap.set(msg.name, parent);
           if (parent == "") {
             sortedMessages.push(msg);
           } else {
             // Construct the full path to the message.
-            let path = [];
+            let fullPath: string[] = [];
+            console.log("length should be 0:", fullPath.length);
             let name = parent;
             while (name != "") {
-              path.unshift(name);
+              fullPath.unshift(name);
+              console.log("updated path length:", fullPath.length);
               let val = parentMap.get(name);
               if (val != undefined) {
                 name = val;
+              } else {
+                name = "";
               }
             }
 
             // Find the message's parent in the hierarchy.
             let post = msg;
             let list = sortedMessages;
-            for (let elem of path) {
+            for (let elem of fullPath) {
               for (let postElem of list) {
-                if (postElem.Name == elem) {
+                if (postElem.name == elem) {
                   post = postElem;
-                  list = post.Children;
+                  list = post.children;
                   break;
                 }
               }
             }
 
             // Insert the message into the hierarchy.
-            post.Children.push(msg);
+            post.children.push(msg);
           }
         }
-        allMessages = sortedMessages;
-        view.postsUpdate(allMessages);
-      });
-
-      queriedDocs.catch((error: Error) => {
+        
+        view.postsUpdate(sortedMessages);
+      }).catch((error: Error) => {
         console.log(error);
       });
     },
@@ -284,6 +238,51 @@ function main(): void {
   );
 
   slog.info("main(): finished added listeners");
+}
+
+async function getWorkspacesChannels(result: any, model: Model, view: View, auth_token: string): Promise<void> {
+  let allWorkspaces: Workspace[] = [];
+  for (let workspace of result) {
+    // ------------------ Need to validate in the future!!! -----------------------
+    // Create a new workspace object
+    const workspaceName = workspace.path.slice(1);
+    console.log("getCol: returned workspace name:", workspaceName);
+    const newWorkspace = <Workspace>{
+      name: workspaceName,
+      channels: [],
+    };
+
+    // Get the workspace's channels
+    let chanPath =
+      process.env.DATABASE_PATH + "/" + workspaceName + "/channels/";
+    let promiseChans = model
+      .getCol(chanPath, auth_token)
+      .then((result) => {
+        console.log("getDoc result:", result);
+        for (let channel of result) {
+          // ------------------ Need to validate in the future!!! -----------------------
+          // Add channel to workspace
+          const splitPath = channel.path.split("/");
+          const channelName = splitPath[splitPath.length - 1];
+          console.log("getCol: returned workspace channel name:", channelName);
+          const newChannel = <Channel>{
+            name: channelName,
+            posts: [],
+          };
+          newWorkspace.channels.push(newChannel);
+        }
+      })
+      .catch((error: Error) => {
+        console.log(error.message);
+        view.displayError(error.message);
+      });
+    await promiseChans;
+    allWorkspaces.push(newWorkspace);
+    view.workspacesUpdate(allWorkspaces);
+    console.log("new workspace:", newWorkspace);
+    console.log("new workspace's channels:", newWorkspace.channels);
+  }
+  return;
 }
 
 /* Register event handler to run after the page is fully loaded. */

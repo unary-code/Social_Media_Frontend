@@ -1,5 +1,4 @@
 import { slog } from "./slog";
-// import PostSchema from "../schemas/post.json";
 
 /**
  * Wrapper around fetch to return a Promise that resolves to the desired
