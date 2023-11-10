@@ -126,6 +126,25 @@ function main(): void {
           //     `Internal Server Error: Could not validate document`,
           //   );
           // }
+
+          // // Pre-process undefined reactions to empty arrays.
+          // let msgReactions = <Map<string, string[]>>doc.doc.reactions;
+          // console.log("msgReactions:", msgReactions);
+          // let allReactions = ["smile", "frown", "like", "celebrate"];
+          // let emptyArray: string[] = [];
+          // if (!msgReactions) {
+          //   msgReactions = new Map<string, string[]>();
+          //   for (let reaction of allReactions) {
+          //     msgReactions.set(reaction, emptyArray);
+          //   }
+          // } else {
+          //   for (let reaction of allReactions) {
+          //     if (!msgReactions.has(reaction)) {
+          //       msgReactions.set(reaction, emptyArray);
+          //     }
+          //   }
+          // }
+
           let emptyMessages: Post[] = [];
           let msg: Post = {
             name: doc.path,
@@ -135,7 +154,8 @@ function main(): void {
             parent: doc.doc.parent,
             children: emptyMessages,
             level: 0,
-            reactions: new Map<string, string[]>(),
+            // reactions: msgReactions,
+            reactions: doc.doc.reactions,
           };
           allMessages.push(msg);
         }
@@ -255,7 +275,7 @@ async function getWorkspacesChannels(result: any, model: Model, view: View, auth
     let promiseChans = model
       .getCol(chanPath, auth_token)
       .then((result) => {
-        console.log("getDoc result:", result);
+        console.log("getCol result:", result);
         for (let channel of result) {
           // ------------------ Need to validate in the future!!! -----------------------
           // Add channel to workspace

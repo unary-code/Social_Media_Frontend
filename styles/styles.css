@@ -40,7 +40,7 @@ section.header {
   flex: 1 0 auto;
   /* height: 100vh; */
   height: 100%;
-  color: red;
+  color: black;
 }
 
 ul#sidebar-channels-list {

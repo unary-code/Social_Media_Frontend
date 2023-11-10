@@ -121,24 +121,6 @@ export class Model {
   }
 
   /**
-   * Retrieves a document by calling the given database's GET method.
-   *
-   * @param path   a string that represents the document path
-   * @returns      a Promise of type any that represents a JSON object that was returned
-   */
-  getDoc(path: string, auth_token: string): Promise<any> {
-    const options = {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + auth_token,
-      },
-    };
-    const docUrl = this.url + path;
-    return typedFetch<any>(docUrl, options);
-  }
-
-  /**
    * Queries a collection to retrieve all its documents by calling the given
    * database's GET method.
    *

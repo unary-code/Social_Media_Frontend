@@ -174,142 +174,8 @@ export class View {
         );
         return;
       }
-
-      /*
-        // Handle clicks on "create channel" button
-        createChannelButton.addEventListener("click", async (event: MouseEvent) => {
-          event.preventDefault();
-
-          // TODO: validate the value of "nameOfNewChannelToCreate"
-          // (the value of the new channel that the user wants to create) ?
-          slog.info("createChannel ButtonListener: beginning");
-          var nameOfNewChannelToCreate = newChannelInput.value;
-          slog.info("nameOfNewChannelToCreate=" + nameOfNewChannelToCreate);
-          slog.info("createChannelButton Listener: creating and sending createChannelEvent");
-          // Send a login event to main.ts, which will call login for OwlDB.
-          
-          
-          const newCreateChannelEvent = new CustomEvent("createChannelEvent", {
-            detail: { nameOfChannelToCreate: nameOfNewChannelToCreate },
-          });
-          document.dispatchEvent(newCreateChannelEvent);
-
-          
-        });
-        // AFTER the addEventListener
-        */
-
-      // const sidebarChannelsListEle = document.querySelector(
-      //   "#sidebar-channels-list",
-      // );
-
-      // // Try to find the current workspace in workspaceNames
-      // var selectedWorkspaceObjectsList = this.currWorkspaces.filter(
-      //   (currWorkspaceObject) => {
-      //     return currWorkspaceObject.Name === this.selectedWorkspaceName;
-      //   },
-      // );
-
-      // We expect selectedWorkspaceObjectsList to be of length 1,
-      // NOT of length 0 and NOT of length 2 or more.
-      // In addition, we also expect selectedWorkspaceObjectsList to NOT be null.
-
-      // console.log("BEFORE IF selectedWorkspaceObjectsList.length == 1");
-      // console.log("selectedWorkspaceObjectsList:", selectedWorkspaceObjectsList);
-
-      // if (selectedWorkspaceObjectsList.length == 1) {
-      //   console.log("selectedWorkspaceObjectsList.length == 1");
-      //   const selectedWorkspaceObject = selectedWorkspaceObjectsList[0];
-      //   const selectedWorkspaceObjectChannelNames =
-      //     selectedWorkspaceObject.Channels;
-
-      //   // Loop through the workspace's channels and add them to the HTML
-      //   for (let i = 0; i < selectedWorkspaceObjectChannelNames.length; i++) {
-      //     const currentChannelObject = selectedWorkspaceObjectChannelNames[i];
-      //     const currentChannelName = currentChannelObject.Name;
-      //     const listItemEle = document.createElement("li");
-      //     const listItemDivEle = document.createElement("div");
-      //     listItemDivEle.innerHTML = currentChannelName;
-      //     listItemDivEle.classList.add("sidebar-channel-div");
-      //     if (currentChannelName === this.selectedChannelName) {
-      //       listItemDivEle.classList.add("selected-channel");
-      //     }
-
-          // Now, add a event listener to listen for the user's click
-          // on this <div> element.
-
-          // listItemDivEle.addEventListener(
-          //   "click",
-          //   // is the parameter of the function that is called when you click on a element,
-          //   // a "Event" object or "MouseEvent" object or a object of some other class ?
-          //   (evt: Event) => {
-          //     console.log("clicked on <div> element. evt=", evt);
-          //     console.log(
-          //       "this.selectedChannelName=",
-          //       this.selectedChannelName,
-          //     );
-          //     if (evt.target != null) {
-          //       const targetEle = evt.target as HTMLInputElement;
-          //       if (targetEle.innerHTML != null) {
-          //         if (targetEle.innerHTML === this.selectedChannelName) {
-          //           /*
-          //               This means that the user clicked on the same channel
-          //               that was already selected,
-          //               so we should not update any variables and we should not update
-          //               the display of the page.
-          //               */
-          //         } else {
-          //           /*
-          //               We need to remove the "selected-channel" class
-          //               from the <div> element whose innerHTML matches
-          //               the old value of this.selectedChannelName.
-
-          //               We also need to add the "selected-channel" class
-          //               to the targetEle <div> element that the user has
-          //               just clicked on.
-          //               */
-
-          //           /*
-          //               QUESTION FOR A TA: What is the best way to search
-          //               for the <div> element whose innerHTML is equal to
-          //               this.selectedChannelName ?
-          //               */
-
-          //           const channelsArrayAtCurrentTime =
-          //             document.querySelectorAll(".sidebar-channel-div");
-          //           for (
-          //             let indOfChannel = 0;
-          //             indOfChannel < channelsArrayAtCurrentTime.length;
-          //             indOfChannel++
-          //           ) {
-          //             // if (channelsArrayAtCurrentTime[indOfChannel].innerHTML === this.selectedChannelName) {
-          //             channelsArrayAtCurrentTime[indOfChannel].classList.remove(
-          //               "selected-channel",
-          //             );
-          //             // }
-          //           }
-
-          //           targetEle.classList.add("selected-channel");
-
-          //           this.selectedChannelName = targetEle.innerHTML;
-          //         }
-          //       }
-          //     }
-          //   },
-          // );
-
-        //   // Now, add this <div> element to the <li> element
-        //   listItemEle.append(listItemDivEle);
-
-        //   // Now, add this <li> element to the <ul> element
-        //   sidebarChannelsListEle?.append(listItemEle);
-        }
-
-        // this.updateChannels(selectedWorkspaceObjectsList[0]);
-      }
-    
-
-  // ------------------ Need to add these update functions!!! -----------------------
+    }
+  }
 
   /**
    * Updates the UI after a login has successfully occurred.
@@ -478,24 +344,67 @@ function displayPost(post: Post, postList: HTMLElement): void {
   const date = new Date(post.time).toString();
   msgUser.textContent = post.user + "-" + date;
 
-  // Create the section with the post's message
+  // Create the section with the post's message.
   const newMessage = document.createElement("section");
   newMessage.className = "message-text";
   newMessage.id = "message";
   newMessage.textContent = post.msgContent;
 
+  // Create the section for the post's reactions.
+  console.log("post's reactions:", post.reactions);
+  const msgReactions = document.createElement("section");
+  msgReactions.className = "message-reactions";
+
+  let smileIcon = document.createElement("section");
+  smileIcon.innerHTML = `<button class="smile-button"><iconify-icon icon="lucide:smile" aria-label="smile"></iconify-icon></button>`;
+  // let smileCount = document.createElement("section");
+  // let smileArray = post.reactions.get("smile")
+  // if (smileArray) {
+  //   smileCount.textContent = smileArray.length.toString();
+  // }
+
+  let frownIcon = document.createElement("section");
+  frownIcon.innerHTML = `<button class="frown-button"><iconify-icon icon="lucide:frown" aria-label="frown"></iconify-icon></button>`;
+  // let frownCount = document.createElement("section");
+  // let frownArray = post.reactions.get("frown")
+  // if (frownArray) {
+  //   frownCount.textContent = frownArray.length.toString();
+  // }
+
+  let likeIcon = document.createElement("section");
+  likeIcon.innerHTML = `<button class="like-button"><iconify-icon icon="lucide:thumbs-up" aria-label="like"></iconify-icon></button>`;
+  // let likeCount = document.createElement("section");
+  // let likeArray = post.reactions.get("like")
+  // if (likeArray) {
+  //   likeCount.textContent = likeArray.length.toString();
+  // }
+
+  let celebrateIcon = document.createElement("section");
+  celebrateIcon.innerHTML = `<button class="celebrate-button"><iconify-icon icon="lucide:party-popper" aria-label="celebrate"></iconify-icon></button>`;
+  // let celebrateCount = document.createElement("section");
+  // let celebrateArray = post.reactions.get("celebrate")
+  // if (celebrateArray) {
+  //   celebrateCount.textContent = celebrateArray.length.toString();
+  // }
+  
+  msgReactions.appendChild(smileIcon);
+  // msgReactions.appendChild(smileCount);
+  msgReactions.appendChild(frownIcon);
+  // msgReactions.appendChild(frownCount);
+  msgReactions.appendChild(likeIcon);
+  // msgReactions.appendChild(likeCount);
+  msgReactions.appendChild(celebrateIcon);
+  // msgReactions.appendChild(celebrateCount);
+
   // Indent the message.
-  console.log("post level:", post.level);
   posts.style.paddingLeft = (post.level * 50) + "px";
 
   cardSection.appendChild(msgUser);
   cardSection.appendChild(newMessage);
+  cardSection.appendChild(msgReactions);
   posts.appendChild(cardSection);
   postList.appendChild(posts);
-  console.log("done adding a post");
-  console.log("post's children: ", post.children);
   for (let reply of post.children) {
-    console.log("calling displaypost on replies");
     displayPost(reply, postList);
   }
 }
