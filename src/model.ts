@@ -139,47 +139,6 @@ export class Model {
     return typedFetch<any>(colUrl, options);
   }
 
-  // /**
-  //  * Retrieves all the posts and replies in a channel.
-  //  *
-  //  * @param path   a string that represents the collection path from the given channel
-  //  * @returns      an array of messages
-  //  */
-  // getPosts(path: string): PostDoc[] {
-  //   let messages: PostDoc[] = [];
-  //   let queriedDocs = this.getCol(path);
-
-  //   // JSON validator
-  //   const Ajv = require("ajv");
-  //   const ajv = new Ajv();
-
-  //   queriedDocs.then((result: any) => {
-  //     for (let doc of result) {
-  //       // Validate the document from the query
-  //       const valid = ajv.validate(PostSchema, doc);
-  //       if (!valid) {
-  //         console.log(ajv.errors);
-  //         throw new Error(`internal server error: could not validate document`);
-  //       }
-
-  //       let docMsg: PostDoc =
-  //       {
-  //         MsgContent: doc.doc.msg,
-  //         Parent: doc.doc.parent,
-  //         User: doc.metadata.createdBy,
-  //         Time: doc.metadata.createdAt,
-  //       };
-  //       messages.push(docMsg);
-  //     }
-  //   });
-
-  //   queriedDocs.catch((error: Error) => {
-  //     console.log(error);
-  //   });
-
-  //   return messages;
-  // }
-
   /**
    * Creates a document representing a posted message.
    * It will have a random name at the given location.

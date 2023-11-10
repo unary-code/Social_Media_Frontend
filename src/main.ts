@@ -11,7 +11,7 @@ import {
 } from "./view";
 import { Model } from "./model";
 import TokenSchema from "../schemas/token.json";
-import PostSchema from "../schemas/post.json";
+//import PostSchema from "../schemas/post.json";
 
 /**
  * Declare names and types of environment variables.
@@ -29,8 +29,6 @@ declare const process: {
  */
 function main(): void {
   let auth_token: string;
-  //let allWorkspaces: Workspace[] = [];
-  //let allMessages: Post[] = [];
 
   slog.info("Using database", [
     "database",
@@ -108,110 +106,118 @@ function main(): void {
     "getPostsEvent",
     function (evt: CustomEvent<GetPostsEvent>) {
       console.log("getPostsEvent", evt);
-      let path = process.env.DATABASE_PATH + "/" + evt.detail.workspace + "/channels/" + evt.detail.channel + "/posts/";
+      let path =
+        process.env.DATABASE_PATH +
+        "/" +
+        evt.detail.workspace +
+        "/channels/" +
+        evt.detail.channel +
+        "/posts/";
       let queriedDocs = model.getCol(path, auth_token);
 
       // // JSON validator
       // const Ajv = require("ajv");
       // const ajv = new Ajv();
 
-      queriedDocs.then((result) => {
-        let allMessages: Post[] = [];
-        for (let doc of result) {
-          // // Validate the document from the query
-          // const valid = ajv.validate(PostSchema, doc);
-          // if (!valid) {
-          //   console.log(ajv.errors);
-          //   throw new Error(
-          //     `Internal Server Error: Could not validate document`,
-          //   );
-          // }
+      queriedDocs
+        .then((result) => {
+          let allMessages: Post[] = [];
+          for (let doc of result) {
+            // // Validate the document from the query
+            // const valid = ajv.validate(PostSchema, doc);
+            // if (!valid) {
+            //   console.log(ajv.errors);
+            //   throw new Error(
+            //     `Internal Server Error: Could not validate document`,
+            //   );
+            // }
 
-          // Convert reactions object to a Map.
-          let msgReactions = new Map<string, string[]>();
-          if (doc.doc.reactions) {
-            msgReactions = new Map(Object.entries(doc.doc.reactions));
-          }
-          
-          // Pre-process undefined reactions to empty arrays.
-          let allReactions = ["smile", "frown", "like", "celebrate"];
-          let emptyArray: string[] = [];
-          for (let reaction of allReactions) {
-            if (!msgReactions.has(reaction)) {
-              msgReactions.set(reaction, emptyArray);
+            // Convert reactions object to a Map.
+            let msgReactions = new Map<string, string[]>();
+            if (doc.doc.reactions) {
+              msgReactions = new Map(Object.entries(doc.doc.reactions));
             }
-          }
 
-          let emptyMessages: Post[] = [];
-          let msg: Post = {
-            name: doc.path,
-            msgContent: doc.doc.msg,
-            user: doc.meta.createdBy,
-            time: doc.meta.createdAt,
-            parent: doc.doc.parent,
-            children: emptyMessages,
-            level: 0,
-            reactions: msgReactions,
-          };
-          allMessages.push(msg);
-        }
-
-        // Sort all messages in the channel by time.
-        allMessages.sort((x, y) => x.time - y.time);
-
-        // Store the messages hierarchy.
-        let sortedMessages: Post[] = [];
-
-        // Create a mapping of post IDs to their corresponding parents.
-        let parentMap = new Map<string, string>();
-
-        for (let msg of allMessages) {
-          let parent = msg.parent;
-          if (!parent) {
-            parent = "";
-          }
-          parentMap.set(msg.name, parent);
-          if (parent == "") {
-            sortedMessages.push(msg);
-          } else {
-            // Construct the full path to the message.
-            let fullPath: string[] = [];
-            let name = parent;
-            while (name != "") {
-              fullPath.unshift(name);
-              let val = parentMap.get(name);
-              if (val != undefined) {
-                name = val;
-              } else {
-                name = "";
+            // Pre-process undefined reactions to empty arrays.
+            let allReactions = ["smile", "frown", "like", "celebrate"];
+            let emptyArray: string[] = [];
+            for (let reaction of allReactions) {
+              if (!msgReactions.has(reaction)) {
+                msgReactions.set(reaction, emptyArray);
               }
             }
 
-            // Set the correct hierarchy level.
-            msg.level = fullPath.length;
+            let emptyMessages: Post[] = [];
+            let msg: Post = {
+              name: doc.path,
+              msgContent: doc.doc.msg,
+              user: doc.meta.createdBy,
+              time: doc.meta.createdAt,
+              parent: doc.doc.parent,
+              children: emptyMessages,
+              level: 0,
+              reactions: msgReactions,
+            };
+            allMessages.push(msg);
+          }
 
-            // Find the message's parent in the hierarchy.
-            let post = msg;
-            let list = sortedMessages;
-            for (let elem of fullPath) {
-              for (let postElem of list) {
-                if (postElem.name == elem) {
-                  post = postElem;
-                  list = post.children;
-                  break;
+          // Sort all messages in the channel by time.
+          allMessages.sort((x, y) => x.time - y.time);
+
+          // Store the messages hierarchy.
+          let sortedMessages: Post[] = [];
+
+          // Create a mapping of post IDs to their corresponding parents.
+          let parentMap = new Map<string, string>();
+
+          for (let msg of allMessages) {
+            let parent = msg.parent;
+            if (!parent) {
+              parent = "";
+            }
+            parentMap.set(msg.name, parent);
+            if (parent == "") {
+              sortedMessages.push(msg);
+            } else {
+              // Construct the full path to the message.
+              let fullPath: string[] = [];
+              let name = parent;
+              while (name != "") {
+                fullPath.unshift(name);
+                let val = parentMap.get(name);
+                if (val != undefined) {
+                  name = val;
+                } else {
+                  name = "";
                 }
               }
-            }
 
-            // Insert the message into the hierarchy.
-            post.children.push(msg);
+              // Set the correct hierarchy level.
+              msg.level = fullPath.length;
+
+              // Find the message's parent in the hierarchy.
+              let post = msg;
+              let list = sortedMessages;
+              for (let elem of fullPath) {
+                for (let postElem of list) {
+                  if (postElem.name == elem) {
+                    post = postElem;
+                    list = post.children;
+                    break;
+                  }
+                }
+              }
+
+              // Insert the message into the hierarchy.
+              post.children.push(msg);
+            }
           }
-        }
-        
-        view.postsUpdate(sortedMessages);
-      }).catch((error: Error) => {
-        console.log(error);
-      });
+
+          view.postsUpdate(sortedMessages);
+        })
+        .catch((error: Error) => {
+          console.log(error);
+        });
     },
   );
 
@@ -253,7 +259,21 @@ function main(): void {
   slog.info("main(): finished added listeners");
 }
 
-async function getWorkspacesChannels(result: any, model: Model, view: View, auth_token: string): Promise<void> {
+/**
+ * Processes a queried workspace JSON array and creates a list of updated
+ * workspaces and their channels.
+ * @param result A JSON array of workspaces.
+ * @param model The model that is being used to communicate with the database.
+ * @param view The view that is being used to communicate with the UI.
+ * @param auth_token A string representing the user's authentication token to access the database.
+ * @returns A void promise.
+ */
+async function getWorkspacesChannels(
+  result: any,
+  model: Model,
+  view: View,
+  auth_token: string,
+): Promise<void> {
   let allWorkspaces: Workspace[] = [];
   for (let workspace of result) {
     // ------------------ Need to validate in the future!!! -----------------------

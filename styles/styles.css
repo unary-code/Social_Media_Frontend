@@ -10,7 +10,7 @@
   /* height: 100%; */
   flex-grow: 1;
   /* does flex-grow: 1; expand the height to take up the rest of the parent container, just like flex: 1 0 auto; */
-  background-color: #bbf;
+  background-color: rgb(196, 196, 254);
 }
 
 section.header {
@@ -76,7 +76,7 @@ ul#sidebar-channels-list {
 }
 
 .selected-channel {
-  background-color: #006600;
+  background-color: #78b278;
   color: #fff;
   border: none;
 }
@@ -115,7 +115,7 @@ ul#sidebar-channels-list {
 
 /* Set modal button style */
 .modal-button {
-  background-color: #4caf50;
+  background-color: #1f8222;
   color: white;
   padding: 14px 20px;
   margin: 8px 0;
@@ -143,11 +143,11 @@ ul#sidebar-channels-list {
   box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
   border-radius: 10px;
   padding: 10px;
-  background-color: rgb(222, 222, 222);
+  background-color: rgb(239, 239, 239);
   margin-top: 10px;
 }
 
-.message-text { 
+.message-text {
   display: block;
   font-size: 20px;
   font-weight: bold;
@@ -160,6 +160,6 @@ ul#sidebar-channels-list {
   margin-top: 10px;
 }
 
-.all-comment:not(:first-child) { 
-  margin-left: 4rem; 
+.all-comment:not(:first-child) {
+  margin-left: 4rem;
 }

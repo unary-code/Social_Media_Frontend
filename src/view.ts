@@ -1,16 +1,22 @@
 import { slog } from "./slog";
 
-// View events
+/* View events */
+
+// Event for log in requests. Contains the input's string as username.
 export type LoginEvent = {
   username: string;
 };
 
+// Event for attempting to create a workspace/channel.
+// Contains the path with the user input's workspace/channel name.
 export type CreateWorkspaceOrChannelEvent = {
   path: string;
 };
 
+// Event for requesting an updated list of workspaces and channels.
 export type GetWorkspacesAndChannelsEvent = {};
 
+// Event for requesting an updated list of posts from the specified workspace and channel.
 export type GetPostsEvent = {
   workspace: string;
   channel: string;
@@ -47,6 +53,7 @@ export type Post = {
 };
 
 declare global {
+  // Map containing the events that will be sent between view and main.
   interface DocumentEventMap {
     loginEvent: CustomEvent<LoginEvent>;
     createWorkspaceOrChannelEvent: CustomEvent<CreateWorkspaceOrChannelEvent>;
@@ -56,10 +63,10 @@ declare global {
 }
 
 export class View {
+  // List of the currently loaded workspaces.
   private currWorkspaces: Workspace[] = [];
-  private currChannels: Channel[] = [];
+  // A specific workspace, representing the current workspace the user is in.
   private selectedWorkspace = <Workspace>{};
-  private selectedChannel = <Channel>{};
 
   constructor() {
     console.log("IN constructor of VIEW");
@@ -121,24 +128,33 @@ export class View {
       });
 
       // Get the workspace dropdown list
-      let workspacesDropdownElem = document.getElementById("workspaces-dropdown");
+      let workspacesDropdownElem = document.getElementById(
+        "workspaces-dropdown",
+      );
 
       if (!(workspacesDropdownElem instanceof HTMLSelectElement)) {
-        console.log("WorkspacesDropdown is not a select element!", workspacesDropdownElem);
+        console.log(
+          "WorkspacesDropdown is not a select element!",
+          workspacesDropdownElem,
+        );
         return;
       }
 
-      let workspacesDropdown = <HTMLSelectElement>(workspacesDropdownElem);
+      let workspacesDropdown = <HTMLSelectElement>workspacesDropdownElem;
 
       // Handle changes on the workspace dropdown list
       workspacesDropdown.addEventListener("change", async () => {
         console.log("workspacesDropdownListener beginning");
-        let selectedWorkspace = workspacesDropdown.options[workspacesDropdown.selectedIndex];
+        let selectedWorkspace =
+          workspacesDropdown.options[workspacesDropdown.selectedIndex];
         console.log("selectedworkspace text: ", selectedWorkspace.text);
         // Find the workspace object.
         for (let workspace of this.currWorkspaces) {
           if (workspace.name == selectedWorkspace.text) {
-            console.log("Found the selected workspace:", selectedWorkspace.text);
+            console.log(
+              "Found the selected workspace:",
+              selectedWorkspace.text,
+            );
             // Update selected workspace
             this.selectedWorkspace = workspace;
             // Update displayed channels after selecting a workspace.
@@ -149,9 +165,12 @@ export class View {
           }
         }
       });
-      
+
       if (!(workspacesDropdownElem instanceof HTMLSelectElement)) {
-        console.log("WorkspacesDropdown is not a select element!", workspacesDropdownElem);
+        console.log(
+          "WorkspacesDropdown is not a select element!",
+          workspacesDropdownElem,
+        );
         return;
       }
 
@@ -208,7 +227,7 @@ export class View {
 
   /**
    * Updates the UI with up-to-date workspaces and channels.
-   * 
+   *
    * @param allWorkspaces Array of Workspace objects, containing the active workspaces and
    *                      their channels.
    */
@@ -220,10 +239,13 @@ export class View {
     let workspacesDropdownElem = document.getElementById("workspaces-dropdown");
 
     if (!(workspacesDropdownElem instanceof HTMLSelectElement)) {
-      console.log("WorkspacesDropdown is not a select element!", workspacesDropdownElem);
+      console.log(
+        "WorkspacesDropdown is not a select element!",
+        workspacesDropdownElem,
+      );
       return;
     }
-    
+
     // Empty out the dropdown list
     workspacesDropdownElem.innerHTML = "";
 
@@ -243,16 +265,16 @@ export class View {
       workspacesDropdownElem.add(newOption);
 
       // Check if the iterated workspace is selected
-      if (workspace.name == this.selectedWorkspace.name) {
-        // Update the current list of channels
-        this.currChannels = workspace.channels;
-      }
+      // if (workspace.name == this.selectedWorkspace.name) {
+      //   // Update the current list of channels
+      //   this.currChannels = workspace.channels;
+      // }
     }
   }
 
   /**
    * Updates the UI with the channels associated with a selected workspace.
-   * 
+   *
    * @param selectedWorkspace a Workspace object representing the
    *                          currently selected workspaces
    */
@@ -271,7 +293,7 @@ export class View {
     // Retreive the channels associated with the selected workspace.
     const wsChannels = this.selectedWorkspace.channels;
     console.log("workspace channels:", wsChannels);
-    
+
     // Create and append list items for each channel.
     wsChannels.forEach((channel) => {
       const listItem = document.createElement("ul");
@@ -280,12 +302,14 @@ export class View {
       chanButton.textContent = channel.name;
       chanButton.className = "channel-list-button";
       // Add a listener for each button created
-      chanButton.addEventListener("click", async => {
+      chanButton.addEventListener("click", (async) => {
         console.log("CREATING A LISTENER FOR CHANNEL BUTTON");
         // Send a getPosts event to main, which display the channel's posts
         const newPostsEvent = new CustomEvent("getPostsEvent", {
-          detail: { workspace: this.selectedWorkspace.name,
-            channel: channel.name },
+          detail: {
+            workspace: this.selectedWorkspace.name,
+            channel: channel.name,
+          },
         });
         document.dispatchEvent(newPostsEvent);
       });
@@ -347,6 +371,12 @@ export class View {
   }
 }
 
+/**
+ * Displays the given post in the given postList.
+ * @param post A specific Post object to display its message and contents.
+ * @param postList An HTML element representing the list that the post 
+ *                 will be displayed within.
+ */
 function displayPost(post: Post, postList: HTMLElement): void {
   console.log("Starting displayPost()");
   // Create the post HTML elements
@@ -373,38 +403,43 @@ function displayPost(post: Post, postList: HTMLElement): void {
   const msgReactions = document.createElement("section");
   msgReactions.className = "message-reactions";
 
+  // Create the smile reaction
   let smileIcon = document.createElement("section");
   smileIcon.innerHTML = `<button class="smile-button"><iconify-icon icon="lucide:smile" aria-label="smile"></iconify-icon></button>`;
   let smileCount = document.createElement("section");
-  let smileArray = post.reactions.get("smile")
+  let smileArray = post.reactions.get("smile");
   if (smileArray) {
     smileCount.textContent = smileArray.length.toString();
   }
 
+  // Create the frown reaction
   let frownIcon = document.createElement("section");
   frownIcon.innerHTML = `<button class="frown-button"><iconify-icon icon="lucide:frown" aria-label="frown"></iconify-icon></button>`;
   let frownCount = document.createElement("section");
-  let frownArray = post.reactions.get("frown")
+  let frownArray = post.reactions.get("frown");
   if (frownArray) {
     frownCount.textContent = frownArray.length.toString();
   }
 
+  // Create the like reaction
   let likeIcon = document.createElement("section");
   likeIcon.innerHTML = `<button class="like-button"><iconify-icon icon="lucide:thumbs-up" aria-label="like"></iconify-icon></button>`;
   let likeCount = document.createElement("section");
-  let likeArray = post.reactions.get("like")
+  let likeArray = post.reactions.get("like");
   if (likeArray) {
     likeCount.textContent = likeArray.length.toString();
   }
 
+  // Create the celebrate reaction
   let celebrateIcon = document.createElement("section");
   celebrateIcon.innerHTML = `<button class="celebrate-button"><iconify-icon icon="lucide:party-popper" aria-label="celebrate"></iconify-icon></button>`;
   let celebrateCount = document.createElement("section");
-  let celebrateArray = post.reactions.get("celebrate")
+  let celebrateArray = post.reactions.get("celebrate");
   if (celebrateArray) {
     celebrateCount.textContent = celebrateArray.length.toString();
   }
-  
+
+  // Add all reactions to the post
   msgReactions.appendChild(smileIcon);
   msgReactions.appendChild(smileCount);
   msgReactions.appendChild(frownIcon);
@@ -415,13 +450,16 @@ function displayPost(post: Post, postList: HTMLElement): void {
   msgReactions.appendChild(celebrateCount);
 
   // Indent the message.
-  posts.style.paddingLeft = (post.level * 50) + "px";
+  posts.style.paddingLeft = post.level * 50 + "px";
 
+  // Create the final post
   cardSection.appendChild(msgUser);
   cardSection.appendChild(newMessage);
   cardSection.appendChild(msgReactions);
   posts.appendChild(cardSection);
   postList.appendChild(posts);
+
+  // Recursively display all of the post's replies
   for (let reply of post.children) {
     displayPost(reply, postList);
   }
