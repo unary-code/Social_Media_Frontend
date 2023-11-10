@@ -117,7 +117,6 @@ function main(): void {
 
       queriedDocs.then((result) => {
         let allMessages: Post[] = [];
-        console.log("Starting to loop through the docs in result");
         for (let doc of result) {
           // // Validate the document from the query
           // const valid = ajv.validate(PostSchema, doc);
@@ -127,18 +126,15 @@ function main(): void {
           //     `Internal Server Error: Could not validate document`,
           //   );
           // }
-          console.log("doc contents: ", doc);
-          let splitPath = <string>(doc.path).split("/");
-          let postId = splitPath[splitPath.length - 1];
           let emptyMessages: Post[] = [];
-          console.log("Printing doc.doc: ", doc.doc);
           let msg: Post = {
-            name: postId,
+            name: doc.path,
             msgContent: doc.doc.msg,
             user: doc.meta.createdBy,
             time: doc.meta.createdAt,
             parent: doc.doc.parent,
             children: emptyMessages,
+            level: 0,
             reactions: new Map<string, string[]>(),
           };
           allMessages.push(msg);
@@ -164,11 +160,9 @@ function main(): void {
           } else {
             // Construct the full path to the message.
             let fullPath: string[] = [];
-            console.log("length should be 0:", fullPath.length);
             let name = parent;
             while (name != "") {
               fullPath.unshift(name);
-              console.log("updated path length:", fullPath.length);
               let val = parentMap.get(name);
               if (val != undefined) {
                 name = val;
@@ -176,6 +170,9 @@ function main(): void {
                 name = "";
               }
             }
+
+            // Set the correct hierarchy level.
+            msg.level = fullPath.length;
 
             // Find the message's parent in the hierarchy.
             let post = msg;

@@ -42,6 +42,7 @@ export type Post = {
   time: number;
   parent: string;
   children: Post[];
+  level: number;
   reactions: Map<string, string[]>;
 };
 
@@ -469,12 +470,25 @@ function displayPost(post: Post, postList: HTMLElement): void {
   posts.id = "post";
   const cardSection = document.createElement("section");
   cardSection.className = "card";
+
+  // Create the section with post's user and time stamp.
+  const msgUser = document.createElement("section");
+  msgUser.className = "message-text";
+  msgUser.id = "message";
+  const date = new Date(post.time).toString();
+  msgUser.textContent = post.user + "-" + date;
+
   // Create the section with the post's message
   const newMessage = document.createElement("section");
   newMessage.className = "message-text";
   newMessage.id = "message";
   newMessage.textContent = post.msgContent;
-  // Add the post's user to the card
+
+  // Indent the message.
+  console.log("post level:", post.level);
+  posts.style.paddingLeft = (post.level * 50) + "px";
+
+  cardSection.appendChild(msgUser);
   cardSection.appendChild(newMessage);
   posts.appendChild(cardSection);
   postList.appendChild(posts);

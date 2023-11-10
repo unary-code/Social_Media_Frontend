@@ -139,25 +139,25 @@ ul#sidebar-channels-list {
 }
 
 .card {
-  height: auto; 
-  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2); 
-  border-radius: 10px; 
-  padding: 10px; 
-  background-color: rgb(222, 222, 222); 
-  margin-top: 10px; 
+  height: auto;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  padding: 10px;
+  background-color: rgb(222, 222, 222);
+  margin-top: 10px;
 }
 
 .message-text { 
-  display: block; 
-  font-size: 20px; 
-  font-weight: bold; 
+  display: block;
+  font-size: 20px;
+  font-weight: bold;
 }
 
 .comment-details {
-  margin-left: 4rem; 
-  display: flex; 
-  align-items: center; 
-  margin-top: 10px; 
+  margin-left: 4rem;
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
 }
 
 .all-comment:not(:first-child) { 
