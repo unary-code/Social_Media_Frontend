@@ -127,23 +127,20 @@ function main(): void {
           //   );
           // }
 
-          // // Pre-process undefined reactions to empty arrays.
-          // let msgReactions = <Map<string, string[]>>doc.doc.reactions;
-          // console.log("msgReactions:", msgReactions);
-          // let allReactions = ["smile", "frown", "like", "celebrate"];
-          // let emptyArray: string[] = [];
-          // if (!msgReactions) {
-          //   msgReactions = new Map<string, string[]>();
-          //   for (let reaction of allReactions) {
-          //     msgReactions.set(reaction, emptyArray);
-          //   }
-          // } else {
-          //   for (let reaction of allReactions) {
-          //     if (!msgReactions.has(reaction)) {
-          //       msgReactions.set(reaction, emptyArray);
-          //     }
-          //   }
-          // }
+          // Convert reactions object to a Map.
+          let msgReactions = new Map<string, string[]>();
+          if (doc.doc.reactions) {
+            msgReactions = new Map(Object.entries(doc.doc.reactions));
+          }
+          
+          // Pre-process undefined reactions to empty arrays.
+          let allReactions = ["smile", "frown", "like", "celebrate"];
+          let emptyArray: string[] = [];
+          for (let reaction of allReactions) {
+            if (!msgReactions.has(reaction)) {
+              msgReactions.set(reaction, emptyArray);
+            }
+          }
 
           let emptyMessages: Post[] = [];
           let msg: Post = {
@@ -154,8 +151,7 @@ function main(): void {
             parent: doc.doc.parent,
             children: emptyMessages,
             level: 0,
-            // reactions: msgReactions,
-            reactions: doc.doc.reactions,
+            reactions: msgReactions,
           };
           allMessages.push(msg);
         }
@@ -296,8 +292,6 @@ async function getWorkspacesChannels(result: any, model: Model, view: View, auth
     await promiseChans;
     allWorkspaces.push(newWorkspace);
     view.workspacesUpdate(allWorkspaces);
-    console.log("new workspace:", newWorkspace);
-    console.log("new workspace's channels:", newWorkspace.channels);
   }
   return;
 }

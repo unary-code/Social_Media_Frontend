@@ -144,6 +144,7 @@ export class View {
             // Update displayed channels after selecting a workspace.
             slog.info("workspacesDropdownListener: updating channels");
             this.channelsUpdate();
+            this.clearPosts();
             break;
           }
         }
@@ -320,6 +321,24 @@ export class View {
   }
 
   /**
+   * Clears the UI of its existing posts and replies.
+   */
+  clearPosts(): void {
+    slog.info("clearPosts() beginning");
+
+    // Get the section with all posts.
+    const postList = document.getElementById("comment-container");
+
+    if (!(postList instanceof HTMLElement)) {
+      console.log("postList is not an HTMLElement:", postList);
+      return;
+    }
+
+    // Clear the post list.
+    postList.innerHTML = "";
+  }
+
+  /**
    * Displays the given error message to the user.
    * @param error A string representing the error message.
    */
@@ -329,7 +348,7 @@ export class View {
 }
 
 function displayPost(post: Post, postList: HTMLElement): void {
-  console.log("Creating each post");
+  console.log("Starting displayPost()");
   // Create the post HTML elements
   const posts = document.createElement("section");
   posts.className = "post";
@@ -351,50 +370,49 @@ function displayPost(post: Post, postList: HTMLElement): void {
   newMessage.textContent = post.msgContent;
 
   // Create the section for the post's reactions.
-  console.log("post's reactions:", post.reactions);
   const msgReactions = document.createElement("section");
   msgReactions.className = "message-reactions";
 
   let smileIcon = document.createElement("section");
   smileIcon.innerHTML = `<button class="smile-button"><iconify-icon icon="lucide:smile" aria-label="smile"></iconify-icon></button>`;
-  // let smileCount = document.createElement("section");
-  // let smileArray = post.reactions.get("smile")
-  // if (smileArray) {
-  //   smileCount.textContent = smileArray.length.toString();
-  // }
+  let smileCount = document.createElement("section");
+  let smileArray = post.reactions.get("smile")
+  if (smileArray) {
+    smileCount.textContent = smileArray.length.toString();
+  }
 
   let frownIcon = document.createElement("section");
   frownIcon.innerHTML = `<button class="frown-button"><iconify-icon icon="lucide:frown" aria-label="frown"></iconify-icon></button>`;
-  // let frownCount = document.createElement("section");
-  // let frownArray = post.reactions.get("frown")
-  // if (frownArray) {
-  //   frownCount.textContent = frownArray.length.toString();
-  // }
+  let frownCount = document.createElement("section");
+  let frownArray = post.reactions.get("frown")
+  if (frownArray) {
+    frownCount.textContent = frownArray.length.toString();
+  }
 
   let likeIcon = document.createElement("section");
   likeIcon.innerHTML = `<button class="like-button"><iconify-icon icon="lucide:thumbs-up" aria-label="like"></iconify-icon></button>`;
-  // let likeCount = document.createElement("section");
-  // let likeArray = post.reactions.get("like")
-  // if (likeArray) {
-  //   likeCount.textContent = likeArray.length.toString();
-  // }
+  let likeCount = document.createElement("section");
+  let likeArray = post.reactions.get("like")
+  if (likeArray) {
+    likeCount.textContent = likeArray.length.toString();
+  }
 
   let celebrateIcon = document.createElement("section");
   celebrateIcon.innerHTML = `<button class="celebrate-button"><iconify-icon icon="lucide:party-popper" aria-label="celebrate"></iconify-icon></button>`;
-  // let celebrateCount = document.createElement("section");
-  // let celebrateArray = post.reactions.get("celebrate")
-  // if (celebrateArray) {
-  //   celebrateCount.textContent = celebrateArray.length.toString();
-  // }
+  let celebrateCount = document.createElement("section");
+  let celebrateArray = post.reactions.get("celebrate")
+  if (celebrateArray) {
+    celebrateCount.textContent = celebrateArray.length.toString();
+  }
   
   msgReactions.appendChild(smileIcon);
-  // msgReactions.appendChild(smileCount);
+  msgReactions.appendChild(smileCount);
   msgReactions.appendChild(frownIcon);
-  // msgReactions.appendChild(frownCount);
+  msgReactions.appendChild(frownCount);
   msgReactions.appendChild(likeIcon);
-  // msgReactions.appendChild(likeCount);
+  msgReactions.appendChild(likeCount);
   msgReactions.appendChild(celebrateIcon);
-  // msgReactions.appendChild(celebrateCount);
+  msgReactions.appendChild(celebrateCount);
 
   // Indent the message.
   posts.style.paddingLeft = (post.level * 50) + "px";
