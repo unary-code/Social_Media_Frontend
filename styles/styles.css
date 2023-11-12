@@ -5,6 +5,7 @@
   height: 100vh;
   flex-direction: column;
 }
+
 .app-page {
   display: flex;
   /* height: 100%; */
@@ -19,28 +20,14 @@ section.header {
   display: flex;
   align-items: center;
 }
+
 .left-sidebar {
-  /*
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100vh;
-  width: 85px;
-  padding: .4rem .8rem;
-  */
   width: 200px;
   background-color: #aedcc0;
 }
 
-.main-content {
-  /*
-  position: relative;
-  left: 130px;
-  */
-  flex: 1 0 auto;
-  /* height: 100vh; */
-  height: 100%;
-  color: black;
+.sidebar-content {
+  margin: 5%;
 }
 
 ul#sidebar-channels-list {
@@ -79,6 +66,10 @@ ul#sidebar-channels-list {
   background-color: #78b278;
   color: #fff;
   border: none;
+}
+
+.main-page-content {
+  margin: 1%;
 }
 
 .modal {
@@ -147,19 +138,28 @@ ul#sidebar-channels-list {
   margin-top: 10px;
 }
 
-.message-text {
+.post {
+  width: fit-content;
+}
+
+.message-info {
   display: block;
-  font-size: 20px;
   font-weight: bold;
 }
 
-.comment-details {
-  margin-left: 4rem;
-  display: flex;
-  align-items: center;
-  margin-top: 10px;
+.message-text {
+  display: block;
+  margin: 10px;
 }
 
-.all-comment:not(:first-child) {
-  margin-left: 4rem;
+.message-reactions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.reaction-button {
+  margin-top: 5px;
+  margin-left: 10px;
+  margin-right: 10px;
 }

@@ -43,25 +43,27 @@
         </section>
         <section id="main-page" class="app-page">
           <section id="main-page-sidebar" class="left-sidebar">
-            <h1></h1>
-            <label for="workspaces">Workspace:</label>
-            <select name="workspaces-dropdown" id="workspaces-dropdown">
-              <option value="none" selected disabled hidden>
-                Select a Workspace
-              </option>
-            </select>
-            <ul class="channel-sidebar" id="sidebar-channels-list"></ul>
-            <form>
-              <label for="newChannel">Create Channel:</label><br />
-              <input id="newChannel" name="newChannel" />
-              <button id="createChannelButton">+</button>
-            </form>
+            <section class="sidebar-content">
+              <label for="workspaces">Workspace:</label>
+              <select name="workspaces-dropdown" id="workspaces-dropdown">
+                <option value="none" selected disabled hidden>
+                  Select a Workspace
+                </option>
+              </select>
+              <ul class="channel-sidebar" id="sidebar-channels-list"></ul>
+              <form>
+                <label for="newChannel">Create Channel:</label><br />
+                <input id="newChannel" name="newChannel" />
+                <button id="createChannelButton">+</button>
+              </form>
+            </section>
           </section>
-          <section id="main-page-main-content" class="main-content">
-            <h1>COMP 318 M3ssag1n8</h1>
-            <section class="container" id="container">
-              <section class="comment-container" id="comment-container">
-                <section class="post" id="post"></section>
+          <section class="main-page">
+            <section class="main-page-content">
+              <section class="container" id="container">
+                <section class="comment-container" id="comment-container">
+                  <section class="post" id="post"></section>
+                </section>
               </section>
             </section>
           </section>
