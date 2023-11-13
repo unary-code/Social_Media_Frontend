@@ -3,9 +3,9 @@ import { slog } from "./slog";
 /* View events */
 
 // Event for log in requests. Contains the input's string as username.
-export type LoginEvent = {
-  username: string;
-};
+// export type LoginEvent = {
+//   username: string;
+// };
 
 // Event for attempting to create a workspace/channel.
 // Contains the path with the user input's workspace/channel name.
@@ -55,12 +55,81 @@ export type Post = {
 declare global {
   // Map containing the events that will be sent between view and main.
   interface DocumentEventMap {
-    loginEvent: CustomEvent<LoginEvent>;
+    //loginEvent: CustomEvent<LoginEvent>;
     createWorkspaceOrChannelEvent: CustomEvent<CreateWorkspaceOrChannelEvent>;
     getWorkspacesAndChannelsEvent: CustomEvent<GetWorkspacesAndChannelsEvent>;
     getPostsEvent: CustomEvent<GetPostsEvent>;
   }
 }
+
+/* A web component to display one post reaction */
+class ReactionDisplay extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+  }
+
+  // displayReaction(post: Post): void { 
+  //   console.log(post);
+  //   if (this.shadowRoot) {
+  //     this.shadowRoot.innerHTML += `
+  //       <section>
+  //         <p>Activity: ${activity.activity}</p>
+  //         <p>Type: ${activity.type}</p>
+  //         <p>Participants: ${activity.participants}</p>
+  //         <p>Price: ${activity.price}</p>
+  //         <p>Link: ${activity.link}</p>
+  //         <p>Key: ${activity.key}</p>
+  //         <p>Accessibility: ${activity.accessibility}</p>
+  //       </section>
+  //     `;
+  //   } else {
+  //     throw new Error("shadowRoot does not exist");
+  //   }
+  // }
+}
+
+// /* A web component to display posts */
+// class PostsDisplay extends HTMLElement {
+//   constructor() {
+//     super();
+//     this.attachShadow({ mode: "open" });
+//   }
+
+//   connectedCallback(): void {
+//     this.clear();
+//   }
+
+//   clear(): void {
+//     if (this.shadowRoot) {
+//       this.shadowRoot.innerHTML = "";
+//     } else {
+//       throw new Error("shadowRoot does not exist");
+//     }
+//   }
+
+//   displayPost(post: Post): void {
+//     console.log(post);
+//     if (this.shadowRoot) {
+//       this.shadowRoot.innerHTML += `
+//         <section>
+//           <p>Activity: ${activity.activity}</p>
+//           <p>Type: ${activity.type}</p>
+//           <p>Participants: ${activity.participants}</p>
+//           <p>Price: ${activity.price}</p>
+//           <p>Link: ${activity.link}</p>
+//           <p>Key: ${activity.key}</p>
+//           <p>Accessibility: ${activity.accessibility}</p>
+//         </section>
+//       `;
+//     } else {
+//       throw new Error("shadowRoot does not exist");
+//     }
+//   }
+// }
+
+customElements.define("reaction-display", ReactionDisplay);
+// customElements.define("posts-display", PostsDisplay);
 
 export class View {
   // List of the currently loaded workspaces.
@@ -83,49 +152,49 @@ export class View {
 
       document.body.append(clone);
 
-      // Login modal dialog.
-      const loginModal = document.getElementById("loginModal");
-      const username = document.getElementById("Username");
-      const loginButton = document.getElementById("Login");
+      // // Login modal dialog.
+      // const loginModal = document.getElementById("loginModal");
+      // const username = document.getElementById("Username");
+      // const loginButton = document.getElementById("Login");
 
-      // Confirm the login elements are the expected types.
-      if (!(loginModal instanceof HTMLDialogElement)) {
-        console.log(loginModal);
-        console.log("loginModal is not a dialog box:", loginModal);
-        return;
-      }
+      // // Confirm the login elements are the expected types.
+      // if (!(loginModal instanceof HTMLDialogElement)) {
+      //   console.log(loginModal);
+      //   console.log("loginModal is not a dialog box:", loginModal);
+      //   return;
+      // }
 
-      if (!(username instanceof HTMLInputElement)) {
-        console.log("Username is not an input:", username);
-        return;
-      }
+      // if (!(username instanceof HTMLInputElement)) {
+      //   console.log("Username is not an input:", username);
+      //   return;
+      // }
 
-      if (!(loginButton instanceof HTMLButtonElement)) {
-        console.log("loginButton is not a button:", loginButton);
-        return;
-      }
+      // if (!(loginButton instanceof HTMLButtonElement)) {
+      //   console.log("loginButton is not a button:", loginButton);
+      //   return;
+      // }
 
-      // Prevent interaction with the rest of the website.
-      loginModal.showModal();
+      // // Prevent interaction with the rest of the website.
+      // loginModal.showModal();
 
-      console.log("BEFORE addEventListener on loginButton");
+      // console.log("BEFORE addEventListener on loginButton");
 
-      // Handle clicks on "login" button
-      loginButton.addEventListener("click", async (event: MouseEvent) => {
-        // Prevent the default form submission behavior.
-        event.preventDefault();
+      // // Handle clicks on "login" button
+      // loginButton.addEventListener("click", async (event: MouseEvent) => {
+      //   // Prevent the default form submission behavior.
+      //   event.preventDefault();
 
-        // TODO: validate the user input?
-        slog.info("loginButtonListener: beginning");
-        var newUser = username.value;
+      //   // TODO: validate the user input?
+      //   slog.info("loginButtonListener: beginning");
+      //   var newUser = username.value;
 
-        // Send a login event to main, which will call login for OwlDB.
-        slog.info("loginButtonListener: creating and sending loginEvent");
-        const newLoginEvent = new CustomEvent("loginEvent", {
-          detail: { username: newUser },
-        });
-        document.dispatchEvent(newLoginEvent);
-      });
+      //   // Send a login event to main, which will call login for OwlDB.
+      //   slog.info("loginButtonListener: creating and sending loginEvent");
+      //   const newLoginEvent = new CustomEvent("loginEvent", {
+      //     detail: { username: newUser },
+      //   });
+      //   document.dispatchEvent(newLoginEvent);
+      // });
 
       // Get the workspace dropdown list
       let workspacesDropdownElem = document.getElementById(
@@ -166,14 +235,6 @@ export class View {
         }
       });
 
-      if (!(workspacesDropdownElem instanceof HTMLSelectElement)) {
-        console.log(
-          "WorkspacesDropdown is not a select element!",
-          workspacesDropdownElem,
-        );
-        return;
-      }
-
       const newChannelInput = document.querySelector("#newChannel");
       const createChannelButton = document.querySelector(
         "#createChannelButton",
@@ -201,29 +262,29 @@ export class View {
    * Updates the UI after a login has successfully occurred.
    * Hides the log in modal, and allows the user to access other parts of the app.
    */
-  loginUpdate(): void {
-    slog.info("loginUpdate() beginning");
+  // loginUpdate(): void {
+  //   slog.info("loginUpdate() beginning");
 
-    // Get all workspaces and channels and update UI
-    slog.info("loginUpdate(): getting all available workspaces");
-    const newGetWorkspacesAndChannelsEvent = new CustomEvent(
-      "getWorkspacesAndChannelsEvent",
-      {},
-    );
-    document.dispatchEvent(newGetWorkspacesAndChannelsEvent);
+  //   // Get all workspaces and channels and update UI
+  //   slog.info("loginUpdate(): getting all available workspaces");
+  //   const newGetWorkspacesAndChannelsEvent = new CustomEvent(
+  //     "getWorkspacesAndChannelsEvent",
+  //     {},
+  //   );
+  //   document.dispatchEvent(newGetWorkspacesAndChannelsEvent);
 
-    const loginModal = document.getElementById("loginModal");
+  //   const loginModal = document.getElementById("loginModal");
 
-    // Confirm the login modal dialog is the expected type.
-    if (!(loginModal instanceof HTMLDialogElement)) {
-      console.log(loginModal);
-      console.log("loginModal is not a dialog box:", loginModal);
-      return;
-    }
+  //   // Confirm the login modal dialog is the expected type.
+  //   if (!(loginModal instanceof HTMLDialogElement)) {
+  //     console.log(loginModal);
+  //     console.log("loginModal is not a dialog box:", loginModal);
+  //     return;
+  //   }
 
-    // Close the modal.
-    loginModal.close();
-  }
+  //   // Close the modal.
+  //   loginModal.close();
+  // }
 
   /**
    * Updates the UI with up-to-date workspaces and channels.
@@ -387,11 +448,11 @@ function displayPost(post: Post, postList: HTMLElement): void {
   cardSection.className = "card";
 
   // Create the section with post's user and time stamp.
-  const msgInfo = document.createElement("section");
-  msgInfo.className = "message-info";
-  msgInfo.id = "message";
+  const msgUser = document.createElement("section");
+  msgUser.className = "message-text";
+  msgUser.id = "message";
   const date = new Date(post.time).toString();
-  msgInfo.textContent = post.user + " - " + date;
+  msgUser.textContent = post.user + "-" + date;
 
   // Create the section with the post's message.
   const newMessage = document.createElement("section");
@@ -405,7 +466,7 @@ function displayPost(post: Post, postList: HTMLElement): void {
 
   // Create the smile reaction
   let smileIcon = document.createElement("section");
-  smileIcon.innerHTML = `<button class="reaction-button"><iconify-icon icon="lucide:smile" aria-label="smile"></iconify-icon></button>`;
+  smileIcon.innerHTML = `<button class="smile-button"><iconify-icon icon="lucide:smile" aria-label="smile"></iconify-icon></button>`;
   let smileCount = document.createElement("section");
   let smileArray = post.reactions.get("smile");
   if (smileArray) {
@@ -414,7 +475,7 @@ function displayPost(post: Post, postList: HTMLElement): void {
 
   // Create the frown reaction
   let frownIcon = document.createElement("section");
-  frownIcon.innerHTML = `<button class="reaction-button"><iconify-icon icon="lucide:frown" aria-label="frown"></iconify-icon></button>`;
+  frownIcon.innerHTML = `<button class="frown-button"><iconify-icon icon="lucide:frown" aria-label="frown"></iconify-icon></button>`;
   let frownCount = document.createElement("section");
   let frownArray = post.reactions.get("frown");
   if (frownArray) {
@@ -423,7 +484,7 @@ function displayPost(post: Post, postList: HTMLElement): void {
 
   // Create the like reaction
   let likeIcon = document.createElement("section");
-  likeIcon.innerHTML = `<button class="reaction-button"><iconify-icon icon="lucide:thumbs-up" aria-label="like"></iconify-icon></button>`;
+  likeIcon.innerHTML = `<button class="like-button"><iconify-icon icon="lucide:thumbs-up" aria-label="like"></iconify-icon></button>`;
   let likeCount = document.createElement("section");
   let likeArray = post.reactions.get("like");
   if (likeArray) {
@@ -432,7 +493,7 @@ function displayPost(post: Post, postList: HTMLElement): void {
 
   // Create the celebrate reaction
   let celebrateIcon = document.createElement("section");
-  celebrateIcon.innerHTML = `<button class="reaction-button"><iconify-icon icon="lucide:party-popper" aria-label="celebrate"></iconify-icon></button>`;
+  celebrateIcon.innerHTML = `<button class="celebrate-button"><iconify-icon icon="lucide:party-popper" aria-label="celebrate"></iconify-icon></button>`;
   let celebrateCount = document.createElement("section");
   let celebrateArray = post.reactions.get("celebrate");
   if (celebrateArray) {
@@ -453,7 +514,7 @@ function displayPost(post: Post, postList: HTMLElement): void {
   posts.style.paddingLeft = post.level * 50 + "px";
 
   // Create the final post
-  cardSection.appendChild(msgInfo);
+  cardSection.appendChild(msgUser);
   cardSection.appendChild(newMessage);
   cardSection.appendChild(msgReactions);
   posts.appendChild(cardSection);

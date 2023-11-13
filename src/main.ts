@@ -1,7 +1,6 @@
 import { slog } from "./slog";
 import {
   View,
-  LoginEvent,
   GetWorkspacesAndChannelsEvent,
   GetPostsEvent,
   CreateWorkspaceOrChannelEvent,
@@ -9,6 +8,7 @@ import {
   Channel,
   Post,
 } from "./view";
+import { LoginEvent, LoginView } from "./views/loginView";
 import { Model } from "./model";
 import TokenSchema from "../schemas/token.json";
 //import PostSchema from "../schemas/post.json";
@@ -35,9 +35,13 @@ function main(): void {
     `${process.env.DATABASE_HOST}${process.env.DATABASE_PATH}`,
   ]);
 
-  // Instantiate a view and model, using the given database host in .env
+  // Instantiate a model, using the given database host in .env
   const model = new Model(process.env.DATABASE_HOST);
+
+  // Instantiate various views for the different elements of the page
   const view = new View();
+  const loginView = new LoginView();
+  
 
   // JSON validator
   const Ajv = require("ajv");
@@ -71,7 +75,7 @@ function main(): void {
           console.log("Got auth token: " + auth_token);
 
           // Update the UI
-          view.loginUpdate();
+          loginView.loginUpdate();
         })
         .catch((error: Error) => {
           console.log(error.message);
