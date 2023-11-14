@@ -7,12 +7,25 @@ export type CreateWorkspaceEvent = {
 
 // Event for updating the channels for the given workspace.
 export type UpdateChannelsEvent = {
-    channels: Channel[];
+    currWorkspace: Workspace;
 };
 
 // Interface to represent channels of workspaces.
 interface Channel {
     name: string;
+    posts: Post[];
+}
+
+// Interface to represent posts of channels.
+interface Post {
+    name: string;
+    msgContent: string;
+    user: string;
+    time: number;
+    parent: string;
+    children: Post[];
+    level: number;
+    reactions: Map<string, string[]>;
 }
 
 // A custom type that represents a workspace in the app.
@@ -33,8 +46,6 @@ declare global {
 export class WorkspaceView {
     // List of the currently loaded workspaces.
     private currWorkspaces: Workspace[] = [];
-    // A specific workspace, representing the current workspace the user is in.
-    private selectedWorkspace = <Workspace>{};
 
     constructor() {
         // Get the workspace dropdown list
@@ -57,21 +68,23 @@ export class WorkspaceView {
             slog.info("workspaceView: workspacesDropdownListener beginning");
             let selectedWorkspace =
                 workspacesDropdown.options[workspacesDropdown.selectedIndex];
-            // Find the workspace object.
+            // Find the selected workspace object
             for (let workspace of this.currWorkspaces) {
                 if (workspace.name == selectedWorkspace.text) {
                     console.log(
                         "Found the selected workspace:",
                         selectedWorkspace.text,
                     );
+
                     // Update selected workspace
-                    this.selectedWorkspace = workspace;
+                    //this.selectedWorkspace = workspace;
+
                     // Update displayed channels after selecting a workspace.
                     slog.info("workspaceView: workspacesDropdownListener: updating channels and posts");
-                    const newChannelsUpdateEvent = new CustomEvent("updateChannelsEvent", {
-                        detail: { channels: workspace.channels},
+                    const newUpdateChannelsEvent = new CustomEvent("updateChannelsEvent", {
+                        detail: { currWorkspace: workspace },
                     });
-                    document.dispatchEvent(newChannelsUpdateEvent);
+                    document.dispatchEvent(newUpdateChannelsEvent);
 
                     // Clear the currently displayed posts
                     clearPosts();
@@ -79,6 +92,46 @@ export class WorkspaceView {
                 }
             }
         });
+    }
+
+    /**
+     * Updates the UI with up-to-date workspaces and channels.
+     *
+     * @param allWorkspaces Array of Workspace objects, containing the active workspaces and
+     *                      their channels.
+     */
+    updateWorkspaces(allWorkspaces: Workspace[]): void {
+        slog.info("workspaceView: updateWorkspaces() beginning");
+        this.currWorkspaces = allWorkspaces;
+
+        // Get the workspace dropdown list
+        let workspacesDropdownElem = document.getElementById("workspaces-dropdown");
+
+        if (!(workspacesDropdownElem instanceof HTMLSelectElement)) {
+            console.log(
+                "WorkspacesDropdown is not a select element!",
+                workspacesDropdownElem,
+            );
+            return;
+        }
+
+        // Empty out the workspace dropdown list
+        workspacesDropdownElem.innerHTML = "";
+
+        // Create and add a default option
+        let defaultOption = document.createElement("option");
+        defaultOption.text = "Select a Workspace";
+        defaultOption.selected = true;
+        defaultOption.disabled = true;
+        defaultOption.hidden = true;
+        workspacesDropdownElem.add(defaultOption);
+
+        // Update the workspace dropdown list UI
+        for (let workspace of allWorkspaces) {
+            let newOption = document.createElement("option");
+            newOption.text = workspace.name;
+            workspacesDropdownElem.add(newOption);
+        }
     }
 }
 

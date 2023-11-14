@@ -1,14 +1,28 @@
 import { slog } from "./slog";
 import {
-  View,
-  GetWorkspacesAndChannelsEvent,
-  GetPostsEvent,
-  CreateWorkspaceOrChannelEvent,
-  Workspace,
-  Channel,
-  Post,
-} from "./view";
-import { LoginEvent, LoginView } from "./views/loginView";
+  PageView
+} from "./views/pageView"
+import { 
+  LoginView, 
+  LoginEvent, 
+  GetWorkspacesAndChannelsEvent 
+} from "./views/loginView";
+import { 
+  WorkspaceView, 
+  Workspace, 
+  CreateWorkspaceEvent,
+  UpdateChannelsEvent
+} from "./views/workspaceView";
+import { 
+  ChannelView, 
+  Channel, 
+  CreateChannelEvent,
+  GetPostsEvent
+} from "./views/channelView";
+import {
+  PostView,
+  Post
+} from "./views/postView"
 import { Model } from "./model";
 import TokenSchema from "../schemas/token.json";
 //import PostSchema from "../schemas/post.json";
@@ -39,9 +53,11 @@ function main(): void {
   const model = new Model(process.env.DATABASE_HOST);
 
   // Instantiate various views for the different elements of the page
-  const view = new View();
+  const pageView = new PageView();
   const loginView = new LoginView();
-  
+  const workspaceView = new WorkspaceView();
+  const channelView = new ChannelView();
+  const postView = new PostView();
 
   // JSON validator
   const Ajv = require("ajv");
@@ -75,11 +91,11 @@ function main(): void {
           console.log("Got auth token: " + auth_token);
 
           // Update the UI
-          loginView.loginUpdate();
+          loginView.updateLogin();
         })
         .catch((error: Error) => {
           console.log(error.message);
-          view.displayError(error.message);
+          pageView.displayError(error.message);
         });
     },
   );
@@ -96,12 +112,23 @@ function main(): void {
       model
         .getCol(wsPath, auth_token)
         .then((result) => {
-          getWorkspacesChannels(result, model, view, auth_token);
+          getWorkspacesChannels(result, model, workspaceView, pageView, auth_token);
         })
         .catch((error: Error) => {
           console.log(error.message);
-          view.displayError(error.message);
+          pageView.displayError(error.message);
         });
+    },
+  );
+
+  // Add a listener for WorkspaceUpdateChannelsEvents
+  document.addEventListener(
+    "updateChannelsEvent",
+    function (evt: CustomEvent<UpdateChannelsEvent>) {
+      console.log("updateChannelsEvent", evt);
+
+      // Call the updateChannels function in channelView
+      channelView.updateChannels(evt.detail.currWorkspace);
     },
   );
 
@@ -217,48 +244,49 @@ function main(): void {
             }
           }
 
-          view.postsUpdate(sortedMessages);
+          postView.updatePosts(sortedMessages);
         })
         .catch((error: Error) => {
-          console.log(error);
+          console.log(error.message);
+          pageView.displayError(error.message)
         });
     },
   );
 
   // Add a listener for CreateWorkspaceOrChannelEvent
-  document.addEventListener(
-    "createWorkspaceOrChannelEvent",
-    function (evt: CustomEvent<CreateWorkspaceOrChannelEvent>) {
-      console.log("createWorkspaceOrChannelEvent", evt);
-      // Call PUT on model to create a workspace
-      let path = process.env.DATABASE_PATH + evt.detail.path;
-      model
-        .putDoc(path, auth_token)
-        .then((responseCode: number) => {
-          // A new workspace/channel was successfully created
-          if (responseCode == 201) {
-            // Get an updated list of workspaces and update the UI
-            const newGetWorkspacesEvent = new CustomEvent(
-              "getWorkspacesEvent",
-              {},
-            );
-            document.dispatchEvent(newGetWorkspacesEvent);
-          } else if (responseCode == 200) {
-            // The workspace/channel already existed
-            throw new Error(`Workspace already exists.`);
-          } else {
-            // Another error occurred from the database
-            throw new Error(
-              `Internal Server Error: Workspace could not be created.`,
-            );
-          }
-        })
-        .catch((error: Error) => {
-          console.log(error.message);
-          view.displayError(error.message);
-        });
-    },
-  );
+  // document.addEventListener(
+  //   "createWorkspaceOrChannelEvent",
+  //   function (evt: CustomEvent<CreateWorkspaceOrChannelEvent>) {
+  //     console.log("createWorkspaceOrChannelEvent", evt);
+  //     // Call PUT on model to create a workspace
+  //     let path = process.env.DATABASE_PATH + evt.detail.path;
+  //     model
+  //       .putDoc(path, auth_token)
+  //       .then((responseCode: number) => {
+  //         // A new workspace/channel was successfully created
+  //         if (responseCode == 201) {
+  //           // Get an updated list of workspaces and update the UI
+  //           const newGetWorkspacesEvent = new CustomEvent(
+  //             "getWorkspacesEvent",
+  //             {},
+  //           );
+  //           document.dispatchEvent(newGetWorkspacesEvent);
+  //         } else if (responseCode == 200) {
+  //           // The workspace/channel already existed
+  //           throw new Error(`Workspace already exists.`);
+  //         } else {
+  //           // Another error occurred from the database
+  //           throw new Error(
+  //             `Internal Server Error: Workspace could not be created.`,
+  //           );
+  //         }
+  //       })
+  //       .catch((error: Error) => {
+  //         console.log(error.message);
+  //         view.displayError(error.message);
+  //       });
+  //   },
+  // );
 
   slog.info("main(): finished added listeners");
 }
@@ -275,7 +303,8 @@ function main(): void {
 async function getWorkspacesChannels(
   result: any,
   model: Model,
-  view: View,
+  workspaceView: WorkspaceView,
+  pageView: PageView,
   auth_token: string,
 ): Promise<void> {
   let allWorkspaces: Workspace[] = [];
@@ -311,11 +340,11 @@ async function getWorkspacesChannels(
       })
       .catch((error: Error) => {
         console.log(error.message);
-        view.displayError(error.message);
+        pageView.displayError(error.message);
       });
     await promiseChans;
     allWorkspaces.push(newWorkspace);
-    view.workspacesUpdate(allWorkspaces);
+    workspaceView.updateWorkspaces(allWorkspaces);
   }
   return;
 }

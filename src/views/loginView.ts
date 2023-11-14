@@ -5,7 +5,6 @@ export type LoginEvent = {
     username: string;
   };
 
-// Event for requesting an updated list of workspaces and channels.
 export type GetWorkspacesAndChannelsEvent = {};
 
 declare global {
@@ -67,9 +66,9 @@ export class LoginView {
      * Updates the UI after a login has successfully occurred.
      * Hides the log in modal, and allows the user to access other parts of the app.
      */
-    loginUpdate(): void {
+    updateLogin(): void {
         // Get all workspaces and channels and update UI
-        slog.info("loginView: loginUpdate() is getting all available workspaces");
+        slog.info("loginView: updateLogin() is getting all available workspaces");
         const newGetWorkspacesAndChannelsEvent = new CustomEvent(
             "getWorkspacesAndChannelsEvent",
             {},
