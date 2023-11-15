@@ -49,7 +49,6 @@ class ReactionDisplay extends HTMLElement {
       }
 
       const reactionContainer = document.createElement("section");
-      reactionContainer.className = "message-reactions";
       reactionContainer.appendChild(reactionButton);
       reactionContainer.appendChild(reactionCount);
 
@@ -60,20 +59,97 @@ class ReactionDisplay extends HTMLElement {
   }
 }
 
+/* A web component to display one post */
+class PostDisplay extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+  }
+
+  connectedCallback(): void {
+    console.log("Post added to the DOM");
+  }
+
+  disconnectedCallback(): void {
+    console.log("Post removed from the DOM");
+  }
+
+  /**
+   * Displays the given post in the given postList.
+   * 
+   * @param post      A specific Post object to display its message and contents.
+   * @param postList  An HTML element representing the list that the post will be
+   *                  displayed within.
+   */
+  displayPost(post: Post, postList: HTMLElement): void {
+    console.log(post);
+    if (this.shadowRoot) {
+      // Create the post HTML elements.
+      const posts = document.createElement("section");
+      posts.className = "post";
+      posts.id = "post";
+      const cardSection = document.createElement("section");
+      cardSection.className = "card";
+    
+      // Create the section with post's user and time stamp.
+      const msgInfo = document.createElement("section");
+      msgInfo.className = "message-info";
+      msgInfo.id = "message";
+      const date = new Date(post.time).toString();
+      msgInfo.textContent = post.user + " - " + date;
+    
+      // Create the section with the post's message.
+      const newMessage = document.createElement("section");
+      newMessage.className = "message-text";
+      newMessage.id = "message";
+      newMessage.textContent = post.msgContent;
+    
+      // Create the section for the post's reactions.
+      const msgReactions = document.createElement("reaction-display");
+      if (!(msgReactions instanceof ReactionDisplay)) {
+        console.log("No reaction-display element");
+      } else {
+        msgReactions.displayReaction(post, "lucide:smile", "smile");
+        msgReactions.displayReaction(post, "lucide:frown", "frown");
+        msgReactions.displayReaction(post, "lucide:thumbs-up", "like");
+        msgReactions.displayReaction(post, "lucide:party-popper", "celebrate");
+      }
+    
+      // Indent the message.
+      posts.style.paddingLeft = post.level * 50 + "px";
+    
+      // Create the final post.
+      cardSection.appendChild(msgInfo);
+      cardSection.appendChild(newMessage);
+      cardSection.appendChild(msgReactions);
+      posts.appendChild(cardSection);
+      postList.appendChild(posts);
+    
+      // Recursively display all of the post's replies.
+      for (let reply of post.children) {
+          this.displayPost(reply, postList);
+      }
+    } else {
+      throw new Error("shadowRoot does not exist");
+    }
+  }
+}
+
 customElements.define("reaction-display", ReactionDisplay);
+customElements.define("post-display", PostDisplay);
 
 export class PostView {
     constructor() {}
     /**
      * Updates the UI with up-to-date posts and replies.
+     * 
      * @param allMessages Array of Post objects, containing the active posts and
-     *                      their replies.
+     *                    their replies.
      */
-
     updatePosts(allMessages: Post[]): void {
         slog.info("postView: postsUpdate() beginning");
 
-        // Get the section with all posts
+        // Get the section with all posts.
         const postList = document.getElementById("comment-container");
 
         if (!(postList instanceof HTMLElement)) {
@@ -81,68 +157,18 @@ export class PostView {
             return;
         }
 
-        // Clear the post list
+        // Clear the post list.
         postList.innerHTML = "";
 
         // Display each post
         slog.info("postView: postsUpdate(): Starting displayPost()");
         for (let post of allMessages) {
-            displayPost(post, postList);
+          const msgPost = document.createElement("post-display");
+          if (!(msgPost instanceof PostDisplay)) {
+            console.log("No post-display element");
+          } else {
+            msgPost.displayPost(post, postList);
+          }
         }
-    }
-}
-
-/**
- * Displays the given post in the given postList.
- * 
- * @param post      A specific Post object to display its message and contents.
- * @param postList  An HTML element representing the list that the post will be
- *                  displayed within.
- */
-function displayPost(post: Post, postList: HTMLElement): void {
-    // Create the post HTML elements.
-    const posts = document.createElement("section");
-    posts.className = "post";
-    posts.id = "post";
-    const cardSection = document.createElement("section");
-    cardSection.className = "card";
-  
-    // Create the section with post's user and time stamp.
-    const msgInfo = document.createElement("section");
-    msgInfo.className = "message-info";
-    msgInfo.id = "message";
-    const date = new Date(post.time).toString();
-    msgInfo.textContent = post.user + " - " + date;
-  
-    // Create the section with the post's message.
-    const newMessage = document.createElement("section");
-    newMessage.className = "message-text";
-    newMessage.id = "message";
-    newMessage.textContent = post.msgContent;
-  
-    // Create the section for the post's reactions.
-    const msgReactions = document.createElement("reaction-display");
-    if (!(msgReactions instanceof ReactionDisplay)) {
-      console.log("No reaction-display element");
-    } else {
-      msgReactions.displayReaction(post, "lucide:smile", "smile");
-      msgReactions.displayReaction(post, "lucide:frown", "frown");
-      msgReactions.displayReaction(post, "lucide:thumbs-up", "like");
-      msgReactions.displayReaction(post, "lucide:party-popper", "celebrate");
-    }
-  
-    // Indent the message.
-    posts.style.paddingLeft = post.level * 50 + "px";
-  
-    // Create the final post.
-    cardSection.appendChild(msgInfo);
-    cardSection.appendChild(newMessage);
-    cardSection.appendChild(msgReactions);
-    posts.appendChild(cardSection);
-    postList.appendChild(posts);
-  
-    // Recursively display all of the post's replies.
-    for (let reply of post.children) {
-        displayPost(reply, postList);
     }
 }
