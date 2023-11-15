@@ -20,6 +20,48 @@ declare global {
     }
 }
 
+/* A web component to display one post reaction */
+class ReactionDisplay extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+  }
+
+  connectedCallback(): void {
+    console.log("Reaction added to the DOM");
+  }
+
+  disconnectedCallback(): void {
+    console.log("Reaction removed from the DOM");
+  }
+
+  displayReaction(post: Post, icon: string, label: string): void {
+    console.log(post);
+    if (this.shadowRoot) {
+      const reactionButton = document.createElement("button");
+      reactionButton.className = "reaction-button";
+      reactionButton.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon>`;
+
+      const reactionCount = document.createElement("section");
+      const reactionArray = post.reactions.get(label);
+      if (reactionArray) {
+        reactionCount.textContent = reactionArray.length.toString();
+      }
+
+      const reactionContainer = document.createElement("section");
+      reactionContainer.className = "message-reactions";
+      reactionContainer.appendChild(reactionButton);
+      reactionContainer.appendChild(reactionCount);
+
+      this.shadowRoot.appendChild(reactionContainer);
+    } else {
+      throw new Error("shadowRoot does not exist");
+    }
+  }
+}
+
+customElements.define("reaction-display", ReactionDisplay);
+
 export class PostView {
     constructor() {}
     /**
@@ -52,12 +94,13 @@ export class PostView {
 
 /**
  * Displays the given post in the given postList.
- * @param post A specific Post object to display its message and contents.
- * @param postList An HTML element representing the list that the post 
- *                 will be displayed within.
+ * 
+ * @param post      A specific Post object to display its message and contents.
+ * @param postList  An HTML element representing the list that the post will be
+ *                  displayed within.
  */
 function displayPost(post: Post, postList: HTMLElement): void {
-    // Create the post HTML elements
+    // Create the post HTML elements.
     const posts = document.createElement("section");
     posts.className = "post";
     posts.id = "post";
@@ -65,11 +108,11 @@ function displayPost(post: Post, postList: HTMLElement): void {
     cardSection.className = "card";
   
     // Create the section with post's user and time stamp.
-    const msgUser = document.createElement("section");
-    msgUser.className = "message-text";
-    msgUser.id = "message";
+    const msgInfo = document.createElement("section");
+    msgInfo.className = "message-info";
+    msgInfo.id = "message";
     const date = new Date(post.time).toString();
-    msgUser.textContent = post.user + "-" + date;
+    msgInfo.textContent = post.user + " - " + date;
   
     // Create the section with the post's message.
     const newMessage = document.createElement("section");
@@ -78,66 +121,27 @@ function displayPost(post: Post, postList: HTMLElement): void {
     newMessage.textContent = post.msgContent;
   
     // Create the section for the post's reactions.
-    const msgReactions = document.createElement("section");
-    msgReactions.className = "message-reactions";
-  
-    // Create the smile reaction
-    let smileIcon = document.createElement("section");
-    smileIcon.innerHTML = `<button class="smile-button"><iconify-icon icon="lucide:smile" aria-label="smile"></iconify-icon></button>`;
-    let smileCount = document.createElement("section");
-    let smileArray = post.reactions.get("smile");
-    if (smileArray) {
-      smileCount.textContent = smileArray.length.toString();
+    const msgReactions = document.createElement("reaction-display");
+    if (!(msgReactions instanceof ReactionDisplay)) {
+      console.log("No reaction-display element");
+    } else {
+      msgReactions.displayReaction(post, "lucide:smile", "smile");
+      msgReactions.displayReaction(post, "lucide:frown", "frown");
+      msgReactions.displayReaction(post, "lucide:thumbs-up", "like");
+      msgReactions.displayReaction(post, "lucide:party-popper", "celebrate");
     }
-  
-    // Create the frown reaction
-    let frownIcon = document.createElement("section");
-    frownIcon.innerHTML = `<button class="frown-button"><iconify-icon icon="lucide:frown" aria-label="frown"></iconify-icon></button>`;
-    let frownCount = document.createElement("section");
-    let frownArray = post.reactions.get("frown");
-    if (frownArray) {
-      frownCount.textContent = frownArray.length.toString();
-    }
-  
-    // Create the like reaction
-    let likeIcon = document.createElement("section");
-    likeIcon.innerHTML = `<button class="like-button"><iconify-icon icon="lucide:thumbs-up" aria-label="like"></iconify-icon></button>`;
-    let likeCount = document.createElement("section");
-    let likeArray = post.reactions.get("like");
-    if (likeArray) {
-      likeCount.textContent = likeArray.length.toString();
-    }
-  
-    // Create the celebrate reaction
-    let celebrateIcon = document.createElement("section");
-    celebrateIcon.innerHTML = `<button class="celebrate-button"><iconify-icon icon="lucide:party-popper" aria-label="celebrate"></iconify-icon></button>`;
-    let celebrateCount = document.createElement("section");
-    let celebrateArray = post.reactions.get("celebrate");
-    if (celebrateArray) {
-      celebrateCount.textContent = celebrateArray.length.toString();
-    }
-  
-    // Add all reactions to the post
-    msgReactions.appendChild(smileIcon);
-    msgReactions.appendChild(smileCount);
-    msgReactions.appendChild(frownIcon);
-    msgReactions.appendChild(frownCount);
-    msgReactions.appendChild(likeIcon);
-    msgReactions.appendChild(likeCount);
-    msgReactions.appendChild(celebrateIcon);
-    msgReactions.appendChild(celebrateCount);
   
     // Indent the message.
     posts.style.paddingLeft = post.level * 50 + "px";
   
-    // Create the final post
-    cardSection.appendChild(msgUser);
+    // Create the final post.
+    cardSection.appendChild(msgInfo);
     cardSection.appendChild(newMessage);
     cardSection.appendChild(msgReactions);
     posts.appendChild(cardSection);
     postList.appendChild(posts);
   
-    // Recursively display all of the post's replies
+    // Recursively display all of the post's replies.
     for (let reply of post.children) {
         displayPost(reply, postList);
     }
