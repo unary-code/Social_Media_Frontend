@@ -25,6 +25,10 @@ class ReactionDisplay extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
+    // const container = document.createElement("section");
+    // container.style.display = "flex";
+    // container.style.flexDirection = "row";
+    // container.style.alignItems = "center";
   }
 
   connectedCallback(): void {
@@ -36,10 +40,12 @@ class ReactionDisplay extends HTMLElement {
   }
 
   displayReaction(post: Post, icon: string, label: string): void {
-    console.log(post);
     if (this.shadowRoot) {
       const reactionButton = document.createElement("button");
       reactionButton.className = "reaction-button";
+      reactionButton.style.marginTop = "5px";
+      reactionButton.style.marginLeft = "10px";
+      reactionButton.style.marginRight = "10px";
       reactionButton.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon>`;
 
       const reactionCount = document.createElement("section");
@@ -82,7 +88,6 @@ class PostDisplay extends HTMLElement {
    *                  displayed within.
    */
   displayPost(post: Post, postList: HTMLElement): void {
-    console.log(post);
     if (this.shadowRoot) {
       // Create the post HTML elements.
       const posts = document.createElement("section");

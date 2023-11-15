@@ -81,7 +81,7 @@ export class Model {
   }
 
   /**
-   * Creates a document at the given location.
+   * Creates a document with an empty body at the given location.
    *
    * @param path  a string that represents the path to the desired document.
    * @returns     a Promise of type any that represents a JSON object that was returned by the given database.

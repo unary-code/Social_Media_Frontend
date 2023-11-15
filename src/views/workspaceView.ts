@@ -2,7 +2,7 @@ import { slog } from "../slog";
 
 // Event for attempting to create a workspace.
 export type CreateWorkspaceEvent = {
-    path: string;
+    workspaceName: string;
 };
 
 // Event for updating the channels for the given workspace.
@@ -44,8 +44,10 @@ declare global {
 }
 
 export class WorkspaceView {
-    // List of the currently loaded workspaces.
+    // List of the currently loaded workspaces
     private currWorkspaces: Workspace[] = [];
+    // The currently selected workspace
+    private selectedWorkspace: Workspace = {name: "", channels: []};
 
     constructor() {
         // Get the workspace dropdown list
@@ -77,7 +79,7 @@ export class WorkspaceView {
                     );
 
                     // Update selected workspace
-                    //this.selectedWorkspace = workspace;
+                    this.selectedWorkspace = workspace;
 
                     // Update displayed channels after selecting a workspace.
                     slog.info("workspaceView: workspacesDropdownListener: updating channels and posts");
@@ -91,6 +93,40 @@ export class WorkspaceView {
                     break;
                 }
             }
+        });
+
+        // Get the add workspace button and input
+        let createWorkspaceButton = document.getElementById("createWorkspaceButton");
+        let createWorkspaceTextInput = document.getElementById("newWorkspace");
+
+        // Confirm their HTML types
+        if (!(createWorkspaceButton instanceof HTMLButtonElement)) {
+            console.log(
+                "createWorkspaceButton is not a button element!",
+                createWorkspaceButton,
+            );
+            return;
+        }
+        if (!(createWorkspaceTextInput instanceof HTMLInputElement)) {
+            console.log(
+                "createChannelTextInput is not an input element!",
+                createWorkspaceTextInput,
+            );
+            return;
+        }
+        let createWorkspaceName = <HTMLInputElement>createWorkspaceTextInput;
+
+        // Handle clicks on the create workspace button
+        createWorkspaceButton.addEventListener("click", async (event: MouseEvent) => {
+            // Prevent default
+            event.preventDefault();
+
+            // Send event to main to create a new workspace in the database
+            slog.info("WorkspaceView: createWorkspaceButtonListener: creating new workspace");
+            const newCreateWorkspaceEvent = new CustomEvent("createWorkspaceEvent", {
+                detail: { workspaceName: createWorkspaceName.value },
+            });
+            document.dispatchEvent(newCreateWorkspaceEvent);
         });
     }
 
@@ -132,6 +168,14 @@ export class WorkspaceView {
             newOption.text = workspace.name;
             workspacesDropdownElem.add(newOption);
         }
+    }
+
+    /**
+     * Getter method for the current user-selected workspace.
+     * @returns The workspace object that is currently displayed.
+     */
+    getSelectedWorkspace(): Workspace {
+        return this.selectedWorkspace;
     }
 }
 

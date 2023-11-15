@@ -2,7 +2,7 @@ import { slog } from "../slog";
 
 // Event for attempting to create a workspace.
 export type CreateChannelEvent = {
-    path: string;
+    channelName: string;
 };
 
 // Event for requesting an updated list of posts from the specified workspace and channel.
@@ -42,7 +42,42 @@ declare global {
 }
 
 export class ChannelView {
-    constructor() {}
+    constructor() {
+        // // Get the add channel button and input
+        // let createChannelButton = document.getElementById("createChannelButton");
+        // let createChannelTextInput = document.getElementById("newChannel");
+
+        // // Confirm their HTML types
+        // if (!(createChannelButton instanceof HTMLButtonElement)) {
+        //     console.log(
+        //         "createChannelButton is not a button element!",
+        //         createChannelButton,
+        //     );
+        //     return;
+        // }
+        // if (!(createChannelTextInput instanceof HTMLInputElement)) {
+        //     console.log(
+        //         "createChannelTextInput is not an input element!",
+        //         createChannelTextInput,
+        //     );
+        //     return;
+        // }
+        // let createChannelName = <HTMLInputElement>createChannelTextInput;
+
+        // // Handle clicks on the create channel button
+        // createChannelButton.addEventListener("click", async (event: MouseEvent) => {
+        //     // Prevent default
+        //     event.preventDefault();
+
+        //     let newChannelName = createChannelName.value
+        //     // Send event to main to create a new channel in the database
+        //     slog.info("ChannelView: createChannelButtonListener: creating new channel");
+        //     const newCreateChannelEvent = new CustomEvent("createChannelEvent", {
+        //         detail: { channelName: newChannelName },
+        //     });
+        //     document.dispatchEvent(newCreateChannelEvent);
+        // });
+    }
 
     /**
      * Updates the UI with the channels associated with a selected workspace.

@@ -253,40 +253,91 @@ function main(): void {
     },
   );
 
-  // Add a listener for CreateWorkspaceOrChannelEvent
-  // document.addEventListener(
-  //   "createWorkspaceOrChannelEvent",
-  //   function (evt: CustomEvent<CreateWorkspaceOrChannelEvent>) {
-  //     console.log("createWorkspaceOrChannelEvent", evt);
-  //     // Call PUT on model to create a workspace
-  //     let path = process.env.DATABASE_PATH + evt.detail.path;
-  //     model
-  //       .putDoc(path, auth_token)
-  //       .then((responseCode: number) => {
-  //         // A new workspace/channel was successfully created
-  //         if (responseCode == 201) {
-  //           // Get an updated list of workspaces and update the UI
-  //           const newGetWorkspacesEvent = new CustomEvent(
-  //             "getWorkspacesEvent",
-  //             {},
-  //           );
-  //           document.dispatchEvent(newGetWorkspacesEvent);
-  //         } else if (responseCode == 200) {
-  //           // The workspace/channel already existed
-  //           throw new Error(`Workspace already exists.`);
-  //         } else {
-  //           // Another error occurred from the database
-  //           throw new Error(
-  //             `Internal Server Error: Workspace could not be created.`,
-  //           );
-  //         }
-  //       })
-  //       .catch((error: Error) => {
-  //         console.log(error.message);
-  //         view.displayError(error.message);
-  //       });
-  //   },
-  // );
+  // Add a listener for CreateChannelEvents
+  document.addEventListener(
+    "createChannelEvent",
+    function (evt: CustomEvent<CreateChannelEvent>) {
+      console.log("createChannelEvent", evt);
+
+      // Create the appropriate path to the channel
+      let currWorkspaceName = workspaceView.getSelectedWorkspace().name;
+      if (currWorkspaceName == "") {
+        pageView.displayError(`No workspace is selected. Please select a workspace before creating a channel`);
+        return;
+      }
+      let path = process.env.DATABASE_PATH + "/" + currWorkspaceName + "/channels/" + evt.detail.channelName;
+
+      // Call PUT on model to create a channel
+      model
+        .putDoc(path, auth_token)
+        .then((responseCode: number) => {
+          // A new workspace/channel was successfully created
+          if (responseCode == 201) {
+            // Get an updated list of workspaces and update the UI
+            const newGetWorkspacesEvent = new CustomEvent(
+              "getWorkspacesEvent",
+              {},
+            );
+            document.dispatchEvent(newGetWorkspacesEvent);
+          } else if (responseCode == 200) {
+            // The workspace/channel already existed
+            throw new Error(`Channel already exists.`);
+          } else {
+            // Another error occurred from the database
+            throw new Error(
+              `Internal Server Error: Channel could not be created.`,
+            );
+          }
+        })
+        .catch((error: Error) => {
+          console.log(error.message);
+          pageView.displayError(error.message);
+        });
+    },
+  );
+
+  // Add a listener for CreateWorkspaceEvents
+  document.addEventListener(
+    "createWorkspaceEvent",
+    function (evt: CustomEvent<CreateWorkspaceEvent>) {
+      console.log("createWorkspaceEvent", evt);
+
+      // Create the appropriate path to the workspace
+      let path = process.env.DATABASE_PATH + "/" + evt.detail.workspaceName;
+
+      // Call PUT on model to create a channel
+      model
+        .putDoc(path, auth_token)
+        .then((responseCode: number) => {
+          // A new workspace/channel was successfully created
+          if (responseCode == 201) {
+            // Get an updated list of workspaces and update the UI
+            const newGetWorkspacesEvent = new CustomEvent(
+              "getWorkspacesEvent",
+              {},
+            );
+            document.dispatchEvent(newGetWorkspacesEvent);
+          } else if (responseCode == 200) {
+            // The workspace/channel already existed
+            throw new Error(`Workspace already exists.`);
+          } else {
+            // Another error occurred from the database
+            throw new Error(
+              `Internal Server Error: Workspace could not be created.`,
+            );
+          }
+        })
+        .then(() => {
+          // Call PUT on model to create the "channels" collection
+          console.log("Instide second then statement");
+          throw new Error(`ERROR 2`);
+        })
+        .catch((error: Error) => {
+          console.log(error.message);
+          pageView.displayError(error.message);
+        });
+    },
+  );
 
   slog.info("main(): finished added listeners");
 }

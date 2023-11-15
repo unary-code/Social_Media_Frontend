@@ -45,5 +45,6 @@ export class PageView {
      */
     displayError(error: string): void {
         slog.info("pageView: displayError() beginning");
+        console.log(error);
     }
 }
