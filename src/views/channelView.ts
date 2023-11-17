@@ -126,5 +126,36 @@ export class ChannelView {
             listItem.appendChild(chanButton);
             channelsList.appendChild(listItem);
         });
+
+        // Create a button for the user to create a channel
+        const chanLabel = document.createElement("label");
+        const chanInput = document.createElement("input");
+        const chanButton = document.createElement("button");
+
+        // Add appropriate properties to these HTML elements
+        chanLabel.textContent = "Create Channel:";
+        chanInput.id = "newChannel";
+        chanInput.name = "newChannel";
+        chanButton.id = "createChannelButton";
+        chanButton.textContent = "+";
+
+        // Handle clicks on the create channel button
+        chanButton.addEventListener("click", async (event: MouseEvent) => {
+            // Prevent default
+            event.preventDefault();
+
+            let newChannelName = chanInput.value
+            // Send event to main to create a new channel in the database
+            slog.info("ChannelView: createChannelButtonListener: creating new channel");
+            const newCreateChannelEvent = new CustomEvent("createChannelEvent", {
+                detail: { channelName: newChannelName },
+            });
+            document.dispatchEvent(newCreateChannelEvent);
+        });
+
+        // Add to the bottom of the channels list
+        channelsList.appendChild(chanLabel);
+        channelsList.appendChild(chanInput);
+        channelsList.appendChild(chanButton);
     }
 }
