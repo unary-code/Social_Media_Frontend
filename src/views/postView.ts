@@ -33,6 +33,8 @@ class ReactionDisplay extends HTMLElement {
 
   connectedCallback(): void {
     console.log("Reaction added to the DOM");
+
+    // Maybe add the event listener for updating reaction count here instead?
   }
 
   disconnectedCallback(): void {
@@ -43,6 +45,7 @@ class ReactionDisplay extends HTMLElement {
     if (this.shadowRoot) {
       const reactionButton = document.createElement("button");
       reactionButton.className = "reaction-button";
+      reactionButton.id = label + "-button";
       reactionButton.style.marginTop = "5px";
       reactionButton.style.marginLeft = "10px";
       reactionButton.style.marginRight = "10px";
@@ -144,7 +147,48 @@ customElements.define("reaction-display", ReactionDisplay);
 customElements.define("post-display", PostDisplay);
 
 export class PostView {
-    constructor() {}
+    constructor() {
+      let smileButton = document.getElementById("smile-button");
+      let frownButton = document.getElementById("frown-button");
+      let likeButton = document.getElementById("like-button");
+      let celebrateButton = document.getElementById("celebrate-button");
+
+      // Confirm the reaction buttons are the expected types.
+      if (!(smileButton instanceof HTMLButtonElement)) {
+        console.log("smileButton is not a button:", smileButton);
+        return;
+      }
+
+      if (!(frownButton instanceof HTMLButtonElement)) {
+        console.log("frownButton is not a button:", frownButton);
+        return;
+      }
+
+      if (!(likeButton instanceof HTMLButtonElement)) {
+        console.log("likeButton is not a button:", likeButton);
+        return;
+      }
+
+      if (!(celebrateButton instanceof HTMLButtonElement)) {
+        console.log("celebrateButton is not a button:", celebrateButton);
+        return;
+      }
+
+      // Handle clicks on reaction buttons.
+      smileButton.addEventListener("click", async (event: MouseEvent) => {
+        // TODO: check whether the user has clicked on a reaction they have already reacted with.
+        
+        // Has not reacted:
+        // (1) the user's username must be added to the reactions object in the appropriate array.
+        // (2) update the reaction number.
+
+        // Has already reacted:
+        // (1) the user's username must be removed from the appropriate array in the reactions object. 
+      });
+
+      // Repeat the above for the remaining three reaction buttons.
+    }
+
     /**
      * Updates the UI with up-to-date posts and replies.
      * 

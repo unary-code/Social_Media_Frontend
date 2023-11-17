@@ -117,7 +117,7 @@ export class Model {
     };
     // Always names the new collection "col" *MIGHT CHANGE NAME LATER*
     const colUrl = this.url + path + "/col/";
-    return typedFetch<any>(colUrl, options);
+    return checkResponseFetch(colUrl, options);
   }
 
   /**

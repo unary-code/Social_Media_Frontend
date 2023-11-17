@@ -289,6 +289,21 @@ function main(): void {
             );
           }
         })
+        .then(() => {
+          // Call PUT on model to create the "posts" collection
+          let colPath = path + "/posts/";
+          model.putCol(colPath, auth_token)
+            .then((responseCode: number) => {
+              // A new collection was not successfully created
+              if (responseCode != 201) {
+                throw new Error(`Internal Server Error: Collection "posts" could not be created for new channel.`);
+              }
+            })
+            .catch((error: Error) => {
+              console.log(error.message);
+              pageView.displayError(error.message);
+            });
+        })
         .catch((error: Error) => {
           console.log(error.message);
           pageView.displayError(error.message);
@@ -329,8 +344,18 @@ function main(): void {
         })
         .then(() => {
           // Call PUT on model to create the "channels" collection
-          console.log("Instide second then statement");
-          throw new Error(`ERROR 2`);
+          let colPath = path + "/channels/";
+          model.putCol(colPath, auth_token)
+            .then((responseCode: number) => {
+              // A new collection was not successfully created
+              if (responseCode != 201) {
+                throw new Error(`Internal Server Error: Collection "channels" could not be created for new workspace.`);
+              }
+            })
+            .catch((error: Error) => {
+              console.log(error.message);
+              pageView.displayError(error.message);
+            });
         })
         .catch((error: Error) => {
           console.log(error.message);
@@ -393,6 +418,7 @@ async function getWorkspacesChannels(
         console.log(error.message);
         pageView.displayError(error.message);
       });
+      
     await promiseChans;
     allWorkspaces.push(newWorkspace);
     workspaceView.updateWorkspaces(allWorkspaces);
