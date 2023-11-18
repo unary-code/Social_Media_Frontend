@@ -171,6 +171,35 @@ export class WorkspaceView {
     }
 
     /**
+     * Adds a single, new workspace to the workspace dropdown list UI
+     * @param newWorkspaceName the name of the new workspace
+     * @returns void, updates the UI
+     */
+    addNewWorkspace(newWorkspaceName: string): void {
+        slog.info("workspaceView: addNewWorkspace() beginning");
+
+        // Create a new workspace object and add it to the current workspaces
+        let newWorkspace: Workspace = {name: newWorkspaceName, channels: []}
+        this.currWorkspaces.push(newWorkspace);
+
+        // Get the workspace dropdown list
+        let workspacesDropdownElem = document.getElementById("workspaces-dropdown");
+
+        if (!(workspacesDropdownElem instanceof HTMLSelectElement)) {
+            console.log(
+                "WorkspacesDropdown is not a select element!",
+                workspacesDropdownElem,
+            );
+            return;
+        }
+
+        // Add the new workspace to the UI
+        let newOption = document.createElement("option");
+        newOption.text = newWorkspaceName;
+        workspacesDropdownElem.add(newOption);
+    }
+
+    /**
      * Getter method for the current user-selected workspace.
      * @returns The workspace object that is currently displayed.
      */

@@ -158,4 +158,42 @@ export class ChannelView {
         channelsList.appendChild(chanInput);
         channelsList.appendChild(chanButton);
     }
+
+    addNewChannel(currWorkspace: Workspace, newChannelName: string): void {
+        slog.info("channelView: addNewChannel() beginning");
+
+        // Create a new workspace object and add it to the current workspaces
+        let newChannel: Channel = {name: newChannelName, posts: []}
+        currWorkspace.channels.push(newChannel);
+
+        // Get the channel list
+        const channelsList = document.getElementById("sidebar-channels-list");
+
+        if (!(channelsList instanceof HTMLElement)) {
+            console.log("channelsList is not an HTMLElement:", channelsList);
+            return;
+        }
+
+        const listItem = document.createElement("ul");
+        // Create a button for the channel
+        const chanButton = document.createElement("button");
+        chanButton.textContent = newChannelName;
+        chanButton.className = "channel-list-button";
+
+        // Add a listener for the button created
+        chanButton.addEventListener("click", (async) => {
+            // Send a getPosts event to main, which display the channel's posts
+            const newPostsEvent = new CustomEvent("getPostsEvent", {
+                detail: {
+                    workspace: currWorkspace.name,
+                    channel: newChannelName,
+                },
+            });
+            document.dispatchEvent(newPostsEvent);
+        });
+
+        // Add the new channel to the list of channels
+        listItem.appendChild(chanButton);
+        channelsList.appendChild(listItem);
+    }
 }

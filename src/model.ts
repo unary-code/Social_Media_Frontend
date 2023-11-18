@@ -89,10 +89,11 @@ export class Model {
   putDoc(path: string, auth_token: string): Promise<any> {
     const options = {
       method: "PUT",
-      body: `{""}`,
+      body: `{}`,
       headers: {
-        "Content-Type": "application/json",
+        "Accept": "application/json",
         Authorization: "Bearer " + auth_token,
+        "Content-Type": "application/json",
       },
     };
     const docUrl = this.url + path;
@@ -115,8 +116,7 @@ export class Model {
         Authorization: "Bearer " + auth_token,
       },
     };
-    // Always names the new collection "col" *MIGHT CHANGE NAME LATER*
-    const colUrl = this.url + path + "/col/";
+    const colUrl = this.url + path;
     return checkResponseFetch(colUrl, options);
   }
 

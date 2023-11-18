@@ -260,12 +260,12 @@ function main(): void {
       console.log("createChannelEvent", evt);
 
       // Create the appropriate path to the channel
-      let currWorkspaceName = workspaceView.getSelectedWorkspace().name;
-      if (currWorkspaceName == "") {
+      let currWorkspace = workspaceView.getSelectedWorkspace();
+      if (currWorkspace.name == "") {
         pageView.displayError(`No workspace is selected. Please select a workspace before creating a channel`);
         return;
       }
-      let path = process.env.DATABASE_PATH + "/" + currWorkspaceName + "/channels/" + evt.detail.channelName;
+      let path = process.env.DATABASE_PATH + "/" + currWorkspace.name + "/channels/" + evt.detail.channelName;
 
       // Call PUT on model to create a channel
       model
@@ -273,12 +273,7 @@ function main(): void {
         .then((responseCode: number) => {
           // A new workspace/channel was successfully created
           if (responseCode == 201) {
-            // Get an updated list of workspaces and update the UI
-            const newGetWorkspacesEvent = new CustomEvent(
-              "getWorkspacesEvent",
-              {},
-            );
-            document.dispatchEvent(newGetWorkspacesEvent);
+            slog.info("main(): CreateChannelListener: channel successfully created.");
           } else if (responseCode == 200) {
             // The workspace/channel already existed
             throw new Error(`Channel already exists.`);
@@ -295,7 +290,9 @@ function main(): void {
           model.putCol(colPath, auth_token)
             .then((responseCode: number) => {
               // A new collection was not successfully created
-              if (responseCode != 201) {
+              if (responseCode == 201) {
+                channelView.addNewChannel(currWorkspace, evt.detail.channelName)
+              } else {
                 throw new Error(`Internal Server Error: Collection "posts" could not be created for new channel.`);
               }
             })
@@ -326,12 +323,7 @@ function main(): void {
         .then((responseCode: number) => {
           // A new workspace/channel was successfully created
           if (responseCode == 201) {
-            // Get an updated list of workspaces and update the UI
-            const newGetWorkspacesEvent = new CustomEvent(
-              "getWorkspacesEvent",
-              {},
-            );
-            document.dispatchEvent(newGetWorkspacesEvent);
+            slog.info("main(): CreateWorkspaceListener: workspace successfully created.");
           } else if (responseCode == 200) {
             // The workspace/channel already existed
             throw new Error(`Workspace already exists.`);
@@ -348,7 +340,9 @@ function main(): void {
           model.putCol(colPath, auth_token)
             .then((responseCode: number) => {
               // A new collection was not successfully created
-              if (responseCode != 201) {
+              if (responseCode == 201) {
+                workspaceView.addNewWorkspace(evt.detail.workspaceName);
+              } else {
                 throw new Error(`Internal Server Error: Collection "channels" could not be created for new workspace.`);
               }
             })
