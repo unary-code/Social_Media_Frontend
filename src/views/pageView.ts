@@ -1,5 +1,14 @@
 import { slog } from "../slog";
 
+export type RefreshWorkspacesAndChannelsEvent = {};
+
+declare global {
+// Map containing the events that will be sent between view and main.
+    interface DocumentEventMap {
+        refreshWorkspacesAndChannelsEvent: CustomEvent<RefreshWorkspacesAndChannelsEvent>;
+    }
+}
+
 export class PageView {
     constructor() {
         console.log("IN constructor of VIEW");
@@ -26,7 +35,6 @@ export class PageView {
             // Confirm the new channel elements are the expected types.
             if (!(newChannelInput instanceof HTMLInputElement)) {
                 console.log("newChannelInput is not an input:", newChannelInput);
-                return;
             }
         
             if (!(createChannelButton instanceof HTMLButtonElement)) {
@@ -34,10 +42,32 @@ export class PageView {
                 "Create Channel Button is not a button:",
                 createChannelButton,
                 );
-                return;
             }
         }
+
+        // Get the refresh button
+        const refreshButton = document.getElementById("refreshWorkspacesAndChannels");
+
+        // Confirm its type
+        if (!(refreshButton instanceof HTMLButtonElement)) {
+            console.log(
+                "WorkspacesDropdown is not a select element!",
+                refreshButton,
+            );
+            return;
+        }
+
+        refreshButton.addEventListener("click", async (event: MouseEvent) => {
+            event.preventDefault();
+            slog.info("pageView: refreshButtonListener beginning");
+
+            // Send an event to main to refresh the workspaces and channels
+            const newRefreshEvent = new CustomEvent("refreshWorkspacesAndChannelsEvent", {detail: {}});
+            document.dispatchEvent(newRefreshEvent);
+        });
     }
+
+
 
     /**
      * Displays the given error message to the user.

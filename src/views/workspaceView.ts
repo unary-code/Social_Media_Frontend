@@ -10,6 +10,9 @@ export type UpdateChannelsEvent = {
     currWorkspace: Workspace;
 };
 
+// Event for clearing the displayed posts
+export type ClearPostsEvent = {};
+
 // Interface to represent channels of workspaces.
 interface Channel {
     name: string;
@@ -40,6 +43,7 @@ declare global {
     interface DocumentEventMap {
         createWorkspaceEvent: CustomEvent<CreateWorkspaceEvent>;
         updateChannelsEvent: CustomEvent<UpdateChannelsEvent>;
+        clearPostsEvent: CustomEvent<ClearPostsEvent>;
     }
 }
 
@@ -92,7 +96,8 @@ export class WorkspaceView {
                     document.dispatchEvent(newUpdateChannelsEvent);
 
                     // Clear the currently displayed posts
-                    clearPosts();
+                    const newClearPostsEvent = new CustomEvent("clearPostsEvent", {});
+                    document.dispatchEvent(newClearPostsEvent);
                     break;
                 }
             }
@@ -144,6 +149,7 @@ export class WorkspaceView {
 
         // Empty out the workspace dropdown list
         this.currWorkspaces = [];
+        this.selectedWorkspace = {name: "", channels: []};
         this.workspacesDropdown.innerHTML = "";
 
         // Create and add a default option
@@ -163,7 +169,6 @@ export class WorkspaceView {
     /**
      * Adds a single, new workspace to the workspace dropdown list UI
      * @param newWorkspaceName the name of the new workspace
-     * @returns void, updates the UI
      */
     addNewWorkspace(newWorkspace: Workspace): void {
         // Create a new workspace object and add it to the current workspaces
@@ -182,22 +187,4 @@ export class WorkspaceView {
     getSelectedWorkspace(): Workspace {
         return this.selectedWorkspace;
     }
-}
-
-/**
-* Clears the UI of its existing posts and replies.
-*/
-function clearPosts(): void {
-    slog.info("workspaceView: clearPosts() beginning");
-
-    // Get the section with all posts.
-    const postList = document.getElementById("comment-container");
-
-    if (!(postList instanceof HTMLElement)) {
-      console.log("postList is not an HTMLElement:", postList);
-      return;
-    }
-
-    // Clear the post list.
-    postList.innerHTML = "";
 }

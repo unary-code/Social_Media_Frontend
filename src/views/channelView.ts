@@ -67,7 +67,7 @@ export class ChannelView {
         slog.info("channelView: updateChannels() beginning");
 
         // Clear the existing content in the channel list.
-        this.channelsList.innerHTML = "";
+        this.clearChannels();
 
         // Retreive the channels associated with the selected workspace.
         const wsChannels = selectedWorkspace.channels;
@@ -110,6 +110,14 @@ export class ChannelView {
         this.channelsList.appendChild(chanButton);
     }
 
+    /**
+     * Adds the given channel to the UI's displayed list of channels.
+     * The channel then acts as a button to allow the user to select the channel.
+     * @param selectedWorkspace the workspace that the channel belongs to
+     * @param newChannel the channel to be added to the UI
+     * @param addChannelToWorkspace a boolean indicating if the given channel should be added to
+     *                              the given workspace's list of channels
+     */
     addNewChannel(selectedWorkspace: Workspace, newChannel: Channel, addChannelToWorkspace: boolean): void {
         // Check if we should add the channel to the given workspace's channels
         if (addChannelToWorkspace) {
@@ -137,5 +145,13 @@ export class ChannelView {
         // Add the new channel to the list of channels
         listItem.appendChild(chanButton);
         this.channelsList.appendChild(listItem);
+    }
+
+    /**
+     * Clears the UI's list of channels.
+     */
+    clearChannels(): void {
+        // Clear the existing content in the channel list.
+        this.channelsList.innerHTML = "";
     }
 }

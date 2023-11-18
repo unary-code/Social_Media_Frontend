@@ -1,17 +1,17 @@
 import { slog } from "./slog";
 import {
-  PageView
+  PageView,
 } from "./views/pageView"
 import { 
   LoginView, 
   LoginEvent, 
-  GetWorkspacesAndChannelsEvent 
 } from "./views/loginView";
 import { 
   WorkspaceView, 
   Workspace, 
   CreateWorkspaceEvent,
-  UpdateChannelsEvent
+  UpdateChannelsEvent,
+  ClearPostsEvent
 } from "./views/workspaceView";
 import { 
   ChannelView, 
@@ -101,25 +101,10 @@ function main(): void {
   );
 
   // Add a listener for GetWorkspaceAndChannelsEvents
-  document.addEventListener(
-    "getWorkspacesAndChannelsEvent",
-    function (evt: CustomEvent<GetWorkspacesAndChannelsEvent>) {
-      console.log("getWorkspacesAndChannelsEvent", evt);
-      // Query all workspaces in database
-      let wsPath = process.env.DATABASE_PATH + "/";
-      console.log("PATH THAT IS BEING FETCHED:");
-      console.log(process.env.DATABASE_HOST + wsPath);
-      model
-        .getCol(wsPath, auth_token)
-        .then((result) => {
-          getWorkspacesChannels(result, model, workspaceView, pageView, auth_token);
-        })
-        .catch((error: Error) => {
-          console.log(error.message);
-          pageView.displayError(error.message);
-        });
-    },
-  );
+  document.addEventListener("getWorkspacesAndChannelsEvent", getCurrentWorkspacesAndChannels);
+
+  // Add a listener for RefreshWorkspaceAndChannelsEvents
+  document.addEventListener("refreshWorkspacesAndChannelsEvent", getCurrentWorkspacesAndChannels);
 
   // Add a listener for WorkspaceUpdateChannelsEvents
   document.addEventListener(
@@ -253,6 +238,15 @@ function main(): void {
     },
   );
 
+  // Add a listener for ClearPostsEvents
+  document.addEventListener(
+    "clearPostsEvent", 
+    function (evt: CustomEvent<ClearPostsEvent>) {
+      console.log("clearPostsEvent", evt);
+      postView.clearPosts();
+    },
+  );
+
   // Add a listener for CreateChannelEvents
   document.addEventListener(
     "createChannelEvent",
@@ -362,67 +356,71 @@ function main(): void {
     },
   );
 
-  slog.info("main(): finished added listeners");
-}
+  slog.info("main: finished added listeners");
 
-/**
- * Processes a queried workspace JSON array and creates a list of updated
- * workspaces and their channels.
- * @param result A JSON array of workspaces.
- * @param model The model that is being used to communicate with the database.
- * @param view The view that is being used to communicate with the UI.
- * @param auth_token A string representing the user's authentication token to access the database.
- * @returns A void promise.
- */
-async function getWorkspacesChannels(
-  result: any,
-  model: Model,
-  workspaceView: WorkspaceView,
-  pageView: PageView,
-  auth_token: string,
-): Promise<void> {
-  let allWorkspaces: Workspace[] = [];
-  for (let workspace of result) {
-    // ------------------ Need to validate in the future!!! -----------------------
-    // Create a new workspace object
-    const workspaceName = workspace.path.slice(1);
-    console.log("getCol: returned workspace name:", workspaceName);
-    const newWorkspace = <Workspace>{
-      name: workspaceName,
-      channels: [],
-    };
-
-    // Get the workspace's channels
-    let chanPath =
-      process.env.DATABASE_PATH + "/" + workspaceName + "/channels/";
-    let promiseChans = model
-      .getCol(chanPath, auth_token)
-      .then((result) => {
-        console.log("getCol result:", result);
-        for (let channel of result) {
+  /**
+   * Gets the current and updated workspaces and channels in the given database.
+   * Also tells the View to update the displayed UI with the updated data.
+   * @param evt the custom event that needs the updated data
+  */
+  function getCurrentWorkspacesAndChannels(evt: CustomEvent): void {
+    slog.info("main: getCurrentWorkspacesAndChannels beginning");
+    // Query all workspaces in database
+    let wsPath = process.env.DATABASE_PATH + "/";
+    console.log("Path that is being fetched: ", process.env.DATABASE_HOST + wsPath);
+    model
+      .getCol(wsPath, auth_token)
+      .then(async (result) => {
+        let allWorkspaces: Workspace[] = [];
+        for (let workspace of result) {
           // ------------------ Need to validate in the future!!! -----------------------
-          // Add channel to workspace
-          const splitPath = channel.path.split("/");
-          const channelName = splitPath[splitPath.length - 1];
-          console.log("getCol: returned workspace channel name:", channelName);
-          const newChannel = <Channel>{
-            name: channelName,
-            posts: [],
+          // Create a new workspace object
+          const workspaceName = workspace.path.slice(1);
+          console.log("getCol: returned workspace name:", workspaceName);
+          const newWorkspace = <Workspace>{
+            name: workspaceName,
+            channels: [],
           };
-          newWorkspace.channels.push(newChannel);
+      
+          // Get the workspace's channels
+          let chanPath =
+            process.env.DATABASE_PATH + "/" + workspaceName + "/channels/";
+          let promiseChans = model
+            .getCol(chanPath, auth_token)
+            .then((result) => {
+              console.log("getCol result:", result);
+              for (let channel of result) {
+                // ------------------ Need to validate in the future!!! -----------------------
+                // Add channel to workspace
+                const splitPath = channel.path.split("/");
+                const channelName = splitPath[splitPath.length - 1];
+                console.log("getCol: returned workspace channel name:", channelName);
+                const newChannel = <Channel>{
+                  name: channelName,
+                  posts: [],
+                };
+                newWorkspace.channels.push(newChannel);
+              }
+            })
+            .catch((error: Error) => {
+              console.log(error.message);
+              pageView.displayError(error.message);
+            });
+          await promiseChans;
+          allWorkspaces.push(newWorkspace);
+          slog.info("main: getCurrentWorkspacesAndChannels(): updating workspaces and clearing channels/posts.");
+          workspaceView.updateWorkspaces(allWorkspaces);
+          channelView.clearChannels();
+          postView.clearPosts();
         }
       })
       .catch((error: Error) => {
         console.log(error.message);
         pageView.displayError(error.message);
       });
-      
-    await promiseChans;
-    allWorkspaces.push(newWorkspace);
-    slog.info("main: getWorkspacesChannels(): updating workspaces.");
-    workspaceView.updateWorkspaces(allWorkspaces);
   }
-  return;
+
+  slog.info("main: finished");
 }
 
 /* Register event handler to run after the page is fully loaded. */

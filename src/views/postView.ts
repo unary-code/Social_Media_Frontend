@@ -220,4 +220,22 @@ export class PostView {
           }
         }
     }
+
+    /**
+    * Clears the UI of its existing posts and replies.
+    */
+    clearPosts(): void {
+      slog.info("workspaceView: clearPosts() beginning");
+
+      // Get the section with all posts.
+      const postList = document.getElementById("comment-container");
+
+      if (!(postList instanceof HTMLElement)) {
+        console.log("postList is not an HTMLElement:", postList);
+        return;
+      }
+
+      // Clear the post list.
+      postList.innerHTML = "";
+    }
 }
