@@ -42,41 +42,19 @@ declare global {
 }
 
 export class ChannelView {
+    // List of channels
+    private channelsList!: HTMLElement;
+
     constructor() {
-        // // Get the add channel button and input
-        // let createChannelButton = document.getElementById("createChannelButton");
-        // let createChannelTextInput = document.getElementById("newChannel");
+        // Get the channel list
+        const channelsListElem = document.getElementById("sidebar-channels-list");
 
-        // // Confirm their HTML types
-        // if (!(createChannelButton instanceof HTMLButtonElement)) {
-        //     console.log(
-        //         "createChannelButton is not a button element!",
-        //         createChannelButton,
-        //     );
-        //     return;
-        // }
-        // if (!(createChannelTextInput instanceof HTMLInputElement)) {
-        //     console.log(
-        //         "createChannelTextInput is not an input element!",
-        //         createChannelTextInput,
-        //     );
-        //     return;
-        // }
-        // let createChannelName = <HTMLInputElement>createChannelTextInput;
+        if (!(channelsListElem instanceof HTMLElement)) {
+            console.log("channelsList is not an HTMLElement:", channelsListElem);
+            return;
+        }
 
-        // // Handle clicks on the create channel button
-        // createChannelButton.addEventListener("click", async (event: MouseEvent) => {
-        //     // Prevent default
-        //     event.preventDefault();
-
-        //     let newChannelName = createChannelName.value
-        //     // Send event to main to create a new channel in the database
-        //     slog.info("ChannelView: createChannelButtonListener: creating new channel");
-        //     const newCreateChannelEvent = new CustomEvent("createChannelEvent", {
-        //         detail: { channelName: newChannelName },
-        //     });
-        //     document.dispatchEvent(newCreateChannelEvent);
-        // });
+        this.channelsList = channelsListElem;
     }
 
     /**
@@ -88,16 +66,8 @@ export class ChannelView {
     updateChannels(selectedWorkspace: Workspace) {
         slog.info("channelView: updateChannels() beginning");
 
-        // Get the channel list
-        const channelsList = document.getElementById("sidebar-channels-list");
-
-        if (!(channelsList instanceof HTMLElement)) {
-            console.log("channelsList is not an HTMLElement:", channelsList);
-            return;
-        }
-
         // Clear the existing content in the channel list.
-        channelsList.innerHTML = "";
+        this.channelsList.innerHTML = "";
 
         // Retreive the channels associated with the selected workspace.
         const wsChannels = selectedWorkspace.channels;
@@ -105,26 +75,7 @@ export class ChannelView {
 
         // Create and append list items for each channel.
         wsChannels.forEach((channel) => {
-            const listItem = document.createElement("ul");
-            // Create buttons for each channel
-            const chanButton = document.createElement("button");
-            chanButton.textContent = channel.name;
-            chanButton.className = "channel-list-button";
-
-            // Add a listener for each button created
-            chanButton.addEventListener("click", (async) => {
-                // Send a getPosts event to main, which display the channel's posts
-                const newPostsEvent = new CustomEvent("getPostsEvent", {
-                    detail: {
-                        workspace: selectedWorkspace.name,
-                        channel: channel.name,
-                    },
-                });
-                document.dispatchEvent(newPostsEvent);
-            });
-
-            listItem.appendChild(chanButton);
-            channelsList.appendChild(listItem);
+            this.addNewChannel(selectedWorkspace, channel, false);
         });
 
         // Create a button for the user to create a channel
@@ -154,30 +105,21 @@ export class ChannelView {
         });
 
         // Add to the bottom of the channels list
-        channelsList.appendChild(chanLabel);
-        channelsList.appendChild(chanInput);
-        channelsList.appendChild(chanButton);
+        this.channelsList.appendChild(chanLabel);
+        this.channelsList.appendChild(chanInput);
+        this.channelsList.appendChild(chanButton);
     }
 
-    addNewChannel(currWorkspace: Workspace, newChannelName: string): void {
-        slog.info("channelView: addNewChannel() beginning");
-
-        // Create a new workspace object and add it to the current workspaces
-        let newChannel: Channel = {name: newChannelName, posts: []}
-        currWorkspace.channels.push(newChannel);
-
-        // Get the channel list
-        const channelsList = document.getElementById("sidebar-channels-list");
-
-        if (!(channelsList instanceof HTMLElement)) {
-            console.log("channelsList is not an HTMLElement:", channelsList);
-            return;
+    addNewChannel(selectedWorkspace: Workspace, newChannel: Channel, addChannelToWorkspace: boolean): void {
+        // Check if we should add the channel to the given workspace's channels
+        if (addChannelToWorkspace) {
+            selectedWorkspace.channels.push(newChannel);
         }
 
         const listItem = document.createElement("ul");
         // Create a button for the channel
         const chanButton = document.createElement("button");
-        chanButton.textContent = newChannelName;
+        chanButton.textContent = newChannel.name;
         chanButton.className = "channel-list-button";
 
         // Add a listener for the button created
@@ -185,8 +127,8 @@ export class ChannelView {
             // Send a getPosts event to main, which display the channel's posts
             const newPostsEvent = new CustomEvent("getPostsEvent", {
                 detail: {
-                    workspace: currWorkspace.name,
-                    channel: newChannelName,
+                    workspace: selectedWorkspace.name,
+                    channel: newChannel.name,
                 },
             });
             document.dispatchEvent(newPostsEvent);
@@ -194,6 +136,6 @@ export class ChannelView {
 
         // Add the new channel to the list of channels
         listItem.appendChild(chanButton);
-        channelsList.appendChild(listItem);
+        this.channelsList.appendChild(listItem);
     }
 }

@@ -48,6 +48,8 @@ export class WorkspaceView {
     private currWorkspaces: Workspace[] = [];
     // The currently selected workspace
     private selectedWorkspace: Workspace = {name: "", channels: []};
+    // The workspace dropdown list HTML element
+    private workspacesDropdown!: HTMLSelectElement;
 
     constructor() {
         // Get the workspace dropdown list
@@ -55,6 +57,7 @@ export class WorkspaceView {
             "workspaces-dropdown",
         );
 
+        // Confirm its type
         if (!(workspacesDropdownElem instanceof HTMLSelectElement)) {
             console.log(
                 "WorkspacesDropdown is not a select element!",
@@ -63,13 +66,13 @@ export class WorkspaceView {
             return;
         }
 
-        let workspacesDropdown = <HTMLSelectElement>workspacesDropdownElem;
+        this.workspacesDropdown = <HTMLSelectElement>workspacesDropdownElem;
 
         // Handle changes on the workspace dropdown list
-        workspacesDropdown.addEventListener("change", async () => {
+        this.workspacesDropdown.addEventListener("change", async () => {
             slog.info("workspaceView: workspacesDropdownListener beginning");
             let selectedWorkspace =
-                workspacesDropdown.options[workspacesDropdown.selectedIndex];
+                this.workspacesDropdown.options[this.workspacesDropdown.selectedIndex];
             // Find the selected workspace object
             for (let workspace of this.currWorkspaces) {
                 if (workspace.name == selectedWorkspace.text) {
@@ -138,21 +141,10 @@ export class WorkspaceView {
      */
     updateWorkspaces(allWorkspaces: Workspace[]): void {
         slog.info("workspaceView: updateWorkspaces() beginning");
-        this.currWorkspaces = allWorkspaces;
-
-        // Get the workspace dropdown list
-        let workspacesDropdownElem = document.getElementById("workspaces-dropdown");
-
-        if (!(workspacesDropdownElem instanceof HTMLSelectElement)) {
-            console.log(
-                "WorkspacesDropdown is not a select element!",
-                workspacesDropdownElem,
-            );
-            return;
-        }
 
         // Empty out the workspace dropdown list
-        workspacesDropdownElem.innerHTML = "";
+        this.currWorkspaces = [];
+        this.workspacesDropdown.innerHTML = "";
 
         // Create and add a default option
         let defaultOption = document.createElement("option");
@@ -160,14 +152,12 @@ export class WorkspaceView {
         defaultOption.selected = true;
         defaultOption.disabled = true;
         defaultOption.hidden = true;
-        workspacesDropdownElem.add(defaultOption);
+        this.workspacesDropdown.add(defaultOption);
 
         // Update the workspace dropdown list UI
-        for (let workspace of allWorkspaces) {
-            let newOption = document.createElement("option");
-            newOption.text = workspace.name;
-            workspacesDropdownElem.add(newOption);
-        }
+        allWorkspaces.forEach((workspace) => {
+            this.addNewWorkspace(workspace);
+        })
     }
 
     /**
@@ -175,28 +165,14 @@ export class WorkspaceView {
      * @param newWorkspaceName the name of the new workspace
      * @returns void, updates the UI
      */
-    addNewWorkspace(newWorkspaceName: string): void {
-        slog.info("workspaceView: addNewWorkspace() beginning");
-
+    addNewWorkspace(newWorkspace: Workspace): void {
         // Create a new workspace object and add it to the current workspaces
-        let newWorkspace: Workspace = {name: newWorkspaceName, channels: []}
         this.currWorkspaces.push(newWorkspace);
-
-        // Get the workspace dropdown list
-        let workspacesDropdownElem = document.getElementById("workspaces-dropdown");
-
-        if (!(workspacesDropdownElem instanceof HTMLSelectElement)) {
-            console.log(
-                "WorkspacesDropdown is not a select element!",
-                workspacesDropdownElem,
-            );
-            return;
-        }
 
         // Add the new workspace to the UI
         let newOption = document.createElement("option");
-        newOption.text = newWorkspaceName;
-        workspacesDropdownElem.add(newOption);
+        newOption.text = newWorkspace.name;
+        this.workspacesDropdown.add(newOption);
     }
 
     /**

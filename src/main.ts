@@ -291,7 +291,9 @@ function main(): void {
             .then((responseCode: number) => {
               // A new collection was not successfully created
               if (responseCode == 201) {
-                channelView.addNewChannel(currWorkspace, evt.detail.channelName)
+                // Create a new Channel object
+                let newChannel: Channel = {name: evt.detail.channelName, posts: []};
+                channelView.addNewChannel(currWorkspace, newChannel, true);
               } else {
                 throw new Error(`Internal Server Error: Collection "posts" could not be created for new channel.`);
               }
@@ -341,7 +343,9 @@ function main(): void {
             .then((responseCode: number) => {
               // A new collection was not successfully created
               if (responseCode == 201) {
-                workspaceView.addNewWorkspace(evt.detail.workspaceName);
+                // Create a new workspace object
+                let newWorkspace: Workspace = {name: evt.detail.workspaceName, channels: []};
+                workspaceView.addNewWorkspace(newWorkspace);
               } else {
                 throw new Error(`Internal Server Error: Collection "channels" could not be created for new workspace.`);
               }
@@ -415,6 +419,7 @@ async function getWorkspacesChannels(
       
     await promiseChans;
     allWorkspaces.push(newWorkspace);
+    slog.info("main: getWorkspacesChannels(): updating workspaces.");
     workspaceView.updateWorkspaces(allWorkspaces);
   }
   return;
