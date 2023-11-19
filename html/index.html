@@ -29,47 +29,52 @@
       </section>
     </dialog>
 
-    <template id="main-page-template">
-      <section id="full-page-section" class="full-page">
-        <section id="main-page-header" class="header">
-          <img
-            src="./Owl_Logo_for_Messaging_Project_No_Background.png"
-            alt="Owl Logo"
-            id="owl-logo-image"
-            width="95"
-            height="95"
-          />
-          <p id="header-project-title">M3ssag1n8</p>
-        </section>
-        <section id="main-page" class="app-page">
-          <section id="main-page-sidebar" class="left-sidebar">
-            <section class="sidebar-content">
-              <button id="refreshWorkspacesAndChannels">Refresh Workspaces and Channels</button>
-              <label for="workspaces">Workspace:</label>
-              <select name="workspaces-dropdown" id="workspaces-dropdown">
-                <option value="none" selected disabled hidden>
-                  Select a Workspace
-                </option>
-              </select>
-              <ul class="channel-sidebar" id="sidebar-channels-list"></ul>
-              <form>
-                <label for="newWorkspace">Create Workspace:</label><br />
-                <input id="newWorkspace" name="newWorkspace" />
-                <button id="createWorkspaceButton">+</button>
-              </form>
-            </section>
+    <section id="full-page-section" class="full-page">
+      <section id="main-page-header" class="header">
+        <img
+          src="./Owl_Logo_for_Messaging_Project_No_Background.png"
+          alt="Owl Logo"
+          id="owl-logo-image"
+          width="95"
+          height="95"
+        />
+        <p id="header-project-title">M3ssag1n8</p>
+        <button id="logout-button" disabled>
+          <iconify-icon icon="majesticons:logout-line" aria-label="logout"></iconify-icon> Logout
+        </button>
+      </section>
+      <section id="main-page" class="app-page">
+        <section id="main-page-sidebar" class="left-sidebar">
+          <section class="sidebar-content">
+            <button id="refreshWorkspacesAndChannels">Refresh Workspaces and Channels</button>
+            <label for="workspaces">Workspace:</label>
+            <select name="workspaces-dropdown" id="workspaces-dropdown">
+              <option value="none" selected disabled hidden>
+                Select a Workspace
+              </option>
+            </select>
+            <ul class="channel-sidebar" id="sidebar-channels-list"></ul>
+            <form>
+              <label for="newWorkspace">Create Workspace:</label><br />
+              <input id="newWorkspace" name="newWorkspace" />
+              <button id="createWorkspaceButton">+</button>
+            </form>
           </section>
-          <section class="main-page">
-            <section class="main-page-content">
-              <section class="container" id="container">
-                <section class="comment-container" id="comment-container">
-                  <section class="post" id="post"></section>
-                </section>
+        </section>
+        <section class="main-page">
+          <section class="main-page-content">
+            <section class="container" id="container">
+              <section class="comment-container" id="comment-container">
+                <section class="post" id="post"></section>
               </section>
             </section>
           </section>
+          <section class="msg-inputs">
+            <input class="msg-input" name="message" placeholder="Type message here..." id="message" />
+            <button class="send-button" name="send-button" id="send-button" >Send</button>
+          </section>
         </section>
       </section>
-    </template>
+    </section>
   </body>
 </html>

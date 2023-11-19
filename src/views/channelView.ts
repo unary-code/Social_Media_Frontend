@@ -44,6 +44,8 @@ declare global {
 export class ChannelView {
     // List of channels
     private channelsList!: HTMLElement;
+    // Current channel
+    private currChannel: Channel = {name: "", posts: []};
 
     constructor() {
         // Get the channel list
@@ -132,6 +134,8 @@ export class ChannelView {
 
         // Add a listener for the button created
         chanButton.addEventListener("click", (async) => {
+            // New selected channel
+            this.currChannel = {name: newChannel.name, posts: newChannel.posts};
             // Send a getPosts event to main, which display the channel's posts
             const newPostsEvent = new CustomEvent("getPostsEvent", {
                 detail: {
@@ -151,7 +155,14 @@ export class ChannelView {
      * Clears the UI's list of channels.
      */
     clearChannels(): void {
-        // Clear the existing content in the channel list.
         this.channelsList.innerHTML = "";
+        this.currChannel = {name: "", posts: []};
+    }
+
+    /**
+     * Returns the currently selected channel
+     */
+    getCurrentChannel(): Channel {
+        return this.currChannel;
     }
 }

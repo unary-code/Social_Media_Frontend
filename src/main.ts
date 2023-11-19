@@ -5,10 +5,11 @@ import {
 import { 
   LoginView, 
   LoginEvent, 
+  LogoutEvent
 } from "./views/loginView";
 import { 
-  WorkspaceView, 
-  Workspace, 
+  WorkspaceView,
+  Workspace,
   CreateWorkspaceEvent,
   UpdateChannelsEvent,
   ClearPostsEvent
@@ -21,9 +22,14 @@ import {
 } from "./views/channelView";
 import {
   PostView,
-  Post
+  Post,
+  SendMessageEvent
 } from "./views/postView"
-import { Model } from "./model";
+import { 
+  Model,
+  SSEDeleteEvent,
+  SSEUpdateEvent
+} from "./model";
 import TokenSchema from "../schemas/token.json";
 //import PostSchema from "../schemas/post.json";
 
@@ -42,7 +48,7 @@ declare const process: {
  * Initial entry to point of the application.
  */
 function main(): void {
-  let auth_token: string;
+  let authToken: string;
 
   slog.info("Using database", [
     "database",
@@ -83,15 +89,52 @@ function main(): void {
           }
           // Update the user's authentication token
           if (response.token != undefined) {
-            auth_token = response.token;
+            authToken = response.token;
           } else {
             slog.info("LoginEvent: response token is undefined.");
             throw new Error(`Internal Server Error: Could not log in`);
           }
-          console.log("Got auth token: " + auth_token);
+          console.log("Got auth token: " + authToken);
 
           // Update the UI
           loginView.updateLogin();
+        })
+        .catch((error: Error) => {
+          console.log(error.message);
+          pageView.displayError(error.message);
+        });
+    },
+  );
+
+  // Add a listener for LogoutEvents
+  document.addEventListener(
+    "logoutEvent",
+    function (evt: CustomEvent<LogoutEvent>) {
+      console.log("logoutEvent", evt);
+      model
+        .logoutUser(process.env.AUTH_PATH)
+        .then((response) => {
+          // // Validate response as a token string
+          // const valid = ajv.validate(TokenSchema, response);
+          // // Failed to validate
+          // if (!valid) {
+          //   slog.info("LoginEvent: Failed to validate response.");
+          //   console.log(ajv.errors);
+          //   throw new Error(
+          //     `Internal Server Error: Could not validate user token`,
+          //   );
+          // }
+          // // Update the user's authentication token
+          // if (response.token != undefined) {
+          //   authToken = response.token;
+          // } else {
+          //   slog.info("LoginEvent: response token is undefined.");
+          //   throw new Error(`Internal Server Error: Could not log in`);
+          // }
+          // console.log("Got auth token: " + authToken);
+
+          // // Update the UI
+          // loginView.updateLogin();
         })
         .catch((error: Error) => {
           console.log(error.message);
@@ -129,7 +172,7 @@ function main(): void {
         "/channels/" +
         evt.detail.channel +
         "/posts/";
-      let queriedDocs = model.getCol(path, auth_token);
+      let queriedDocs = model.getCol(path, authToken);
 
       // // JSON validator
       // const Ajv = require("ajv");
@@ -165,7 +208,7 @@ function main(): void {
 
             let emptyMessages: Post[] = [];
             let msg: Post = {
-              name: doc.path,
+              path: doc.path,
               msgContent: doc.doc.msg,
               user: doc.meta.createdBy,
               time: doc.meta.createdAt,
@@ -191,7 +234,7 @@ function main(): void {
             if (!parent) {
               parent = "";
             }
-            parentMap.set(msg.name, parent);
+            parentMap.set(msg.path, parent);
             if (parent == "") {
               sortedMessages.push(msg);
             } else {
@@ -216,7 +259,7 @@ function main(): void {
               let list = sortedMessages;
               for (let elem of fullPath) {
                 for (let postElem of list) {
-                  if (postElem.name == elem) {
+                  if (postElem.path == elem) {
                     post = postElem;
                     list = post.children;
                     break;
@@ -263,7 +306,7 @@ function main(): void {
 
       // Call PUT on model to create a channel
       model
-        .putDoc(path, auth_token)
+        .putDoc(path, authToken)
         .then((responseCode: number) => {
           // A new workspace/channel was successfully created
           if (responseCode == 201) {
@@ -281,7 +324,7 @@ function main(): void {
         .then(() => {
           // Call PUT on model to create the "posts" collection
           let colPath = path + "/posts/";
-          model.putCol(colPath, auth_token)
+          model.putCol(colPath, authToken)
             .then((responseCode: number) => {
               // A new collection was not successfully created
               if (responseCode == 201) {
@@ -315,7 +358,7 @@ function main(): void {
 
       // Call PUT on model to create a channel
       model
-        .putDoc(path, auth_token)
+        .putDoc(path, authToken)
         .then((responseCode: number) => {
           // A new workspace/channel was successfully created
           if (responseCode == 201) {
@@ -333,7 +376,7 @@ function main(): void {
         .then(() => {
           // Call PUT on model to create the "channels" collection
           let colPath = path + "/channels/";
-          model.putCol(colPath, auth_token)
+          model.putCol(colPath, authToken)
             .then((responseCode: number) => {
               // A new collection was not successfully created
               if (responseCode == 201) {
@@ -369,7 +412,7 @@ function main(): void {
     let wsPath = process.env.DATABASE_PATH + "/";
     console.log("Path that is being fetched: ", process.env.DATABASE_HOST + wsPath);
     model
-      .getCol(wsPath, auth_token)
+      .getCol(wsPath, authToken)
       .then(async (result) => {
         let allWorkspaces: Workspace[] = [];
         for (let workspace of result) {
@@ -386,7 +429,7 @@ function main(): void {
           let chanPath =
             process.env.DATABASE_PATH + "/" + workspaceName + "/channels/";
           let promiseChans = model
-            .getCol(chanPath, auth_token)
+            .getCol(chanPath, authToken)
             .then((result) => {
               console.log("getCol result:", result);
               for (let channel of result) {
@@ -419,6 +462,41 @@ function main(): void {
         pageView.displayError(error.message);
       });
   }
+
+  // /**
+  //  * Creates a new post message in the database, and updates the view.
+  //  */
+  // function sendNewMessage(evt: CustomEvent<SendMessageEvent>): void {
+  //   // Create the path to the post
+  //   let workspaceName = workspaceView.getSelectedWorkspace.name;
+  //   let channelName = channelView.getCurrentChannel.name;
+  //   let path = process.env.DATABASE_PATH + "/" + workspaceName + "/channels/" + channelName + "/posts/";
+
+  //   // Request model to send a post to the database
+  //   model
+  //     .postDoc(path, auth_token, evt.detail.msg, evt.detail.parent)
+  //     .then((result) => {
+  //       /* VALIDATE RESULT!!! */
+  //       // Get the posted message's path and name
+  //       let splitPath: string[] = result.uri.split("/");
+  //       let postPath = splitPath[splitPath.length - 1];
+        
+  //       // Create a new Post object
+  //       let newPost: Post = {
+  //         path: postPath,
+  //         msgContent: evt.detail.msg,
+  //         user: loginView.getUsername(),
+  //         time: doc.meta.createdAt,
+  //         parent: doc.doc.parent,
+  //         children: emptyMessages,
+  //         level: 0,
+  //         reactions: msgReactions,
+  //       };
+  //     })
+  //     .catch((error: Error) => {
+
+  //     });
+  // }
 
   slog.info("main: finished");
 }

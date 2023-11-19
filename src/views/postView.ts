@@ -1,40 +1,43 @@
 import { slog } from "../slog";
 
-/**
- * A custom type that represents a post or reply in a channel.
- */
-export type Post = {
-    name: string;
-    msgContent: string;
-    user: string;
-    time: number;
-    parent: string;
-    children: Post[];
-    level: number;
-    reactions: Map<string, string[]>;
+// Event for a user sending a new message in a channel.
+export type SendMessageEvent = {
+  parent: string,
+  msg: string
 };
 
 declare global {
     // Map containing the events that will be sent between view and main.
     interface DocumentEventMap {
+      sendMessageEvent: CustomEvent<SendMessageEvent>;
     }
 }
+
+/**
+ * A custom type that represents a post or reply in a channel.
+ */
+export type Post = {
+  path: string;
+  msgContent: string;
+  user: string;
+  time: number;
+  parent: string;
+  children: Post[];
+  level: number;
+  reactions: Map<string, string[]>;
+};
 
 /* A web component to display one post reaction */
 class ReactionDisplay extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    // const container = document.createElement("section");
-    // container.style.display = "flex";
-    // container.style.flexDirection = "row";
-    // container.style.alignItems = "center";
   }
 
   connectedCallback(): void {
     console.log("Reaction added to the DOM");
 
-    // Maybe add the event listener for updating reaction count here instead?
+    //this.addEventListener("click", () => this.updateReactionCount());
   }
 
   disconnectedCallback(): void {
@@ -47,11 +50,14 @@ class ReactionDisplay extends HTMLElement {
       reactionButton.className = "reaction-button";
       reactionButton.id = label + "-button";
       reactionButton.style.marginTop = "5px";
+      reactionButton.style.marginBottom = "5px";
       reactionButton.style.marginLeft = "10px";
       reactionButton.style.marginRight = "10px";
       reactionButton.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon>`;
 
       const reactionCount = document.createElement("section");
+      reactionCount.id = label + "-count";
+      reactionCount.style.marginLeft = "21px";
       const reactionArray = post.reactions.get(label);
       if (reactionArray) {
         reactionCount.textContent = reactionArray.length.toString();
@@ -62,6 +68,17 @@ class ReactionDisplay extends HTMLElement {
       reactionContainer.appendChild(reactionCount);
 
       this.shadowRoot.appendChild(reactionContainer);
+    } else {
+      throw new Error("shadowRoot does not exist");
+    }
+  }
+
+  updateReactionCount(post: Post, label: string): void {
+    if (this.shadowRoot) {
+      const reactionCount = document.getElementById(label + "-count");
+      if (reactionCount) {
+        reactionCount.textContent = (parseInt(reactionCount.innerHTML) + 1).toString();
+      }
     } else {
       throw new Error("shadowRoot does not exist");
     }
@@ -114,6 +131,9 @@ class PostDisplay extends HTMLElement {
     
       // Create the section for the post's reactions.
       const msgReactions = document.createElement("reaction-display");
+      msgReactions.style.display = "flex";
+      msgReactions.style.flexDirection = "row";
+      msgReactions.style.alignItems = "center";
       if (!(msgReactions instanceof ReactionDisplay)) {
         console.log("No reaction-display element");
       } else {
@@ -180,13 +200,43 @@ export class PostView {
         
         // Has not reacted:
         // (1) the user's username must be added to the reactions object in the appropriate array.
-        // (2) update the reaction number.
+        // (2) update the reaction number by sending a PATCH request with the username.
 
         // Has already reacted:
         // (1) the user's username must be removed from the appropriate array in the reactions object. 
       });
 
       // Repeat the above for the remaining three reaction buttons.
+
+      // Get the input message and button
+      const msgInput = document.getElementById("message");
+      const msgSend = document.getElementById("send-button");
+
+      // Check their types
+      if (!(msgInput instanceof HTMLInputElement)) {
+        console.log("msgInput is not an input element:", msgInput);
+        return;
+      }
+
+      if (!(msgSend instanceof HTMLButtonElement)) {
+        console.log("msgSend is not an button element:", msgSend);
+        return;
+      }
+
+      // // Handle message sends
+      // msgSend.addEventListener("click", async(event: MouseEvent) => {
+      //   event.preventDefault();
+      //   let msgContent = msgInput.value;
+
+      //   // Send a sendMessageEvent to main to create a post
+      //   const newMessageEvent = new CustomEvent("sendMessageEvent", {
+      //     detail: {
+      //       parent: "",
+      //       msg: msgContent
+      //     }
+      //   });
+      //   document.dispatchEvent(newMessageEvent);
+      // });
     }
 
     /**

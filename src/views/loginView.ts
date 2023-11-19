@@ -1,9 +1,13 @@
 import { slog } from "../slog";
 
-// Event for log in requests. Contains the input's string as username.
+// Event for login requests. Contains the input's string as username.
 export type LoginEvent = {
     username: string;
-  };
+};
+
+// Event for logout requests.
+export type LogoutEvent = {
+};
 
 export type GetWorkspacesAndChannelsEvent = {};
 
@@ -11,11 +15,15 @@ declare global {
 // Map containing the events that will be sent between view and main.
     interface DocumentEventMap {
         loginEvent: CustomEvent<LoginEvent>;
+        logoutEvent: CustomEvent<LogoutEvent>;
         getWorkspacesAndChannelsEvent: CustomEvent<GetWorkspacesAndChannelsEvent>;
     }
 }
 
 export class LoginView {
+    // The current user's name
+    private username: string = "";
+
     constructor() {
         // Get the login modal dialog.
         const loginModal = document.getElementById("loginModal");
@@ -49,16 +57,38 @@ export class LoginView {
             // Prevent the default form submission behavior.
             event.preventDefault();
 
-            // TODO: validate the user input
             slog.info("loginButtonListener: beginning");
-            var newUser = username.value;
+            this.username = username.value;
 
             // Send a login event to main, which will call login for OwlDB.
             slog.info("loginButtonListener: creating and sending loginEvent");
             const newLoginEvent = new CustomEvent("loginEvent", {
-                detail: { username: newUser },
+                detail: { username: username.value },
             });
             document.dispatchEvent(newLoginEvent);
+        });
+
+        // Get the logout button.
+        const logoutButton = document.getElementById("logout-button");
+
+        // Confirm the logout element is the expected type.
+        if (!(logoutButton instanceof HTMLButtonElement)) {
+            console.log("logoutButton is not a button:", logoutButton);
+            return;
+        }
+
+        // Handle clicks on "logout" button
+        logoutButton.addEventListener("click", async (event: MouseEvent) => {
+            slog.info("logoutButtonListener: beginning");
+            
+            // TODO:
+            // (1) alert OwlDB so that the token will be destroyed
+            // (2) the modal dialog to log in should reappear
+
+            // Send a logout event to main, which will alert OwlDB.
+            slog.info("logoutButtonListener: creating and sending logoutEvent");
+            const newLogoutEvent = new CustomEvent("logoutEvent", {});
+            document.dispatchEvent(newLogoutEvent);
         });
     }
 
@@ -85,5 +115,12 @@ export class LoginView {
 
         // Close the modal.
         loginModal.close();
+    }
+
+    /**
+     * Gets the current user's name.
+     */
+    getUsername(): string {
+        return this.username;
     }
 }
