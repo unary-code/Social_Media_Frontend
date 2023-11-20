@@ -53,11 +53,13 @@ class ReactionDisplay extends HTMLElement {
       reactionButton.style.marginBottom = "5px";
       reactionButton.style.marginLeft = "10px";
       reactionButton.style.marginRight = "10px";
+      reactionButton.style.color = "#0e4574";
       reactionButton.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon>`;
 
       const reactionCount = document.createElement("section");
       reactionCount.id = label + "-count";
       reactionCount.style.marginLeft = "21px";
+      reactionCount.style.color = "#0e4574";
       const reactionArray = post.reactions.get(label);
       if (reactionArray) {
         reactionCount.textContent = reactionArray.length.toString();
@@ -127,7 +129,7 @@ class PostDisplay extends HTMLElement {
       const newMessage = document.createElement("section");
       newMessage.className = "message-text";
       newMessage.id = "message";
-      newMessage.textContent = post.msgContent;
+      newMessage.innerHTML = this.renderMarkdown(post.msgContent);
     
       // Create the section for the post's reactions.
       const msgReactions = document.createElement("reaction-display");
@@ -160,6 +162,24 @@ class PostDisplay extends HTMLElement {
     } else {
       throw new Error("shadowRoot does not exist");
     }
+  }
+
+  renderMarkdown(text: string): string {
+    // Format bold text.
+    text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+
+    // Format italic text.
+    text = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+    // Format links.
+    text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+
+    // Format reaction emojis.
+    text = text.replace(/:(\w+):/g, (_, reactionName) => {
+      return `<iconify-icon icon="lucide:${reactionName}" aria-label="${reactionName}"></iconify-icon>`;
+    });
+
+    return text;
   }
 }
 

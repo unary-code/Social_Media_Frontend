@@ -178,11 +178,13 @@ ul#sidebar-channels-list {
 .message-info {
   display: block;
   font-weight: bold;
+  color: #0e4574;
 }
 
 .message-text {
   display: block;
   margin: 10px;
+  color: #0e4574;
 }
 
 .message-reactions {
