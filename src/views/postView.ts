@@ -175,8 +175,20 @@ class PostDisplay extends HTMLElement {
     text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
 
     // Format reaction emojis.
-    text = text.replace(/:(\w+):/g, (_, reactionName) => {
-      return `<iconify-icon icon="lucide:${reactionName}" aria-label="${reactionName}"></iconify-icon>`;
+    text = text.replace(/:(\w+):/g, (match, reactionName) => {
+      switch (reactionName) {
+        case "smile":
+          return `<iconify-icon icon="lucide:smile" aria-label="smile"></iconify-icon>`;
+        case "frown":
+          return `<iconify-icon icon="lucide:frown" aria-label="frown"></iconify-icon>`;
+        case "like":
+          return `<iconify-icon icon="lucide:thumbs-up" aria-label="thumbs-up"></iconify-icon>`;
+        case "celebrate":
+          return `<iconify-icon icon="lucide:party-popper" aria-label="party-popper"></iconify-icon>`;
+        default:
+          // Keep original text for unsupported reactions.
+          return match;
+      }
     });
 
     return text;
