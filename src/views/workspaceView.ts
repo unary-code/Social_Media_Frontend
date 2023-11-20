@@ -10,6 +10,9 @@ export type UpdateChannelsEvent = {
     currWorkspace: Workspace;
 };
 
+// Event for clearing the displayed channel name.
+export type ClearChannelBannerEvent = {};
+
 // Event for clearing the displayed posts
 export type ClearPostsEvent = {};
 
@@ -95,8 +98,10 @@ export class WorkspaceView {
                     });
                     document.dispatchEvent(newUpdateChannelsEvent);
 
-                    // Clear the currently displayed posts
+                    // Clear the currently displayed channel name and posts
+                    const newClearChannelBannerEvent = new CustomEvent("clearChannelBannerEvent", {});
                     const newClearPostsEvent = new CustomEvent("clearPostsEvent", {});
+                    document.dispatchEvent(newClearChannelBannerEvent);
                     document.dispatchEvent(newClearPostsEvent);
                     break;
                 }

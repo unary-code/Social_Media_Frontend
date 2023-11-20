@@ -112,12 +112,13 @@ export class Model {
    * @returns         a Promise of type any representing a JSON object that was
    *                  returned by the database after requesting a user authentication
    */
-  logoutUser(authPath: string): Promise<number> {
+  logoutUser(authPath: string, authToken: string): Promise<number> {
     const options = {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
-        "accept": "*/*"
+        "accept": "*/*",
+        Authorization: "Bearer " + authToken,
       },
     };
     const authUrl = this.url + "/" + authPath;
@@ -128,16 +129,16 @@ export class Model {
    * Creates a document with an empty body at the given location.
    *
    * @param path  a string that represents the path to the desired document.
-   * @param auth_token a string that represents the user's authentication token to the database
+   * @param authToken a string that represents the user's authentication token to the database
    * @returns     a Promise of type any that represents a JSON object that was returned by the given database.
    */
-  putDoc(path: string, auth_token: string): Promise<any> {
+  putDoc(path: string, authToken: string): Promise<any> {
     const options = {
       method: "PUT",
       body: `{}`,
       headers: {
         "Accept": "application/json",
-        Authorization: "Bearer " + auth_token,
+        Authorization: "Bearer " + authToken,
         "Content-Type": "application/json",
       },
     };
@@ -151,15 +152,15 @@ export class Model {
    *
    * @param path  a string that represents the path to the document the collection
    *              should be added to
-   * @param auth_token a string that represents the user's authentication token to the database
+   * @param authToken a string that represents the user's authentication token to the database
    * @returns     a Promise of type any that represents a JSON object that was returned
    */
-  putCol(path: string, auth_token: string): Promise<any> {
+  putCol(path: string, authToken: string): Promise<any> {
     const options = {
       method: "PUT",
       headers: {
         "Accept": "application/json",
-        Authorization: "Bearer " + auth_token,
+        Authorization: "Bearer " + authToken,
       },
     };
     const colUrl = this.url + path;
@@ -171,15 +172,15 @@ export class Model {
    * database's GET method.
    *
    * @param path   a string that represents the collection path
-   * @param auth_token a string that represents the user's authentication token to the database
+   * @param authToken a string that represents the user's authentication token to the database
    * @returns      a Promise of type any that represents a JSON object that was returned
    */
-  getCol(path: string, auth_token: string): Promise<any> {
+  getCol(path: string, authToken: string): Promise<any> {
     const options = {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: "Bearer " + auth_token,
+        Authorization: "Bearer " + authToken,
       },
     };
     const colUrl = this.url + path;
@@ -191,16 +192,16 @@ export class Model {
    * server-sent events, and sends events back to main with the data.
    * @param path  a string that represents the path to the document the collection
    *              should be added to
-   * @param auth_token a string that represents the user's authentication token to the database
+   * @param authToken a string that represents the user's authentication token to the database
    */
-  subscribeCol(path: string, auth_token: string): void {
+  subscribeCol(path: string, authToken: string): void {
     path = this.url + path + "?mode=subscribe";
     fetchEventSource(path, {
       // Pass in the headers
       method: "GET",
       headers: {
         "accept": "application/json",
-        Authorization: "Bearer " + auth_token
+        Authorization: "Bearer " + authToken
       },
 
       // Handle the messages
@@ -248,14 +249,14 @@ export class Model {
    *
    * @param path is a string representing the path of the document's collection to add
    *             the new document to.
-   * @param auth_token a string that represents the user's authentication token to the database
+   * @param authToken a string that represents the user's authentication token to the database
    * @param msg is a string representing the post's message.
    * @param parent is a string representing the post's parent message.
    * @returns type any representing a JSON object that was returned by the given database.
    */
   postDoc(
     path: string,
-    auth_token: string,
+    authToken: string,
     msg: string,
     parent: string,
   ): Promise<any> {
@@ -266,7 +267,7 @@ export class Model {
               "reactions": {}}`,
       headers: {
         "Accept": "application/json",
-        Authorization: "Bearer " + auth_token,
+        Authorization: "Bearer " + authToken,
         "Content-Type": "application/json"
       },
     };

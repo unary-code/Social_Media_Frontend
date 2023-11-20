@@ -44,6 +44,7 @@ declare const process: {
   };
 };
 
+
 /**
  * Initial entry to point of the application.
  */
@@ -112,29 +113,28 @@ function main(): void {
     function (evt: CustomEvent<LogoutEvent>) {
       console.log("logoutEvent", evt);
       model
-        .logoutUser(process.env.AUTH_PATH)
+        .logoutUser(process.env.AUTH_PATH, authToken)
         .then((response) => {
-          // // Validate response as a token string
-          // const valid = ajv.validate(TokenSchema, response);
-          // // Failed to validate
-          // if (!valid) {
-          //   slog.info("LoginEvent: Failed to validate response.");
-          //   console.log(ajv.errors);
-          //   throw new Error(
-          //     `Internal Server Error: Could not validate user token`,
-          //   );
-          // }
-          // // Update the user's authentication token
-          // if (response.token != undefined) {
-          //   authToken = response.token;
-          // } else {
-          //   slog.info("LoginEvent: response token is undefined.");
-          //   throw new Error(`Internal Server Error: Could not log in`);
-          // }
-          // console.log("Got auth token: " + authToken);
+          // Check that the user's authentication token was destroyed.
+          if (response === 204) {
+            slog.info("LogoutEvent: user is successfully logged out.");
+          } else if (response === 401) {
+            slog.info("LogoutEvent: log out operation is unauthorized.");
+            throw new Error(`Unauthorized: Could not log out`);
+          } else {
+            slog.info("LogoutEvent: response is undefined.");
+            throw new Error(`Internal Server Error: Could not log out`);
+          }
+          console.log("Authorization token was destroyed");
 
-          // // Update the UI
-          // loginView.updateLogin();
+          // Get the logout button.
+          const logoutButton = document.getElementById("logout-button");
+
+          // Confirm the logout element is the expected type.
+          if (!(logoutButton instanceof HTMLButtonElement)) {
+              console.log("logoutButton is not a button:", logoutButton);
+              return;
+          }
         })
         .catch((error: Error) => {
           console.log(error.message);
@@ -271,8 +271,11 @@ function main(): void {
               post.children.push(msg);
             }
           }
-
+          // Update the UI with the queried posts
           postView.updatePosts(sortedMessages);
+          // Subscribe to the channel to get live updates about posts
+          //let path = process.env.DATABASE_PATH + "/" + evt.detail.workspace + "/channels/" + evt.detail.channel + "/posts/";
+          model.subscribeCol(path, authToken)
         })
         .catch((error: Error) => {
           console.log(error.message);
@@ -399,6 +402,11 @@ function main(): void {
     },
   );
 
+  // Add listeners for SSE Events
+  document.addEventListener("sseUpdateEvent", handleServerUpdateEvent);
+  document.addEventListener("sseDeleteEvent", handleServerDeleteEvent);
+
+
   slog.info("main: finished added listeners");
 
   /**
@@ -461,6 +469,35 @@ function main(): void {
         console.log(error.message);
         pageView.displayError(error.message);
       });
+  }
+
+  function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>): void {
+    // VALIDATE THE EVENT DATA'S JSON OBJECT
+    let data = evt.detail.JSONdata;
+    let postPath = data.path;
+    let currPosts = postView.getCurrentPosts();
+
+    // Check if the updated post already exists
+    for (let post of currPosts) {
+      if (postPath == post.path) {
+        // The updated post already exists; it is a reaction event
+        const newReactionEvent = new CustomEvent("reactionEvent", {
+          detail: { 
+            postPath: postPath,
+            reactions: data.doc.reactions
+          },
+        });
+        document.dispatchEvent(newReactionEvent);
+        return;
+      }
+    }
+
+    // The updated post doesn't exist; it is a new post event
+    
+  }
+
+  function handleServerDeleteEvent(evt: CustomEvent<SSEDeleteEvent>): void {
+
   }
 
   // /**

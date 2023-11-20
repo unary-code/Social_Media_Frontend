@@ -6,10 +6,25 @@ export type SendMessageEvent = {
   msg: string
 };
 
+// Event for a user reacting to a post.
+export type ReactionEvent = {
+  postPath: string;
+  reactions: Map<string, string[]>;
+};
+
+// Event for a user reacting to a post.
+export type DisplayNewPostEvent = {
+  path: string;
+  msg: string;
+  parentPath: string;
+  
+};
+
 declare global {
     // Map containing the events that will be sent between view and main.
     interface DocumentEventMap {
       sendMessageEvent: CustomEvent<SendMessageEvent>;
+      reactionEvent: CustomEvent<ReactionEvent>;
     }
 }
 
@@ -109,7 +124,7 @@ class PostDisplay extends HTMLElement {
    * @param postList  An HTML element representing the list that the post will be
    *                  displayed within.
    */
-  displayPost(post: Post, postList: HTMLElement): void {
+  displayAllPosts(post: Post, postList: HTMLElement): void {
     if (this.shadowRoot) {
       // Create the post HTML elements.
       const posts = document.createElement("section");
@@ -157,7 +172,7 @@ class PostDisplay extends HTMLElement {
     
       // Recursively display all of the post's replies.
       for (let reply of post.children) {
-          this.displayPost(reply, postList);
+          this.displayAllPosts(reply, postList);
       }
     } else {
       throw new Error("shadowRoot does not exist");
@@ -199,125 +214,146 @@ customElements.define("reaction-display", ReactionDisplay);
 customElements.define("post-display", PostDisplay);
 
 export class PostView {
-    constructor() {
-      let smileButton = document.getElementById("smile-button");
-      let frownButton = document.getElementById("frown-button");
-      let likeButton = document.getElementById("like-button");
-      let celebrateButton = document.getElementById("celebrate-button");
+  // All of the current channel's *toplevel* posts, which are not replies
+  private currPosts: Post[] = [];
 
-      // Confirm the reaction buttons are the expected types.
-      if (!(smileButton instanceof HTMLButtonElement)) {
-        console.log("smileButton is not a button:", smileButton);
-        return;
-      }
+  constructor() {
+    // let smileButton = document.getElementById("smile-button");
+    // let frownButton = document.getElementById("frown-button");
+    // let likeButton = document.getElementById("like-button");
+    // let celebrateButton = document.getElementById("celebrate-button");
 
-      if (!(frownButton instanceof HTMLButtonElement)) {
-        console.log("frownButton is not a button:", frownButton);
-        return;
-      }
+    // // Confirm the reaction buttons are the expected types.
+    // if (!(smileButton instanceof HTMLButtonElement)) {
+    //   console.log("smileButton is not a button:", smileButton);
+    //   return;
+    // }
 
-      if (!(likeButton instanceof HTMLButtonElement)) {
-        console.log("likeButton is not a button:", likeButton);
-        return;
-      }
+    // if (!(frownButton instanceof HTMLButtonElement)) {
+    //   console.log("frownButton is not a button:", frownButton);
+    //   return;
+    // }
 
-      if (!(celebrateButton instanceof HTMLButtonElement)) {
-        console.log("celebrateButton is not a button:", celebrateButton);
-        return;
-      }
+    // if (!(likeButton instanceof HTMLButtonElement)) {
+    //   console.log("likeButton is not a button:", likeButton);
+    //   return;
+    // }
 
-      // Handle clicks on reaction buttons.
-      smileButton.addEventListener("click", async (event: MouseEvent) => {
-        // TODO: check whether the user has clicked on a reaction they have already reacted with.
-        
-        // Has not reacted:
-        // (1) the user's username must be added to the reactions object in the appropriate array.
-        // (2) update the reaction number by sending a PATCH request with the username.
+    // if (!(celebrateButton instanceof HTMLButtonElement)) {
+    //   console.log("celebrateButton is not a button:", celebrateButton);
+    //   return;
+    // }
 
-        // Has already reacted:
-        // (1) the user's username must be removed from the appropriate array in the reactions object. 
-      });
+    // // Handle clicks on reaction buttons.
+    // smileButton.addEventListener("click", async (event: MouseEvent) => {
+    //   // TODO: check whether the user has clicked on a reaction they have already reacted with.
+      
+    //   // Has not reacted:
+    //   // (1) the user's username must be added to the reactions object in the appropriate array.
+    //   // (2) update the reaction number by sending a PATCH request with the username.
 
-      // Repeat the above for the remaining three reaction buttons.
+    //   // Has already reacted:
+    //   // (1) the user's username must be removed from the appropriate array in the reactions object. 
+    // });
 
-      // Get the input message and button
-      const msgInput = document.getElementById("message");
-      const msgSend = document.getElementById("send-button");
+    // Repeat the above for the remaining three reaction buttons.
 
-      // Check their types
-      if (!(msgInput instanceof HTMLInputElement)) {
-        console.log("msgInput is not an input element:", msgInput);
-        return;
-      }
+    // Get the input message and button
+    const msgInput = document.getElementById("message");
+    const msgSend = document.getElementById("send-button");
 
-      if (!(msgSend instanceof HTMLButtonElement)) {
-        console.log("msgSend is not an button element:", msgSend);
-        return;
-      }
-
-      // // Handle message sends
-      // msgSend.addEventListener("click", async(event: MouseEvent) => {
-      //   event.preventDefault();
-      //   let msgContent = msgInput.value;
-
-      //   // Send a sendMessageEvent to main to create a post
-      //   const newMessageEvent = new CustomEvent("sendMessageEvent", {
-      //     detail: {
-      //       parent: "",
-      //       msg: msgContent
-      //     }
-      //   });
-      //   document.dispatchEvent(newMessageEvent);
-      // });
+    // Check their types
+    if (!(msgInput instanceof HTMLInputElement)) {
+      console.log("msgInput is not an input element:", msgInput);
+      return;
     }
 
-    /**
-     * Updates the UI with up-to-date posts and replies.
-     * 
-     * @param allMessages Array of Post objects, containing the active posts and
-     *                    their replies.
-     */
-    updatePosts(allMessages: Post[]): void {
-        slog.info("postView: postsUpdate() beginning");
-
-        // Get the section with all posts.
-        const postList = document.getElementById("comment-container");
-
-        if (!(postList instanceof HTMLElement)) {
-            console.log("postList is not an HTMLElement:", postList);
-            return;
-        }
-
-        // Clear the post list.
-        postList.innerHTML = "";
-
-        // Display each post
-        slog.info("postView: postsUpdate(): Starting displayPost()");
-        for (let post of allMessages) {
-          const msgPost = document.createElement("post-display");
-          if (!(msgPost instanceof PostDisplay)) {
-            console.log("No post-display element");
-          } else {
-            msgPost.displayPost(post, postList);
-          }
-        }
+    if (!(msgSend instanceof HTMLButtonElement)) {
+      console.log("msgSend is not an button element:", msgSend);
+      return;
     }
 
-    /**
-    * Clears the UI of its existing posts and replies.
-    */
-    clearPosts(): void {
-      slog.info("workspaceView: clearPosts() beginning");
+    // // Handle message sends
+    // msgSend.addEventListener("click", async(event: MouseEvent) => {
+    //   event.preventDefault();
+    //   let msgContent = msgInput.value;
+
+    //   // Send a sendMessageEvent to main to create a post
+    //   const newMessageEvent = new CustomEvent("sendMessageEvent", {
+    //     detail: {
+    //       parent: "",
+    //       msg: msgContent
+    //     }
+    //   });
+    //   document.dispatchEvent(newMessageEvent);
+    // });
+  }
+
+  /**
+   * Updates the UI with up-to-date posts and replies.
+   * 
+   * @param allMessages Array of Post objects, containing the active posts and
+   *                    their replies.
+   */
+  updatePosts(allMessages: Post[]): void {
+      slog.info("postView: postsUpdate() beginning");
+
+      // Update the current posts
+      this.currPosts = allMessages;
 
       // Get the section with all posts.
       const postList = document.getElementById("comment-container");
 
       if (!(postList instanceof HTMLElement)) {
-        console.log("postList is not an HTMLElement:", postList);
-        return;
+          console.log("postList is not an HTMLElement:", postList);
+          return;
       }
 
       // Clear the post list.
       postList.innerHTML = "";
+
+      // Display each post
+      slog.info("postView: postsUpdate(): Starting displayAllPosts()");
+      for (let post of allMessages) {
+        const msgPost = document.createElement("post-display");
+        if (!(msgPost instanceof PostDisplay)) {
+          console.log("No post-display element");
+        } else {
+          msgPost.displayAllPosts(post, postList);
+        }
+      }
+  }
+
+
+  displayNewPost(): void {
+
+  }
+
+  /**
+  * Clears the UI of its existing posts and replies.
+  */
+  clearPosts(): void {
+    slog.info("workspaceView: clearPosts() beginning");
+
+    // Get the section with all posts.
+    const postList = document.getElementById("comment-container");
+
+    if (!(postList instanceof HTMLElement)) {
+      console.log("postList is not an HTMLElement:", postList);
+      return;
     }
+
+    // Clear the post list.
+    this.currPosts = [];
+    postList.innerHTML = "";
+  }
+
+  
+
+  /**
+   * Getter method for the current posts.
+   */
+  getCurrentPosts(): Post[] {
+    return this.currPosts;
+  }
 }

@@ -93,12 +93,16 @@ export class LoginView {
             
             // TODO:
             // (1) alert OwlDB so that the token will be destroyed
-            // (2) the modal dialog to log in should reappear
 
             // Send a logout event to main, which will alert OwlDB.
             slog.info("logoutButtonListener: creating and sending logoutEvent");
             const newLogoutEvent = new CustomEvent("logoutEvent", {});
             document.dispatchEvent(newLogoutEvent);
+
+            // The modal dialog to log in should reappear.
+            // FIGURE OUT HOW TO CLEAR PRE-EXISTING USERNAME FROM MODAL.
+            loginModal.showModal();
+            logoutButton.setAttribute("hidden", "hidden");
         });
     }
 
@@ -125,6 +129,18 @@ export class LoginView {
 
         // Close the modal.
         loginModal.close();
+
+        const logoutButton = document.getElementById("logout-button");
+
+        // Confirm the logout button is the expected type.
+        if (!(logoutButton instanceof HTMLButtonElement)) {
+            console.log("logoutButton is not a button:", logoutButton);
+            return;
+        }
+
+        // Display the logout button.
+        logoutButton.removeAttribute("hidden");
+        logoutButton.innerHTML = `<iconify-icon icon="majesticons:logout-line" aria-label="logout"></iconify-icon> Logout`;
     }
 
     /**

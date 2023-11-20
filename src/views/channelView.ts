@@ -42,10 +42,12 @@ declare global {
 }
 
 export class ChannelView {
-    // List of channels
+    // HTML List of channels
     private channelsList!: HTMLElement;
     // Current channel
     private currChannel: Channel = {name: "", posts: []};
+    // Current channel name displayed above the posts.
+    private channelBanner!: HTMLElement;
 
     constructor() {
         // Get the channel list
@@ -57,6 +59,15 @@ export class ChannelView {
         }
 
         this.channelsList = channelsListElem;
+
+        const channelBannerElem = document.getElementById("channel-banner");
+
+        if (!(channelBannerElem instanceof HTMLElement)) {
+            console.log("channelBannerElem is not an HTMLElement:", channelBannerElem);
+            return;
+        }
+
+        this.channelBanner = channelBannerElem;
     }
 
     /**
@@ -69,6 +80,7 @@ export class ChannelView {
         slog.info("channelView: updateChannels() beginning");
 
         // Clear the existing content in the channel list.
+        this.channelBanner.textContent = "";
         this.clearChannels();
 
         // Retreive the channels associated with the selected workspace.
@@ -115,6 +127,7 @@ export class ChannelView {
     /**
      * Adds the given channel to the UI's displayed list of channels.
      * The channel then acts as a button to allow the user to select the channel.
+     * 
      * @param selectedWorkspace the workspace that the channel belongs to
      * @param newChannel the channel to be added to the UI
      * @param addChannelToWorkspace a boolean indicating if the given channel should be added to
@@ -136,6 +149,12 @@ export class ChannelView {
         chanButton.addEventListener("click", (async) => {
             // New selected channel
             this.currChannel = {name: newChannel.name, posts: newChannel.posts};
+
+            // Display the channel's name on the main page.
+            this.channelBanner.textContent = newChannel.name;
+            this.channelBanner.style.fontSize = "20px";
+            this.channelBanner.style.fontWeight = "bold";
+
             // Send a getPosts event to main, which display the channel's posts
             const newPostsEvent = new CustomEvent("getPostsEvent", {
                 detail: {
@@ -155,6 +174,7 @@ export class ChannelView {
      * Clears the UI's list of channels.
      */
     clearChannels(): void {
+        this.channelBanner.textContent = "";
         this.channelsList.innerHTML = "";
         this.currChannel = {name: "", posts: []};
     }
