@@ -58,6 +58,16 @@ export class LoginView {
             event.preventDefault();
 
             slog.info("loginButtonListener: beginning");
+            // Check that a non-empty username was inputted.
+            if (username.value === "") {
+                let errorMsg = document.getElementById("error-message");
+                if (errorMsg) {
+                    errorMsg.textContent = "Please enter a username!";
+                    errorMsg.style.color = "red";
+                }
+                return;
+            }
+
             this.username = username.value;
 
             // Send a login event to main, which will call login for OwlDB.
