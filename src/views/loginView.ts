@@ -97,17 +97,24 @@ export class LoginView {
             document.dispatchEvent(newLogoutEvent);
 
             // The modal dialog to log in should reappear.
-            let username = document.getElementById("Username");
+            const username = document.getElementById("Username");
+            const displayedUsername = document.getElementById("displayed-username");
 
-            // Confirm the username is the expected type.
+            // Confirm the logout elements are the expected types.
             if (!(username instanceof HTMLInputElement)) {
                 console.log("Username is not an input:", username);
+                return;
+            }
+
+            if (!(displayedUsername instanceof HTMLElement)) {
+                console.log("displayedUsername is not an HTMLElement:", displayedUsername);
                 return;
             }
 
             username.value = "";
             loginModal.showModal();
             logoutButton.setAttribute("hidden", "hidden");
+            displayedUsername.textContent = "";
         });
     }
 
