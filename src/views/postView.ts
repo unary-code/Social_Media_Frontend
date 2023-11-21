@@ -17,7 +17,6 @@ export type DisplayNewPostEvent = {
   path: string;
   msg: string;
   parentPath: string;
-  
 };
 
 declare global {

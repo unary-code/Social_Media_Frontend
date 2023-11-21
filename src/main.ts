@@ -143,10 +143,8 @@ function main(): void {
     },
   );
 
-  // Add a listener for GetWorkspaceAndChannelsEvents
+  // Add a listeners for getting/refreshing workspace and channnel events
   document.addEventListener("getWorkspacesAndChannelsEvent", getCurrentWorkspacesAndChannels);
-
-  // Add a listener for RefreshWorkspaceAndChannelsEvents
   document.addEventListener("refreshWorkspacesAndChannelsEvent", getCurrentWorkspacesAndChannels);
 
   // Add a listener for WorkspaceUpdateChannelsEvents
@@ -406,7 +404,6 @@ function main(): void {
   document.addEventListener("sseUpdateEvent", handleServerUpdateEvent);
   document.addEventListener("sseDeleteEvent", handleServerDeleteEvent);
 
-
   slog.info("main: finished added listeners");
 
   /**
@@ -471,6 +468,11 @@ function main(): void {
       });
   }
 
+  /**
+   * Handles SSE Update Events from the database. Processes the type of update,
+   * and calls the appropriate update to the View.
+   * @param evt the custom event for SSE updates
+   */
   function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>): void {
     // VALIDATE THE EVENT DATA'S JSON OBJECT
     let data = evt.detail.JSONdata;
@@ -493,7 +495,14 @@ function main(): void {
     }
 
     // The updated post doesn't exist; it is a new post event
-    
+    const newPostEvent = new CustomEvent("displayNewPostEvent", {
+      detail: { 
+        path: postPath,
+        msg: data.doc.msg,
+        parentPost: ""
+      },
+    });
+    document.dispatchEvent(newPostEvent);
   }
 
   function handleServerDeleteEvent(evt: CustomEvent<SSEDeleteEvent>): void {
