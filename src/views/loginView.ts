@@ -99,6 +99,7 @@ export class LoginView {
             // The modal dialog to log in should reappear.
             const username = document.getElementById("Username");
             const displayedUsername = document.getElementById("displayed-username");
+            const errorMsg = document.getElementById("error-message");
 
             // Confirm the logout elements are the expected types.
             if (!(username instanceof HTMLInputElement)) {
@@ -111,7 +112,13 @@ export class LoginView {
                 return;
             }
 
+            if (!(errorMsg instanceof HTMLElement)) {
+                console.log("displayedUsername is not an HTMLElement:", errorMsg);
+                return;
+            }
+
             username.value = "";
+            errorMsg.textContent = "";
             loginModal.showModal();
             logoutButton.setAttribute("hidden", "hidden");
             displayedUsername.textContent = "";
