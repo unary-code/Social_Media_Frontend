@@ -88,11 +88,8 @@ export class LoginView {
         }
 
         // Handle clicks on "logout" button
-        logoutButton.addEventListener("click", async (event: MouseEvent) => {
+        logoutButton.addEventListener("click", async () => {
             slog.info("logoutButtonListener: beginning");
-            
-            // TODO:
-            // (1) alert OwlDB so that the token will be destroyed
 
             // Send a logout event to main, which will alert OwlDB.
             slog.info("logoutButtonListener: creating and sending logoutEvent");
@@ -100,7 +97,15 @@ export class LoginView {
             document.dispatchEvent(newLogoutEvent);
 
             // The modal dialog to log in should reappear.
-            // FIGURE OUT HOW TO CLEAR PRE-EXISTING USERNAME FROM MODAL.
+            let username = document.getElementById("Username");
+
+            // Confirm the username is the expected type.
+            if (!(username instanceof HTMLInputElement)) {
+                console.log("Username is not an input:", username);
+                return;
+            }
+
+            username.value = "";
             loginModal.showModal();
             logoutButton.setAttribute("hidden", "hidden");
         });
@@ -130,6 +135,14 @@ export class LoginView {
         // Close the modal.
         loginModal.close();
 
+        const displayedUsername = document.getElementById("displayed-username");
+
+        // Confirm the logout button is the expected type.
+        if (!(displayedUsername instanceof HTMLElement)) {
+            console.log("displayedUsername is not an HTMLElement:", displayedUsername);
+            return;
+        }
+
         const logoutButton = document.getElementById("logout-button");
 
         // Confirm the logout button is the expected type.
@@ -138,7 +151,9 @@ export class LoginView {
             return;
         }
 
-        // Display the logout button.
+        // Display the currently logged-in user name and logout button.
+        displayedUsername.textContent = this.username;
+        displayedUsername.style.marginRight = "10px";
         logoutButton.removeAttribute("hidden");
         logoutButton.innerHTML = `<iconify-icon icon="majesticons:logout-line" aria-label="logout"></iconify-icon> Logout`;
     }

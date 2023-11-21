@@ -156,11 +156,19 @@ ul#sidebar-channels-list {
   opacity: 0.8;
 }
 
-/* .logout-button {
+.logo-section {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.logout-section {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
   position: fixed;
-  right: 10px;
-  top: 5px;
-} */
+  right: 20;
+}
 
 .card {
   height: auto;
@@ -187,14 +195,14 @@ ul#sidebar-channels-list {
   color: #0e4574;
 }
 
-.message-reactions {
+/* .message-reactions {
   display: flex;
   flex-direction: row;
   align-items: center;
-}
+} */
 
-.reaction-button {
+/* .reaction-button {
   margin-top: 5px;
   margin-left: 10px;
   margin-right: 10px;
-}
+} */
