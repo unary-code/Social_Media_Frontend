@@ -208,16 +208,10 @@ export class Model {
       onmessage(msg: EventSourceMessage) {
         /* NEED TO VALIDATE !!! */
         switch(msg.event) {
-          case "message":
-            console.log("SSE sent message: ", msg.data);
+          case "": // Database sent an empty message for keeping connection open
+            console.log("SSE sent message: \"", msg.data, "\"");
             break;
-          case "open":
-            slog.info("Connection to database successfully opened");
-            break;
-          case "error":
-            slog.info("Connection to database could not be opened.");
-            break;
-          case "update":
+          case "update": // Database had either a new post or a post modification
             // Convert the data to JSON and send it to main
             let eventData = JSON.parse(msg.data);
             const newSSEUpdateEvent = new CustomEvent("sseUpdateEvent", {
@@ -225,7 +219,7 @@ export class Model {
             });
             document.dispatchEvent(newSSEUpdateEvent);
             break;
-          case "delete":
+          case "delete": // Database had a post deleted
             // Convert the data to JSON and send it to main
             let eventPath = JSON.parse(msg.data);
             const newSSEDeleteEvent = new CustomEvent("sseDeleteEvent", {
@@ -234,7 +228,7 @@ export class Model {
             document.dispatchEvent(newSSEDeleteEvent);
             break;
           default:
-            console.log("SSE sent unknown event: ", msg.event);
+            console.log("SSE sent unknown event: ", msg);
         }
       },
 
