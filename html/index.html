@@ -30,6 +30,14 @@
       </section>
     </dialog>
 
+    <dialog modal id="workspacesSettingsModal">
+      <section class="modal-content">
+        <h1>Workspaces Settings</h1>
+        <button id="workspacesSettingsCloseModalButton"><iconify-icon icon="healthicons:x-negative" aria-label="close"></iconify-icon>CLOSE</button>
+        <div id="workspacesSettingsListOfWorkspacesDiv"></div>
+      </section>
+    </dialog>
+
     <section id="full-page-section" class="full-page">
       <section id="main-page-header" class="header">
         <section id="logo-section" class="logo-section">
@@ -45,7 +53,9 @@
         <section id="logout-section" class="logout-section">
           <section id="displayed-username" class="displayed-username"></section>
           <button id="logout-button" hidden></button>
+          <button id="workspaces-settings-button" hidden>Workspaces</button>
         </section>
+        
       </section>
       <section id="main-page" class="app-page">
         <section id="main-page-sidebar" class="left-sidebar">

@@ -30,6 +30,8 @@ export class LoginView {
         const username = document.getElementById("Username");
         const loginButton = document.getElementById("Login");
 
+        const workspacesSettingsModal = document.getElementById("workspacesSettingsModal");
+
         // Confirm the login elements are the expected types.
         if (!(loginModal instanceof HTMLDialogElement)) {
             console.log(loginModal);
@@ -44,6 +46,13 @@ export class LoginView {
 
         if (!(loginButton instanceof HTMLButtonElement)) {
             console.log("loginButton is not a button:", loginButton);
+            return;
+        }
+
+        // Confirm that the workspaces settings modal <dialog> element exists.
+        if (!(workspacesSettingsModal instanceof HTMLDialogElement)) {
+            console.log(workspacesSettingsModal);
+            console.log("workspacesSettingsModal is not a dialog box:", workspacesSettingsModal);
             return;
         }
 
@@ -87,6 +96,14 @@ export class LoginView {
             return;
         }
 
+        const workspacesSettingsButton = document.getElementById("workspaces-settings-button");
+
+        // Confirm the workspaces Settings button is the expected type.
+        if (!(workspacesSettingsButton instanceof HTMLButtonElement)) {
+            console.log("workspacesSettingsButton is not a button:", workspacesSettingsButton);
+            return;
+        }
+
         // Handle clicks on "logout" button
         logoutButton.addEventListener("click", async () => {
             slog.info("logoutButtonListener: beginning");
@@ -122,7 +139,19 @@ export class LoginView {
             loginModal.showModal();
             logoutButton.setAttribute("hidden", "hidden");
             displayedUsername.textContent = "";
+            slog.info("SET THE 'WORKSPACES' BUTTON TO HIDDEN");
+            workspacesSettingsButton.setAttribute("hidden", "hidden");
+            
         });
+
+        workspacesSettingsButton.addEventListener("click", async () => {
+            slog.info("workspacesSettingsButtonListener: beginning");
+
+            workspacesSettingsModal.showModal();
+        });
+
+        
+
     }
 
     /**
@@ -170,6 +199,18 @@ export class LoginView {
         displayedUsername.style.marginRight = "10px";
         logoutButton.removeAttribute("hidden");
         logoutButton.innerHTML = `<iconify-icon icon="majesticons:logout-line" aria-label="logout"></iconify-icon> Logout`;
+    
+    
+        const workspacesSettingsButton = document.getElementById("workspaces-settings-button");
+
+        // Confirm the workspaces Settings button is the expected type.
+        if (!(workspacesSettingsButton instanceof HTMLButtonElement)) {
+            console.log("workspacesSettingsButton is not a button:", workspacesSettingsButton);
+            return;
+        }
+
+        slog.info("REMOVED HIDDEN FROM THE 'WORKSPACES' BUTTON");
+        workspacesSettingsButton.removeAttribute("hidden");
     }
 
     /**

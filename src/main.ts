@@ -12,7 +12,8 @@ import {
   Workspace,
   CreateWorkspaceEvent,
   UpdateChannelsEvent,
-  ClearPostsEvent
+  ClearPostsEvent,
+  DeleteWorkspaceEvent
 } from "./views/workspaceView";
 import { 
   ChannelView, 
@@ -22,8 +23,8 @@ import {
 } from "./views/channelView";
 import {
   PostView,
-  Post,
-  SendMessageEvent
+  Post
+  // SendMessageEvent
 } from "./views/postView"
 import { 
   Model,
@@ -369,7 +370,16 @@ function main(): void {
           } else if (responseCode == 200) {
             // The workspace/channel already existed
             throw new Error(`Workspace already exists.`);
+          } else if (responseCode == 401) {
+            // 401 Unauthorized "Missing or invalid bearer token"
+            // Source: from http://localhost:8318/swagger/#/Documents/putDocument
+            throw new Error(`An issue with authorization occurred, so it was impossible to create the workspace`);
+          } else if (responseCode == 404) {
+            // 404 Containing Collection Not Found "Collection does not exist"
+            // Source: from http://localhost:8318/swagger/#/Documents/putDocument
+            throw new Error(`Path up to but not including the workspace name, did not exist, so it was impossible to create the workspace`);
           } else {
+            // 400 Bad Request "string"
             // Another error occurred from the database
             throw new Error(
               `Internal Server Error: Workspace could not be created.`,
@@ -401,6 +411,53 @@ function main(): void {
         });
     },
   );
+
+  // START OF ZACH'S ADDED CODE FOR THE MAIN.TS FILE
+
+  document.addEventListener(
+    "deleteWorkspaceEvent",
+    function (evt: CustomEvent<DeleteWorkspaceEvent>) {
+      console.log("deleteWorkspaceEvent", evt);
+
+      // Create the appropriate path to the workspace
+      let path = process.env.DATABASE_PATH + "/" + evt.detail.workspaceName;
+
+      // Call PUT on model to create a channel
+      model
+        .deleteDoc(path, authToken)
+        .then((responseCode: number) => {
+          // A new workspace/channel was successfully created
+          if (responseCode == 204) {
+            slog.info("main(): DeleteWorkspaceListener: workspace with the name " + evt.detail.workspaceName + " successfully deleted.");
+          } else if (responseCode == 401) {
+            // 401 Unauthorized "Missing or invalid bearer token"
+            // Source: from http://localhost:8318/swagger/#/Documents/putDocument
+            throw new Error(`An issue with authorization occurred, so it was impossible to delete the workspace with name ` + evt.detail.workspaceName + `.`);
+          } else if (responseCode == 404) {
+            // The workspace/channel did NOT already exist
+            throw new Error(`Workspace with the name ` + evt.detail.workspaceName + ` did not exist when you made an attempt to delete it.`);
+          } else {
+            // 400 Bad Request "string"
+            // Another error occurred from the database
+            throw new Error(
+              `Internal Server Error: Workspace could not be deleted.`,
+            );
+          }
+        })
+        .then(() => {
+          // Need to update the workspaceView object's list of workspaces
+          workspaceView.deleteWorkspace(evt.detail.workspaceName);
+
+          
+        })
+        .catch((error: Error) => {
+          console.log(error.message);
+          pageView.displayError(error.message);
+        });
+    },
+  );
+
+  //
 
   // Add listeners for SSE Events
   document.addEventListener("sseUpdateEvent", handleServerUpdateEvent);

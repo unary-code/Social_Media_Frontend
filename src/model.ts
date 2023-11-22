@@ -274,4 +274,28 @@ export class Model {
     const docUrl = this.url + path;
     return typedFetch<any>(docUrl, options);
   }
+
+  /**
+   * Deletes a document with a specific name
+   *
+   * @param path  a string that represents the path to the desired document.
+   * @param authToken a string that represents the user's authentication token to the database
+   * @returns     a Promise of type any that represents a JSON object that was returned by the given database.
+   */
+  deleteDoc(path: string, authToken: string): Promise<any> {
+    const options = {
+      method: "DELETE",
+      headers: {
+        "Accept": "application/json",
+        Authorization: "Bearer " + authToken,
+        "Content-Type": "application/json",
+      },
+    };
+
+
+    const docUrl = this.url + path;
+
+    slog.info("deleteDoc: docUrl is '" + docUrl + ".");
+    return checkResponseFetch(docUrl, options);
+  }
 }

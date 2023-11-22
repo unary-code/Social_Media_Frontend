@@ -5,6 +5,11 @@ export type CreateWorkspaceEvent = {
     workspaceName: string;
 };
 
+// Event for attempting to delete a workspace.
+export type DeleteWorkspaceEvent = {
+    workspaceName: string;
+};
+
 // Event for updating the channels for the given workspace.
 export type UpdateChannelsEvent = {
     currWorkspace: Workspace;
@@ -47,6 +52,7 @@ declare global {
         createWorkspaceEvent: CustomEvent<CreateWorkspaceEvent>;
         updateChannelsEvent: CustomEvent<UpdateChannelsEvent>;
         clearPostsEvent: CustomEvent<ClearPostsEvent>;
+        deleteWorkspaceEvent: CustomEvent<DeleteWorkspaceEvent>;
     }
 }
 
@@ -57,6 +63,12 @@ export class WorkspaceView {
     private selectedWorkspace: Workspace = {name: "", channels: []};
     // The workspace dropdown list HTML element
     private workspacesDropdown!: HTMLSelectElement;
+
+    // The workspace settings modal HTML element
+    // This modal allows the person to delete or create workspaces
+    private workspacesSettingsModal!: HTMLDialogElement;
+
+
 
     constructor() {
         // Get the workspace dropdown list
@@ -108,6 +120,38 @@ export class WorkspaceView {
             }
         });
 
+        // START OF ZACH'S added CODE
+
+        const workspacesSettingsModalElem = document.getElementById("workspacesSettingsModal");
+
+        // Confirm that the workspaces settings modal <dialog> element exists.
+        if (!(workspacesSettingsModalElem instanceof HTMLDialogElement)) {
+            console.log(workspacesSettingsModalElem);
+            console.log("workspacesSettingsModal is not a dialog box:", workspacesSettingsModalElem);
+            return;
+        }
+
+        this.workspacesSettingsModal = workspacesSettingsModalElem;
+
+
+        const workspacesSettingsCloseModalButton = document.getElementById("workspacesSettingsCloseModalButton");
+
+        // Confirm that the workspaces settings modal <dialog> element exists.
+        if (!(workspacesSettingsCloseModalButton instanceof HTMLButtonElement)) {
+            console.log(workspacesSettingsCloseModalButton);
+            console.log("workspacesSettingsCloseModalButton is not a button element:", workspacesSettingsCloseModalButton);
+            return;
+        }
+
+         // Handle clicks on "logout" button
+         workspacesSettingsCloseModalButton.addEventListener("click", async () => {
+            slog.info("workspacesSettingsCloseModalButtonListener: beginning");
+
+            this.workspacesSettingsModal.close();
+        });
+
+        // END OF ZACH'S added CODE
+
         // Get the add workspace button and input
         let createWorkspaceButton = document.getElementById("createWorkspaceButton");
         let createWorkspaceTextInput = document.getElementById("newWorkspace");
@@ -157,6 +201,19 @@ export class WorkspaceView {
         this.selectedWorkspace = {name: "", channels: []};
         this.workspacesDropdown.innerHTML = "";
 
+        // Empty out the Workspaces Settings Modal
+        // Specifically, remove all child HTML elements of the workspaces settings modal.
+        // this.workspacesSettingsModal.innerHTML = "";
+        const workspacesSettingsListOfWorkspacesElem = this.workspacesSettingsModal.querySelector("#workspacesSettingsListOfWorkspacesDiv");
+        if (!(workspacesSettingsListOfWorkspacesElem instanceof HTMLDivElement)) {
+            console.log(
+                "workspacesSettingsListOfWorkspaces is not a Div element!",
+                workspacesSettingsListOfWorkspacesElem,
+            );
+            return;
+        }
+        workspacesSettingsListOfWorkspacesElem.innerHTML = "";
+
         // Create and add a default option
         let defaultOption = document.createElement("option");
         defaultOption.text = "Select a Workspace";
@@ -168,12 +225,13 @@ export class WorkspaceView {
         // Update the workspace dropdown list UI
         allWorkspaces.forEach((workspace) => {
             this.addNewWorkspace(workspace);
+            this.addNewWorkspaceToModal(workspace);
         })
     }
 
     /**
      * Adds a single, new workspace to the workspace dropdown list UI
-     * @param newWorkspaceName the name of the new workspace
+     * @param newWorkspace the new workspace object, with all its relevant properties
      */
     addNewWorkspace(newWorkspace: Workspace): void {
         // Create a new workspace object and add it to the current workspaces
@@ -183,6 +241,83 @@ export class WorkspaceView {
         let newOption = document.createElement("option");
         newOption.text = newWorkspace.name;
         this.workspacesDropdown.add(newOption);
+    }
+
+    /**
+     * Deletes a single workspace from the this.currWorkspaces property,
+     * and stops showing the workspace in the displayed page UI.
+     * @param newWorkspace the new workspace object, with all its relevant properties
+     */
+    deleteWorkspace(nameOfWorkspaceToDelete: string): void {
+        slog.info("workspaceView: deleteWorkspace() is deleting a workspace with the name '" + nameOfWorkspaceToDelete + "'.");
+
+        // Delete any workspace object that has the right name from this.currWorkspaces
+        for (let i = this.currWorkspaces.length-1; i >= 0; i--) {
+            if (this.currWorkspaces[i].name === nameOfWorkspaceToDelete) {
+                // Remove the current workspace (index i in the array)
+                // from the this.currWorkspaces array.
+                this.currWorkspaces.splice(i, 1);
+            }
+        }
+
+        slog.info("this.currWorkspaces=" + this.currWorkspaces);
+
+        // this.updateWorkspaces(this.currWorkspaces);
+
+
+    }
+
+    /**
+     * Adds a single, new workspace to the workspace settings Modal UI
+     * @param newWorkspace the new workspace object, with all its relevant properties
+     */
+    addNewWorkspaceToModal(newWorkspace: Workspace): void {
+        // const workspacesSettingsModal = document.getElementById("workspacesSettingsModal");
+        const newWorkspaceNameDiv = document.createElement("div");
+
+        // a ID can not have a whitespace or tab or other space character,
+        // Therefore I am choosing to encode the name, AKA I am converting each whitespace in newWorkspace.name to %20F.
+        const encodedNewWorkspaceName = encodeURIComponent(newWorkspace.name);
+
+        newWorkspaceNameDiv.innerHTML = newWorkspace.name+`<button id="` + encodedNewWorkspaceName + `Button"><iconify-icon icon="healthicons:x-negative" aria-label="close"></iconify-icon></button>`;
+
+  
+
+        // const deleteCurrentWorkspaceButton = newWorkspaceNameDiv.querySelector(`#` + encodedNewWorkspaceName + `Button`);
+        const deleteCurrentWorkspaceButton = newWorkspaceNameDiv.querySelector("button");
+        if (!(deleteCurrentWorkspaceButton instanceof HTMLButtonElement)) {
+            console.log(
+                "deleteCurrentWorkspaceButton is not a Button element!",
+                deleteCurrentWorkspaceButton,
+            );
+            return;
+        }
+
+        // Add a event listener, for when the person clicks on the X button
+        // to delete the current workspace.
+        deleteCurrentWorkspaceButton.addEventListener("click", async (event: MouseEvent) => {
+            // Prevent default
+            event.preventDefault();
+
+            // Send event to main to create a new workspace in the database
+            slog.info("WorkspaceView: deleteCurrentWorkspaceButtonListener: deleting the workspace that the user just chose to delete");
+            const newDeleteWorkspaceEvent = new CustomEvent("deleteWorkspaceEvent", {
+                detail: { workspaceName: newWorkspace.name },
+            });
+            document.dispatchEvent(newDeleteWorkspaceEvent);
+        });
+
+
+        const workspacesSettingsListOfWorkspacesElem = this.workspacesSettingsModal.querySelector("#workspacesSettingsListOfWorkspacesDiv");
+        if (!(workspacesSettingsListOfWorkspacesElem instanceof HTMLDivElement)) {
+            console.log(
+                "workspacesSettingsListOfWorkspaces is not a Div element!",
+                workspacesSettingsListOfWorkspacesElem,
+            );
+            return;
+        }
+        workspacesSettingsListOfWorkspacesElem.appendChild(newWorkspaceNameDiv);
+
     }
 
     /**
