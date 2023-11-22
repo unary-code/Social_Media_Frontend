@@ -101,162 +101,124 @@ class ReactionDisplay extends HTMLElement {
   }
 }
 
-/* A web component to display one post */
-class PostDisplay extends HTMLElement {
+/**
+ * A web component to display one post.
+ */
+class PostComponent extends HTMLElement {
+  // Represents the post's HTML component
+  private postElem!: HTMLElement;
+
   constructor() {
     super();
-    this.attachShadow({ mode: "open" });
+    this.attachShadow({mode: "open"});
+
+    // Get the post list and template for a post component
+    let postList = document.querySelector("#comment-container");
+    let postTemplate = document.querySelector("#post-template");
+
+    if (!(postList instanceof HTMLElement)) {
+      console.log("postList is not an HTML element:", postList);
+      return;
+    }
+    if (!(postTemplate instanceof HTMLTemplateElement)) {
+      console.log("postTemplate is not a template:", postTemplate);
+      return;
+    }
+
+    // Create and add a new post from the template
+    const postClone = postTemplate.content.cloneNode(true);
+    const newPost = document.createElement("section");
+    newPost.className = "cloned-post";
+    newPost.append(postClone);
+    postList.append(newPost);
+    this.postElem = newPost;
   }
 
   connectedCallback(): void {
-    console.log("Post added to the DOM");
-  }
-
-  disconnectedCallback(): void {
-    console.log("Post removed from the DOM");
+    // Handle newly posted replies
+    this.postElem.addEventListener("displayNewPostEvent", () => {
+      displayNewPost();
+    });
   }
 
   /**
-   * Displays the given post in the given postList.
-   * 
-   * @param post      A specific Post object to display its message and contents.
-   * @param postList  An HTML element representing the list that the post will be
-   *                  displayed within.
+   * Sets the post's id to its respective path.
    */
-  displayAllPosts(post: Post, postList: HTMLElement): void {
-    if (this.shadowRoot) {
-      // Create the post HTML elements.
-      const posts = document.createElement("section");
-      posts.className = "post";
-      posts.id = "post";
-      const cardSection = document.createElement("section");
-      cardSection.className = "card";
-    
-      // Create the section with post's user and time stamp.
-      const msgInfo = document.createElement("section");
-      msgInfo.className = "message-info";
-      msgInfo.id = "message";
-      const date = new Date(post.time).toString();
-      msgInfo.textContent = post.user + " - " + date;
-    
-      // Create the section with the post's message.
-      const newMessage = document.createElement("section");
-      newMessage.className = "message-text";
-      newMessage.id = "message";
-      newMessage.innerHTML = this.renderMarkdown(post.msgContent);
-    
-      // Create the section for the post's reactions.
-      const msgReactions = document.createElement("reaction-display");
-      msgReactions.style.display = "flex";
-      msgReactions.style.flexDirection = "row";
-      msgReactions.style.alignItems = "center";
-      if (!(msgReactions instanceof ReactionDisplay)) {
-        console.log("No reaction-display element");
-      } else {
-        msgReactions.displayReaction(post, "lucide:smile", "smile");
-        msgReactions.displayReaction(post, "lucide:frown", "frown");
-        msgReactions.displayReaction(post, "lucide:thumbs-up", "like");
-        msgReactions.displayReaction(post, "lucide:party-popper", "celebrate");
-      }
-    
-      // Indent the message.
-      posts.style.paddingLeft = post.level * 50 + "px";
-    
-      // Create the final post.
-      cardSection.appendChild(msgInfo);
-      cardSection.appendChild(newMessage);
-      cardSection.appendChild(msgReactions);
-      posts.appendChild(cardSection);
-      postList.appendChild(posts);
-    
-      // Recursively display all of the post's replies.
-      for (let reply of post.children) {
-          this.displayAllPosts(reply, postList);
-      }
-    } else {
-      throw new Error("shadowRoot does not exist");
-    }
+  set pathId(path: string) {
+    this.postElem.id = path;
   }
 
-  renderMarkdown(text: string): string {
-    // Format bold text.
-    text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  /**
+   * Sets the displayed text content of the post.
+   */
+  set messageContent(msg: string) {
+    // Input the message into the new post
+    let msgContent = this.postElem.querySelector("#message-content");
+    if (!(msgContent instanceof HTMLElement)) {
+      console.log("msgInfo is not an HTML element:", msgContent);
+      return;
+    }
+    msgContent.innerHTML = renderMarkdown(msg);
+  }
 
-    // Format italic text.
-    text = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  /**
+   * Sets the message's displayed info as the given string.
+   * @param info the username and time of the post
+   */
+  set messageInfo(info: string) {
+    let msgInfo = this.postElem.querySelector("#message-info");
+    if (!(msgInfo instanceof HTMLElement)) {
+      console.log("msgInfo is not an HTML element:", msgInfo);
+      return;
+    }
+    msgInfo.textContent = info;
+  }
 
-    // Format links.
-    text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+  /**
+   * Sets the indentation of the post using its reply level.
+   * @param level the reply level of the post, 
+   *              where 0 is a top-level post, 1 is a reply to a top-level post, and so on...
+   */
+  set replyLevel(level: number) {
+    this.postElem.style.paddingLeft = level * 50 + "px";
+  }
 
-    // Format reaction emojis.
-    text = text.replace(/:(\w+):/g, (match, reactionName) => {
-      switch (reactionName) {
-        case "smile":
-          return `<iconify-icon icon="lucide:smile" aria-label="smile"></iconify-icon>`;
-        case "frown":
-          return `<iconify-icon icon="lucide:frown" aria-label="frown"></iconify-icon>`;
-        case "like":
-          return `<iconify-icon icon="lucide:thumbs-up" aria-label="thumbs-up"></iconify-icon>`;
-        case "celebrate":
-          return `<iconify-icon icon="lucide:party-popper" aria-label="party-popper"></iconify-icon>`;
-        default:
-          // Keep original text for unsupported reactions.
-          return match;
-      }
-    });
+  /**
+   * Sets the message's reactions.
+   */
+  set reactions(post: Post) {
+    // Create the section for the post's reactions.
+    const msgReactions = document.createElement("reaction-display");
+    msgReactions.style.display = "flex";
+    msgReactions.style.flexDirection = "row";
+    msgReactions.style.alignItems = "center";
+    if (!(msgReactions instanceof ReactionDisplay)) {
+      console.log("No reaction-display element");
+    } else {
+      msgReactions.displayReaction(post, "lucide:smile", "smile");
+      msgReactions.displayReaction(post, "lucide:frown", "frown");
+      msgReactions.displayReaction(post, "lucide:thumbs-up", "like");
+      msgReactions.displayReaction(post, "lucide:party-popper", "celebrate");
+    }
 
-    return text;
+    // Add the reactions to the card
+    let cardSection = this.postElem.querySelector("#post-card");
+    if (!(cardSection instanceof HTMLElement)) {
+      console.log("cardSection is not an HTML element:", cardSection);
+      return;
+    }
+    cardSection.append(msgReactions);
   }
 }
 
 customElements.define("reaction-display", ReactionDisplay);
-customElements.define("post-display", PostDisplay);
+customElements.define("post-component", PostComponent);
 
 export class PostView {
   // All of the current channel's *toplevel* posts, which are not replies
   private currPosts: Post[] = [];
 
   constructor() {
-    // let smileButton = document.getElementById("smile-button");
-    // let frownButton = document.getElementById("frown-button");
-    // let likeButton = document.getElementById("like-button");
-    // let celebrateButton = document.getElementById("celebrate-button");
-
-    // // Confirm the reaction buttons are the expected types.
-    // if (!(smileButton instanceof HTMLButtonElement)) {
-    //   console.log("smileButton is not a button:", smileButton);
-    //   return;
-    // }
-
-    // if (!(frownButton instanceof HTMLButtonElement)) {
-    //   console.log("frownButton is not a button:", frownButton);
-    //   return;
-    // }
-
-    // if (!(likeButton instanceof HTMLButtonElement)) {
-    //   console.log("likeButton is not a button:", likeButton);
-    //   return;
-    // }
-
-    // if (!(celebrateButton instanceof HTMLButtonElement)) {
-    //   console.log("celebrateButton is not a button:", celebrateButton);
-    //   return;
-    // }
-
-    // // Handle clicks on reaction buttons.
-    // smileButton.addEventListener("click", async (event: MouseEvent) => {
-    //   // TODO: check whether the user has clicked on a reaction they have already reacted with.
-      
-    //   // Has not reacted:
-    //   // (1) the user's username must be added to the reactions object in the appropriate array.
-    //   // (2) update the reaction number by sending a PATCH request with the username.
-
-    //   // Has already reacted:
-    //   // (1) the user's username must be removed from the appropriate array in the reactions object. 
-    // });
-
-    // Repeat the above for the remaining three reaction buttons.
-
     // Get the input message and button
     const msgInput = document.getElementById("message");
     const msgSend = document.getElementById("send-button");
@@ -314,18 +276,39 @@ export class PostView {
       // Display each post
       slog.info("postView: postsUpdate(): Starting displayAllPosts()");
       for (let post of allMessages) {
-        const msgPost = document.createElement("post-display");
-        if (!(msgPost instanceof PostDisplay)) {
-          console.log("No post-display element");
-        } else {
-          msgPost.displayAllPosts(post, postList);
-        }
+        this.displayAllPosts(post);
       }
   }
 
+  /**
+   * Displays the given post in the given postList.
+   * 
+   * @param post      A specific Post object to display its message and contents.
+   * @param postList  An HTML element representing the list that the post will be
+   *                  displayed within.
+   */
+  displayAllPosts(post: Post): void {
+    slog.info("postView: displayAllPosts() beginning");
 
-  displayNewPost(): void {
+    // Create the post component
+    const newPost = document.createElement("post-component");
+    if (!(newPost instanceof PostComponent)) {
+      slog.info("Could not create a post-component");
+      return;
+    }
 
+    // Set the post's attributes
+    newPost.pathId = post.path;
+    newPost.messageContent = post.msgContent;
+    const date = new Date(post.time).toString();
+    newPost.messageInfo = post.user + " - " + date;
+    newPost.replyLevel = post.level;
+    newPost.reactions = post;
+
+    // Recursively display all of the post's replies.
+    for (let reply of post.children) {
+        this.displayAllPosts(reply);
+    }
   }
 
   /**
@@ -347,12 +330,50 @@ export class PostView {
     postList.innerHTML = "";
   }
 
-  
-
   /**
    * Getter method for the current posts.
    */
   getCurrentPosts(): Post[] {
     return this.currPosts;
   }
+}
+
+function displayNewPost(): void {
+
+}
+
+/**
+ * Takes the given string and properly formats it to have appropriate
+ * bold and italic text. Also formats links and reactions.
+ * @param text the string to render
+ * @returns the formatted version of the text
+ */
+function renderMarkdown(text: string): string {
+  // Format bold text.
+  text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+
+  // Format italic text.
+  text = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+  // Format links.
+  text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+
+  // Format reaction emojis.
+  text = text.replace(/:(\w+):/g, (match, reactionName) => {
+    switch (reactionName) {
+      case "smile":
+        return `<iconify-icon icon="lucide:smile" aria-label="smile"></iconify-icon>`;
+      case "frown":
+        return `<iconify-icon icon="lucide:frown" aria-label="frown"></iconify-icon>`;
+      case "like":
+        return `<iconify-icon icon="lucide:thumbs-up" aria-label="thumbs-up"></iconify-icon>`;
+      case "celebrate":
+        return `<iconify-icon icon="lucide:party-popper" aria-label="party-popper"></iconify-icon>`;
+      default:
+        // Keep original text for unsupported reactions.
+        return match;
+    }
+  });
+
+  return text;
 }
