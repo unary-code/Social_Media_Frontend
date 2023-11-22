@@ -12,11 +12,22 @@ export type ReactionEvent = {
   reactions: Map<string, string[]>;
 };
 
-// Event for a user reacting to a post.
+// Event to display a new user's top-level post.
 export type DisplayNewPostEvent = {
   path: string;
   msg: string;
   parentPath: string;
+  time: number;
+  user: string;
+};
+
+// Event to display a new user's reply.
+export type DisplayNewReplyEvent = {
+  path: string;
+  msg: string;
+  parentPath: string;
+  time: number;
+  user: string;
 };
 
 declare global {
@@ -24,6 +35,8 @@ declare global {
     interface DocumentEventMap {
       sendMessageEvent: CustomEvent<SendMessageEvent>;
       reactionEvent: CustomEvent<ReactionEvent>;
+      displayNewPostEvent: CustomEvent<DisplayNewPostEvent>;
+      displayNewReplyEvent: CustomEvent<DisplayNewReplyEvent>;
     }
 }
 
@@ -127,7 +140,7 @@ class PostComponent extends HTMLElement {
 
     // Create and add a new post from the template
     const postClone = postTemplate.content.cloneNode(true);
-    const newPost = document.createElement("section");
+    const newPost = document.createElement("li");
     newPost.className = "cloned-post";
     newPost.append(postClone);
     postList.append(newPost);
