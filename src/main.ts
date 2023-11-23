@@ -304,7 +304,6 @@ function main(): void {
               user: doc.meta.createdBy,
               time: doc.meta.createdAt,
               parent: doc.doc.parent,
-              parentPost: null,
               children: emptyMessages,
               level: 0,
               reactions: msgReactions,
@@ -627,6 +626,7 @@ function main(): void {
    * @param evt the custom event for SSE updates
    */
   function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>): void {
+    slog.info("main: handleServerUpdateEvent beginning");
     // VALIDATE THE EVENT DATA'S JSON OBJECT
     let data = evt.detail.JSONdata;
 
@@ -648,16 +648,17 @@ function main(): void {
       If there is no parent, create a new top-level post. 
       */
       if (postParent == "") {
-        const newPostEvent = new CustomEvent("displayNewPostEvent", {
-          detail: {
-            path: postPath,
-            msg: data.doc.msg,
-            parentPost: postParent,
-            time: data.meta.createdAt,
-            user: data.meta.createdBy
-          },
-        });
-        document.dispatchEvent(newPostEvent);
+        let newPost: Post = {
+          path: data.path,
+          msgContent: data.doc.msg,
+          user: data.meta.createdBy,
+          time: data.meta.createdAt,
+          parent: "",
+          children: [],
+          level: 0,
+          reactions: new Map<string, string[]>(),
+        };
+        postView.displayNewPost(newPost);
       } else {
         // The post is a reply, so send an event to its parent.
         let parent = document.getElementById(postParent);
@@ -690,7 +691,7 @@ function main(): void {
   }
 
   function handleServerDeleteEvent(evt: CustomEvent<SSEDeleteEvent>): void {
-
+    console.log("handling server delete event:", evt.detail.JSONpath);
   }
 
   // /**
@@ -700,56 +701,50 @@ function main(): void {
     // Create the path to the post
     let workspaceName = workspaceView.getSelectedWorkspace().name;
     let channelName = channelView.getCurrentChannel().name;
-    // /
-
-    console.log("workspaceName=", workspaceName);
-    console.log("channelName=", channelName);
-    
-
     let path = process.env.DATABASE_PATH + "/" + workspaceName + "/channels/" + channelName + "/posts/";
-    // let path = process.env.DATABASE_PATH + "/" + workspaceName + "channels" + channelName + "/posts/";
 
-    // Request model to send a post to the database
+    // Request model to send a new post to the database
     model
       .postDoc(path, authToken, evt.detail.msg, evt.detail.parent)
-      .then((result) => {
-        /* VALIDATE RESULT!!! */
-        // Get the posted message's path and name
-        let splitPath: string[] = result.uri.split("/");
-        let postPath = splitPath[splitPath.length - 1];
+      // .then((result) => {
+      //   /* VALIDATE RESULT!!! */
+      //   // Get the posted message's path and name
+      //   let splitPath: string[] = result.uri.split("/");
+      //   let postPath = splitPath[splitPath.length - 1];
         
-        let curDateWhenPostWasCreated = (new Date()).getMilliseconds();
+      //   let curDateWhenPostWasCreated = (new Date()).getMilliseconds();
 
-        // Create a new Post object
-        let newPost: Post = {
-          path: postPath,
-          msgContent: evt.detail.msg,
-          user: loginView.getUsername(),
-          // time: doc.meta.createdAt,
-          time: curDateWhenPostWasCreated,
-          // parent: doc.doc.parent,
-          parent: evt.detail.parent,
-          parentPost: evt.detail.parentPost,
-          // children: emptyMessages,
-          children: [],
-          level: 0,
-          // reactions: msgReactions,
-          reactions: new Map<string, string[]>()
-        };
+      //   // Create a new Post object
+      //   let newPost: Post = {
+      //     path: postPath,
+      //     msgContent: evt.detail.msg,
+      //     user: loginView.getUsername(),
+      //     // time: doc.meta.createdAt,
+      //     time: curDateWhenPostWasCreated,
+      //     // parent: doc.doc.parent,
+      //     parent: evt.detail.parent,
+      //     parentPost: evt.detail.parentPost,
+      //     // children: emptyMessages,
+      //     children: [],
+      //     level: 0,
+      //     // reactions: msgReactions,
+      //     reactions: new Map<string, string[]>()
+      //   };
 
-        console.log("newPost.user=", newPost.user);
+      //   console.log("newPost.user=", newPost.user);
 
-        if (newPost.parentPost != null) {
-          console.log("newPost.parentPost is NOT null");
-          console.log("newPost.parentPost.user=", newPost.parentPost.user);
-          console.log("newPost.parentPost.msgContent=", newPost.parentPost.msgContent);
-          newPost.parentPost.children.push(newPost);
-        }
-        postView.displayAllPosts(newPost);
+      //   if (newPost.parentPost != null) {
+      //     console.log("newPost.parentPost is NOT null");
+      //     console.log("newPost.parentPost.user=", newPost.parentPost.user);
+      //     console.log("newPost.parentPost.msgContent=", newPost.parentPost.msgContent);
+      //     newPost.parentPost.children.push(newPost);
+      //   }
+      //   postView.displayAllPosts(newPost);
         
-      })
+      // })
       .catch((error: Error) => {
-
+        console.log(error.message);
+        pageView.displayError(error.message);
       });
   }
 

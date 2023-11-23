@@ -3,7 +3,6 @@ import { slog } from "../slog";
 // Event for a user sending a new message in a channel.
 export type SendMessageEvent = {
   parent: string,
-  parentPost: Post | null,
   msg: string
 };
 
@@ -30,6 +29,11 @@ export type DisplayNewReplyEvent = {
   user: string;
 };
 
+// Event to update the PostView's "Reply to" post.
+type UpdateReplyToEvent = {
+  postPath: string
+}
+
 declare global {
     // Map containing the events that will be sent between view and main.
     interface DocumentEventMap {
@@ -37,6 +41,7 @@ declare global {
       reactionEvent: CustomEvent<ReactionEvent>;
       displayNewPostEvent: CustomEvent<DisplayNewPostEvent>;
       displayNewReplyEvent: CustomEvent<DisplayNewReplyEvent>;
+      updateReplyToEvent: CustomEvent<UpdateReplyToEvent>;
     }
 }
 
@@ -49,7 +54,6 @@ export type Post = {
   user: string;
   time: number;
   parent: string;
-  parentPost: Post | null;
   children: Post[];
   level: number;
   reactions: Map<string, string[]>;
@@ -60,16 +64,6 @@ class ReactionDisplay extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-  }
-
-  connectedCallback(): void {
-    console.log("Reaction added to the DOM");
-
-    //this.addEventListener("click", () => this.updateReactionCount());
-  }
-
-  disconnectedCallback(): void {
-    console.log("Reaction removed from the DOM");
   }
 
   displayReaction(reactionMap: Map<string, string[]>, icon: string, label: string): void {
@@ -96,8 +90,10 @@ class ReactionDisplay extends HTMLElement {
       const reactionContainer = document.createElement("section");
       reactionContainer.appendChild(reactionButton);
       reactionContainer.appendChild(reactionCount);
-
       this.shadowRoot.appendChild(reactionContainer);
+
+      // Handle clicks on reactions
+
     } else {
       throw new Error("shadowRoot does not exist");
     }
@@ -121,6 +117,10 @@ class ReactionDisplay extends HTMLElement {
 class PostComponent extends HTMLElement {
   // Represents the post's HTML component
   private postElem!: HTMLLIElement;
+  // Represents the post's reply HTML element
+  private replyElem!: HTMLElement;
+  // Represents this post's immediate replies
+  private replies: Post[] = [];
 
   constructor() {
     super();
@@ -150,6 +150,7 @@ class PostComponent extends HTMLElement {
       console.log("replyToPostIconContainerEle is not a HTML element:", replyToPostIconContainerEle);
       return;
     }
+    this.replyElem = replyToPostIconContainerEle;
     replyToPostIconContainerEle.style.backgroundColor = "#00f";
     /*
     replyToPostIconContainerEle.style.justifyItems = "end";
@@ -159,21 +160,6 @@ class PostComponent extends HTMLElement {
 
     // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
     replyToPostIconContainerEle.style.visibility = "hidden";
-
-    newPost.addEventListener("mouseenter", function (event: MouseEvent) {
-        this.style.backgroundColor = "#0f0";
-        // replyToPostIconContainerEle.removeAttribute("hidden");
-        replyToPostIconContainerEle.style.visibility = "visible";
-    });
-
-    newPost.addEventListener("mouseleave", function (event: MouseEvent) {
-      this.style.backgroundColor = "#f00";
-      // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
-      replyToPostIconContainerEle.style.visibility = "hidden";
-
-  });
-
-  
 
   /*
   newPost.addEventListener("click", function (event: MouseEvent) {
@@ -201,20 +187,30 @@ class PostComponent extends HTMLElement {
   }
 
   connectedCallback(): void {
+    // Get the reply icon for this post.
+    let replyToPostIconContainer = this.replyElem;
+    
+    // Add effects when the user's mouse hovers over it.
+    this.postElem.addEventListener("mouseenter", function (event: MouseEvent) {
+      this.style.backgroundColor = "#0f0";
+      // replyToPostIconContainerEle.removeAttribute("hidden");
+      replyToPostIconContainer.style.visibility = "visible";
+    });
+
+    this.postElem.addEventListener("mouseleave", function (event: MouseEvent) {
+      this.style.backgroundColor = "#f00";
+      // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
+      replyToPostIconContainer.style.visibility = "hidden";
+    });
+
     // Handle new reactions and update this reaction counter
     this.postElem.addEventListener(
       "reactionEvent", 
       ((evt: CustomEvent<ReactionEvent>) => {
+        slog.info("postView: ReactionEvent Listener beginning");
         this.setReactions(evt.detail.reactions);
       }) as EventListener
     );
-  }
-
-  /**
-   * Sets the post's id to its respective path.
-   */
-  set pathId(path: string) {
-    this.postElem.id = path;
   }
 
   /**
@@ -253,7 +249,69 @@ class PostComponent extends HTMLElement {
   }
 
   /**
+   * Sets up this post's ability to add new replies to itself.
+   * @param children all current replies to this post.
+   * @param level the current reply level of this post.
+   */
+  setReplyHandler(children: Post[], level: number) {
+    // Update the replies to this post
+    this.replies = children;
+
+    // Handle new replies to this post
+    this.postElem.addEventListener(
+      "displayNewReplyEvent",
+      ((evt: CustomEvent<DisplayNewReplyEvent>) => {
+        slog.info("postView: DisplayNewReplyEvent Listener beginning");
+        // Create a new post to represent the incoming reply
+        let newReply: Post = {
+          path: evt.detail.path,
+          msgContent: evt.detail.msg,
+          user: evt.detail.user,
+          time: evt.detail.time,
+          parent: evt.detail.parentPath,
+          children: [],
+          level: level + 1,
+          reactions: new Map<string, string[]>(),
+        };
+
+        // Create the web component for the reply, 
+        // and add it at the end of this post's reply chain
+
+        // Get the latest reply HTML Element for this post
+        let lastReply = document.querySelector("#" + this.replies[this.replies.length - 1].path);
+        if (!(lastReply instanceof HTMLLIElement)) {
+          // Last reply does not exist. This post has no replies.
+        } else {
+          // Last reply exists. Add the new reply after it.
+        }
+
+        // Add the reply to this post's children
+        this.replies.push(newReply);
+      }) as EventListener
+    );
+  }
+
+  /**
+   * Sets the post's id to its respective path.
+   * @param path string indicating the path to this post.
+   */
+  setPathId(path: string) {
+    this.postElem.id = path;
+    // Send an update to PostView that the user is trying to reply to this post
+    this.replyElem.addEventListener("click", function (evt: MouseEvent) {
+      evt.preventDefault();
+      let newUpdateReplyToEvent = new CustomEvent("updateReplyToEvent", {
+        detail: {
+          postPath: path,
+        }
+      });
+      document.dispatchEvent(newUpdateReplyToEvent);
+    });
+  }
+
+  /**
    * Sets the message's reactions.
+   * @param reactionMap a map of reactions to their reacting users.
    */
   setReactions(reactionMap: Map<string, string[]>) {
     // Create the section for the post's reactions.
@@ -284,14 +342,10 @@ customElements.define("reaction-display", ReactionDisplay);
 customElements.define("post-component", PostComponent);
 
 export class PostView {
-  // All of the current channel's *toplevel* posts, which are not replies
-  private currPosts: Post[] = [];
-
-  private postToReplyTo: Post | null;
+  // The post that the next message will reply to. Empty implies a top-level post.
+  private postToReplyTo: string = "";
 
   constructor() {
-    this.postToReplyTo = null;
-
     // Get the input message and button
     const msgInput = document.getElementById("message");
     const msgSend = document.getElementById("send-button");
@@ -307,14 +361,19 @@ export class PostView {
       return;
     }
 
-    const replyToInfoDiv = document.getElementById("reply-to-info-div");
-    if (!(replyToInfoDiv instanceof HTMLDivElement)) {
-      console.log("replyToInfoDiv is not a Div element:", replyToInfoDiv);
-      return;
-    }
-    replyToInfoDiv.style.visibility = "hidden";
+    // const replyToInfoDiv = document.getElementById("reply-to-info-div");
+    // if (!(replyToInfoDiv instanceof HTMLDivElement)) {
+    //   console.log("replyToInfoDiv is not a Div element:", replyToInfoDiv);
+    //   return;
+    // }
+    // replyToInfoDiv.style.visibility = "hidden";
 
-    // // Handle message sends
+    // Handles changes in reply target. The next message will reply to this.
+    document.addEventListener("updateReplyToEvent", (evt: CustomEvent<UpdateReplyToEvent>) => {
+      this.postToReplyTo = evt.detail.postPath;
+    });
+
+    // Handle message sends
     msgSend.addEventListener("click", async(event: MouseEvent) => {
       event.preventDefault();
       let msgContent = msgInput.value;
@@ -330,8 +389,7 @@ export class PostView {
       // Send a sendMessageEvent to main to create a post
       const newMessageEvent = new CustomEvent("sendMessageEvent", {
         detail: {
-          parent: "",
-          parentPost: this.postToReplyTo,
+          parent: this.postToReplyTo,
           msg: msgContent
         }
       });
@@ -352,9 +410,6 @@ export class PostView {
    */
   updatePosts(allMessages: Post[]): void {
       slog.info("postView: postsUpdate() beginning");
-
-      // Update the current posts
-      this.currPosts = allMessages;
 
       // Get the section with all posts.
       const postList = document.getElementById("comment-container");
@@ -384,43 +439,26 @@ export class PostView {
   displayAllPosts(post: Post): void {
     slog.info("postView: displayAllPosts() beginning");
 
-    console.log("post.msgContent=", post.msgContent);
-    console.log("post.children.length=", post.children.length);
+    this.displayNewPost(post);
 
-    // Create the post component
-    const newPost = document.createElement("post-component");
-    if (!(newPost instanceof PostComponent)) {
-      slog.info("Could not create a post-component");
-      return;
-    }
-
-    console.log("ADD EVENT LISTENER TO NEWPOST");
-    // if (newPost.shadowRoot != null) {
-    newPost.getPostElem().addEventListener("click", (event: MouseEvent) => {
-      slog.info("postView: displayAllPosts: newPost click listener");
-      console.log("post.user=", post.user);    
+    // console.log("ADD EVENT LISTENER TO NEWPOST");
+    // // if (newPost.shadowRoot != null) {
+    // newPost.getPostElem().addEventListener("click", (event: MouseEvent) => {
+    //   slog.info("postView: displayAllPosts: newPost click listener");
+    //   console.log("post.user=", post.user);    
   
-      this.postToReplyTo = post;
-      // I need to change the display from "hidden" to "", for the box
-      // that says "Reply to user".
-      const replyToInfoDiv = document.getElementById("reply-to-info-div");
-      if (!(replyToInfoDiv instanceof HTMLDivElement)) {
-        console.log("replyToInfoDiv is not a Div element:", replyToInfoDiv);
-        return;
-      }
-      replyToInfoDiv.innerHTML = `Reply to ` + post.user;
-      replyToInfoDiv.style.visibility = "visible";
+    //   //this.postToReplyTo = post;
+    //   // I need to change the display from "hidden" to "", for the box
+    //   // that says "Reply to user".
+    //   const replyToInfoDiv = document.getElementById("reply-to-info-div");
+    //   if (!(replyToInfoDiv instanceof HTMLDivElement)) {
+    //     console.log("replyToInfoDiv is not a Div element:", replyToInfoDiv);
+    //     return;
+    //   }
+    //   replyToInfoDiv.innerHTML = `Reply to ` + post.user;
+    //   replyToInfoDiv.style.visibility = "visible";
   
-    });
-  // }
-
-    // Set the post's attributes
-    newPost.pathId = post.path;
-    newPost.messageContent = post.msgContent;
-    const date = new Date(post.time).toString();
-    newPost.messageInfo = post.user + " - " + date;
-    newPost.replyLevel = post.level;
-    newPost.setReactions(post.reactions);
+    // });
 
     // Recursively display all of the post's replies.
     for (let reply of post.children) {
@@ -428,6 +466,28 @@ export class PostView {
         this.displayAllPosts(reply);
     }
   }
+
+  /**
+   * Displays a new post in the current channel.
+   * @param post the new post to be displayed
+   */
+   displayNewPost(post: Post): void {
+      // Create the post component
+      const newPost = document.createElement("post-component");
+      if (!(newPost instanceof PostComponent)) {
+        slog.info("Could not create a post-component");
+        return;
+      }
+
+      // Set the post's attributes
+      const date = new Date(post.time).toString();
+      newPost.messageInfo = post.user + " - " + date;
+      newPost.messageContent = post.msgContent;
+      newPost.replyLevel = post.level;
+      newPost.setPathId(post.path);
+      newPost.setReactions(post.reactions);
+      newPost.setReplyHandler(post.children, post.level);
+    }
 
   /**
   * Clears the UI of its existing posts and replies.
@@ -444,23 +504,9 @@ export class PostView {
     }
 
     // Clear the post list.
-    this.currPosts = [];
     postList.innerHTML = "";
   }
-
-  /**
-   * Getter method for the current posts.
-   */
-  getCurrentPosts(): Post[] {
-    return this.currPosts;
-  }
 }
-
-/*
-function displayNewPost(): void {
-
-}
-*/
 
 /**
  * Takes the given string and properly formats it to have appropriate
