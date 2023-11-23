@@ -185,6 +185,9 @@ export class WorkspaceView {
             });
             document.dispatchEvent(newCreateWorkspaceEvent);
         });
+
+
+
     }
 
     /**
@@ -261,27 +264,154 @@ export class WorkspaceView {
         }
 
         slog.info("this.currWorkspaces=" + this.currWorkspaces);
+        for (let i=0; i<this.currWorkspaces.length; i++) {
+            slog.info("this.currWorkspaces[i].name=" + this.currWorkspaces[i].name);
+        }
 
-        // this.updateWorkspaces(this.currWorkspaces);
+        this.selectedWorkspace = {name: "", channels: []};
+        this.updateWorkspaces(this.currWorkspaces);
 
 
     }
 
     /**
      * Adds a single, new workspace to the workspace settings Modal UI
-     * @param newWorkspace the new workspace object, with all its relevant properties
+     * @param newWorkspace the new workspace object, with all its relevant properties.
+     * We should always call addNewWorkspace before addNewWorkspaceToModal,
+     * because addNewWorkspaceToModal assumes that this.currWorkspaces already contains the
+     * new workspace newWorkspace.
      */
     addNewWorkspaceToModal(newWorkspace: Workspace): void {
         // const workspacesSettingsModal = document.getElementById("workspacesSettingsModal");
         const newWorkspaceNameDiv = document.createElement("div");
+        newWorkspaceNameDiv.classList.add("workspaceNameWithDeleteButtonContainer");
 
         // a ID can not have a whitespace or tab or other space character,
         // Therefore I am choosing to encode the name, AKA I am converting each whitespace in newWorkspace.name to %20F.
         const encodedNewWorkspaceName = encodeURIComponent(newWorkspace.name);
 
-        newWorkspaceNameDiv.innerHTML = newWorkspace.name+`<button id="` + encodedNewWorkspaceName + `Button"><iconify-icon icon="healthicons:x-negative" aria-label="close"></iconify-icon></button>`;
+        newWorkspaceNameDiv.innerHTML = `<span class="workspaceNameAndOpenArrowContainer"><span>`+newWorkspace.name+`</span><span class="openAndOpenArrowContainer">Open<iconify-icon icon="emojione:right-arrow" aria-label="close" class="rightArrowIcon"></iconify-icon></span></span><button id="` + encodedNewWorkspaceName + `Button"><iconify-icon icon="healthicons:x-negative" aria-label="close"></iconify-icon></button>`;
+        
+        const workspaceNameAndOpenArrowContainerElem = newWorkspaceNameDiv.querySelector(".workspaceNameAndOpenArrowContainer");
+        if (!(workspaceNameAndOpenArrowContainerElem instanceof HTMLSpanElement)) {
+            console.log(
+                "workspaceNameAndOpenArrowContainerElem is not a Span element!",
+                workspaceNameAndOpenArrowContainerElem,
+            );
+            return;
+        }
+        
 
+        const rightArrowIconElement = newWorkspaceNameDiv.querySelector(".openAndOpenArrowContainer");
+            
+        if (!(rightArrowIconElement instanceof HTMLElement)) {
+            console.log(
+                "rightArrowIconElement is not a element!",
+                rightArrowIconElement,
+            );
+            return;
+        }
+        rightArrowIconElement.style.display = "none";
   
+        // Changed event listener from newWorkspaceNameDiv to workspaceNameAndOpenArrowContainerElem
+        workspaceNameAndOpenArrowContainerElem.addEventListener("mouseenter", function (event: MouseEvent) {
+            /*
+            if (event.target != null) {
+                event.target.style.backgroundColor = "blue";
+            }
+            */
+
+            // this.style.backgroundColor = "blue";
+            // "#f8f8f8"
+            this.style.backgroundColor = "#e0e0e0";
+
+            const rightArrowIconElement = this.querySelector(".openAndOpenArrowContainer");
+            
+            if (!(rightArrowIconElement instanceof HTMLElement)) {
+                console.log(
+                    "rightArrowIconElement is not a element!",
+                    rightArrowIconElement,
+                );
+                return;
+            }
+
+            console.log("rightArrowIconElement=", rightArrowIconElement.style.display);
+
+            // "inline", "inline-block"
+            // "initial"
+            // ""
+            // rightArrowIconElement.style.display = "inline";
+            rightArrowIconElement.style.display = "";
+            console.log("rightArrowIconElement=", rightArrowIconElement.style.display);
+
+            // rightArrowIconElement.removeAttribute("hidden");
+
+            // emojione:right-arrow
+        });
+
+        workspaceNameAndOpenArrowContainerElem.addEventListener("mouseleave", function (event: MouseEvent) {
+            /*
+            if (event.target != null) {
+                event.target.style.backgroundColor = "blue";
+            }
+            */
+
+            // this.style.backgroundColor = "red";
+            this.style.backgroundColor = "transparent";
+
+            const rightArrowIconElement = this.querySelector(".openAndOpenArrowContainer");
+            if (!(rightArrowIconElement instanceof HTMLElement)) {
+                console.log(
+                    "rightArrowIconElement is not a element!",
+                    rightArrowIconElement,
+                );
+                return;
+            }
+
+            rightArrowIconElement.style.display = "none";
+
+            // rightArrowIconElement.setAttribute("hidden", "hidden");
+        });
+
+
+        workspaceNameAndOpenArrowContainerElem.addEventListener("click", async () => {
+            slog.info("workspaceView: workspaceNameAndOpenArrowContainerElem Click Listener beginning");
+            
+            /*
+            let selectedWorkspace =
+                this.workspacesDropdown.options[this.workspacesDropdown.selectedIndex];
+                */
+            // Find the selected workspace object
+
+             
+                    console.log(
+                        "Found the selected workspace:",
+                        newWorkspace.name
+                    );
+
+                    // Update selected workspace
+                    this.selectedWorkspace = newWorkspace;
+
+                    // Update displayed channels after selecting a workspace.
+                    slog.info("workspaceView: workspacesSettingsModal workspaceNameAndOpenArrowContainer Click listener : updating channels and posts");
+                    const newUpdateChannelsEvent = new CustomEvent("updateChannelsEvent", {
+                        detail: { currWorkspace: newWorkspace },
+                    });
+                    document.dispatchEvent(newUpdateChannelsEvent);
+
+                    // Clear the currently displayed channel name and posts
+                    const newClearChannelBannerEvent = new CustomEvent("clearChannelBannerEvent", {});
+                    const newClearPostsEvent = new CustomEvent("clearPostsEvent", {});
+                    document.dispatchEvent(newClearChannelBannerEvent);
+                    document.dispatchEvent(newClearPostsEvent);
+                    // break;
+                
+                    this.workspacesSettingsModal.close();
+                    console.log("CALL ON close() for this.workspacesSettingsModal");
+            
+        });
+
+
 
         // const deleteCurrentWorkspaceButton = newWorkspaceNameDiv.querySelector(`#` + encodedNewWorkspaceName + `Button`);
         const deleteCurrentWorkspaceButton = newWorkspaceNameDiv.querySelector("button");
@@ -301,6 +431,14 @@ export class WorkspaceView {
 
             // Send event to main to create a new workspace in the database
             slog.info("WorkspaceView: deleteCurrentWorkspaceButtonListener: deleting the workspace that the user just chose to delete");
+            
+            // Update displayed channels after selecting a workspace.
+            slog.info("workspaceView: deleteCurrentWorkspaceButtonListener: removing the display of channels and posts");
+            const newUpdateChannelsEvent = new CustomEvent("updateChannelsEvent", {
+                detail: { currWorkspace: {name: "", channels: []} },
+            });
+            document.dispatchEvent(newUpdateChannelsEvent);
+            
             const newDeleteWorkspaceEvent = new CustomEvent("deleteWorkspaceEvent", {
                 detail: { workspaceName: newWorkspace.name },
             });

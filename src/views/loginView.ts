@@ -148,6 +148,44 @@ export class LoginView {
             slog.info("workspacesSettingsButtonListener: beginning");
 
             workspacesSettingsModal.showModal();
+
+            // Add the "click" event for the create Workspaces form in the modal.
+
+            // Get the add workspace button and input
+            let createWorkspaceButton = document.getElementById("createWorkspaceButtonInModal");
+            let createWorkspaceTextInput = document.getElementById("newWorkspaceInModal");
+
+            // Confirm their HTML types
+            if (!(createWorkspaceButton instanceof HTMLButtonElement)) {
+                console.log(
+                    "createWorkspaceButton is not a button element!",
+                    createWorkspaceButton,
+                );
+                return;
+            }
+            if (!(createWorkspaceTextInput instanceof HTMLInputElement)) {
+                console.log(
+                    "createChannelTextInput is not an input element!",
+                    createWorkspaceTextInput,
+                );
+                return;
+            }
+            let createWorkspaceName = <HTMLInputElement>createWorkspaceTextInput;
+
+            // Handle clicks on the create workspace button
+            createWorkspaceButton.addEventListener("click", async (event: MouseEvent) => {
+                // Prevent default
+                event.preventDefault();
+
+                // Send event to main to create a new workspace in the database
+                slog.info("WorkspaceView: createWorkspaceButtonListener: creating new workspace");
+                const newCreateWorkspaceEvent = new CustomEvent("createWorkspaceEvent", {
+                    detail: { workspaceName: createWorkspaceName.value },
+                });
+                document.dispatchEvent(newCreateWorkspaceEvent);
+            });
+            // AFTER addEventListener
+
         });
 
         

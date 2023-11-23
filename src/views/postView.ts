@@ -3,6 +3,7 @@ import { slog } from "../slog";
 // Event for a user sending a new message in a channel.
 export type SendMessageEvent = {
   parent: string,
+  parentPost: Post | null,
   msg: string
 };
 
@@ -36,6 +37,7 @@ export type Post = {
   user: string;
   time: number;
   parent: string;
+  parentPost: Post | null;
   children: Post[];
   level: number;
   reactions: Map<string, string[]>;
@@ -130,8 +132,60 @@ class PostComponent extends HTMLElement {
     const newPost = document.createElement("section");
     newPost.className = "cloned-post";
     newPost.append(postClone);
+
+    const replyToPostIconContainerEle = newPost.querySelector(".replyToPostIconContainer");
+    if (!(replyToPostIconContainerEle instanceof HTMLElement)) {
+      console.log("replyToPostIconContainerEle is not a HTML element:", replyToPostIconContainerEle);
+      return;
+    }
+    replyToPostIconContainerEle.style.backgroundColor = "#00f";
+    /*
+    replyToPostIconContainerEle.style.justifyItems = "end";
+    replyToPostIconContainerEle.style.justifyContent = "end";
+    */
+    replyToPostIconContainerEle.style.textAlign = "right";
+
+    // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
+    replyToPostIconContainerEle.style.visibility = "hidden";
+
+    newPost.addEventListener("mouseenter", function (event: MouseEvent) {
+        this.style.backgroundColor = "#0f0";
+        // replyToPostIconContainerEle.removeAttribute("hidden");
+        replyToPostIconContainerEle.style.visibility = "visible";
+    });
+
+    newPost.addEventListener("mouseleave", function (event: MouseEvent) {
+      this.style.backgroundColor = "#f00";
+      // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
+      replyToPostIconContainerEle.style.visibility = "hidden";
+
+  });
+
+  
+
+  /*
+  newPost.addEventListener("click", function (event: MouseEvent) {
+    this.style.backgroundColor = "#fff";
+
+    // I need to change the display from "hidden" to "", for the box
+    // that says "Reply to user".
+    const replyToInfoDiv = document.getElementById("reply-to-info-div");
+    if (!(replyToInfoDiv instanceof HTMLDivElement)) {
+      console.log("replyToInfoDiv is not a Div element:", replyToInfoDiv);
+      return;
+    }
+    replyToInfoDiv.innerHTML = `Reply to ` + newPost;
+    replyToInfoDiv.style.visibility = "visible";
+
+  });
+  */
+
     postList.append(newPost);
     this.postElem = newPost;
+  }
+
+  getPostElem() {
+    return this.postElem;
   }
 
   connectedCallback(): void {
@@ -218,7 +272,11 @@ export class PostView {
   // All of the current channel's *toplevel* posts, which are not replies
   private currPosts: Post[] = [];
 
+  private postToReplyTo: Post | null;
+
   constructor() {
+    this.postToReplyTo = null;
+
     // Get the input message and button
     const msgInput = document.getElementById("message");
     const msgSend = document.getElementById("send-button");
@@ -234,20 +292,41 @@ export class PostView {
       return;
     }
 
-    // // Handle message sends
-    // msgSend.addEventListener("click", async(event: MouseEvent) => {
-    //   event.preventDefault();
-    //   let msgContent = msgInput.value;
+    const replyToInfoDiv = document.getElementById("reply-to-info-div");
+    if (!(replyToInfoDiv instanceof HTMLDivElement)) {
+      console.log("replyToInfoDiv is not a Div element:", replyToInfoDiv);
+      return;
+    }
+    replyToInfoDiv.style.visibility = "hidden";
 
-    //   // Send a sendMessageEvent to main to create a post
-    //   const newMessageEvent = new CustomEvent("sendMessageEvent", {
-    //     detail: {
-    //       parent: "",
-    //       msg: msgContent
-    //     }
-    //   });
-    //   document.dispatchEvent(newMessageEvent);
-    // });
+    // // Handle message sends
+    msgSend.addEventListener("click", async(event: MouseEvent) => {
+      event.preventDefault();
+      let msgContent = msgInput.value;
+
+      /*
+      let curParent = "";
+      if (this.postToReplyTo != null) {
+        curParent = this.postToReplyTo.user;
+        // this.postToReplyTo.children.push()
+      }
+      */
+
+      // Send a sendMessageEvent to main to create a post
+      const newMessageEvent = new CustomEvent("sendMessageEvent", {
+        detail: {
+          parent: "",
+          parentPost: this.postToReplyTo,
+          msg: msgContent
+        }
+      });
+      document.dispatchEvent(newMessageEvent);
+
+      msgInput.value = "";
+
+    });
+
+    
   }
 
   /**
@@ -290,12 +369,35 @@ export class PostView {
   displayAllPosts(post: Post): void {
     slog.info("postView: displayAllPosts() beginning");
 
+    console.log("post.msgContent=", post.msgContent);
+    console.log("post.children.length=", post.children.length);
+
     // Create the post component
     const newPost = document.createElement("post-component");
     if (!(newPost instanceof PostComponent)) {
       slog.info("Could not create a post-component");
       return;
     }
+
+    console.log("ADD EVENT LISTENER TO NEWPOST");
+    // if (newPost.shadowRoot != null) {
+    newPost.getPostElem().addEventListener("click", (event: MouseEvent) => {
+      slog.info("postView: displayAllPosts: newPost click listener");
+      console.log("post.user=", post.user);    
+  
+      this.postToReplyTo = post;
+      // I need to change the display from "hidden" to "", for the box
+      // that says "Reply to user".
+      const replyToInfoDiv = document.getElementById("reply-to-info-div");
+      if (!(replyToInfoDiv instanceof HTMLDivElement)) {
+        console.log("replyToInfoDiv is not a Div element:", replyToInfoDiv);
+        return;
+      }
+      replyToInfoDiv.innerHTML = `Reply to ` + post.user;
+      replyToInfoDiv.style.visibility = "visible";
+  
+    });
+  // }
 
     // Set the post's attributes
     newPost.pathId = post.path;
@@ -307,6 +409,7 @@ export class PostView {
 
     // Recursively display all of the post's replies.
     for (let reply of post.children) {
+      console.log("CHILD OF POST'S USER=", reply.user, " POST'S CONTENT=", reply.msgContent);
         this.displayAllPosts(reply);
     }
   }

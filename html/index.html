@@ -12,7 +12,7 @@
 
   <body>
     <dialog modal id="loginModal">
-      <section class="modal-content">
+      <section class="modal-content login-modal-content">
         <h1>Login</h1>
         <form>
           <label for="Username">Username:</label><br />
@@ -31,10 +31,17 @@
     </dialog>
 
     <dialog modal id="workspacesSettingsModal">
-      <section class="modal-content">
-        <h1>Workspaces Settings</h1>
-        <button id="workspacesSettingsCloseModalButton"><iconify-icon icon="healthicons:x-negative" aria-label="close"></iconify-icon>CLOSE</button>
+      <section class="modal-content settings-modal-content">
+        <div class="closeModalButtonContainer">
+        <button id="workspacesSettingsCloseModalButton"><iconify-icon icon="icon-park-outline:big-x" aria-label="close"></iconify-icon></button>
+        </div>
+        <h2>Edit Workspaces</h2>
         <div id="workspacesSettingsListOfWorkspacesDiv"></div>
+        <form>
+          <label for="newWorkspaceInModal">Create Workspace:</label><br />
+          <input id="newWorkspaceInModal" name="newWorkspaceInModal" />
+          <button id="createWorkspaceButtonInModal">+</button>
+        </form>
       </section>
     </dialog>
 
@@ -82,9 +89,17 @@
               <section class="comment-container" id="comment-container">
             </section>
           </section>
-          <section class="msg-inputs">
-            <input class="msg-input" name="message" placeholder="Type message here..." id="message" />
-            <button class="send-button" name="send-button" id="send-button" >Send</button>
+          <section class="msg-inputs-plus-reply-div">
+            
+            <section class="msg-section-column-1">
+              <div class="reply-to-info-div" id="reply-to-info-div">Reply to this user</div>
+              <input class="msg-input" name="message" placeholder="Type message here..." id="message" />
+            </section>
+
+            <section class="msg-section-column-2">
+            <div class="dummy-div">Hidden text</div>
+            <button class="send-button" name="send-button" id="send-button" >Send</button>  
+            </section>
           </section>
         </section>
       </section>
@@ -93,6 +108,8 @@
 
   <template id="post-template">
     <section class="post", id="post-card">
+      <div class="replyToPostIconContainer"><iconify-icon icon="fa-solid:reply" aria-label="close"></iconify-icon>
+      </div>
       <section class="message", id="message-info">
         User - Time
       </section>

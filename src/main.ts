@@ -23,8 +23,8 @@ import {
 } from "./views/channelView";
 import {
   PostView,
-  Post
-  // SendMessageEvent
+  Post,
+  SendMessageEvent
 } from "./views/postView"
 import { 
   Model,
@@ -52,6 +52,8 @@ declare const process: {
 function main(): void {
   let authToken: string;
 
+  const NEW_DATABASE_NAME = "rice";
+
   slog.info("Using database", [
     "database",
     `${process.env.DATABASE_HOST}${process.env.DATABASE_PATH}`,
@@ -70,6 +72,18 @@ function main(): void {
   // JSON validator
   const Ajv = require("ajv");
   const ajv = new Ajv();
+
+  // More of Zach's code here:
+  // make a GET /RiceDatabase fetch call
+  // in the catch(error) block, if the RiceDatabase did not exist,
+  // then you need to make a PUT /RiceDatabase fetch call.
+
+  slog.info("Make a GET database call to see if the database with name NEW_DATABASE_NAME exists");
+
+  // Create the path to the database
+  // let path = process.env.DATABASE_PATH + "/" + NEW_DATABASE_NAME + "/";
+
+
 
   // Add a listener for LoginEvents
   document.addEventListener(
@@ -97,6 +111,71 @@ function main(): void {
             throw new Error(`Internal Server Error: Could not log in`);
           }
           console.log("Got auth token: " + authToken);
+
+          const pathToPutDatabase = "/v1/" + NEW_DATABASE_NAME;
+          const pathToGetDatabase = pathToPutDatabase + "/";
+
+          console.log("BEFORE call to model.getDatabase")
+          // Add code for getting the new database
+          // Call GET on model to see if the database with name NEW_DATABASE_NAME exists
+          model
+          .getDatabase(pathToGetDatabase, authToken)
+          .then((responseCode: number) => {
+
+            if (responseCode == 200) {
+              // The database with name NEW_DATABASE_NAME does exist,
+              // which is expected.
+              slog.info("main(): database exists");
+            } else if (responseCode == 401) {
+              // 401 Unauthorized "Missing or invalid bearer token"
+              // Source: from http://localhost:8318/swagger/#/Query%20Collections/getTopCollection
+              throw new Error(`An issue with authorization occurred, so it was impossible to create the workspace`);
+            } else if (responseCode == 404) {
+              // 404 Database Not Found "Database does not exist"
+              // Source: from http://localhost:8318/swagger/#/Query%20Collections/getTopCollection
+              throw new Error(`Database does not exist`);
+            } else {
+              // 400 Bad Request "string"
+              // Another error occurred from the database
+              throw new Error(
+                `Internal Server Error: Workspace could not be created.`,
+              );
+            }
+          })
+          .catch((error: Error) => {
+            console.log("CATCH block of GET /v1/[NEW_DATABASE_NAME]/ request");
+            console.log(error.message);
+            // pageView.displayError(error.message);
+            console.log("TEST NEW");
+
+            model
+            .putDatabase(pathToPutDatabase, authToken)
+            .then((responseCodeFromPut: number) => {
+              if (responseCodeFromPut == 201) {
+                // The database with name NEW_DATABASE_NAME does exist,
+                // which is expected.
+                slog.info("main(): new database at path " + pathToPutDatabase + " was successfully created.");
+              } else if (responseCodeFromPut == 401) {
+                // 401 Unauthorized "Missing or invalid bearer token"
+                // Source: from http://localhost:8318/swagger/#/Query%20Collections/getTopCollection
+                throw new Error(`An issue with authorization occurred, so it was impossible to create the workspace`);
+              } else {
+                // 400 Bad Request "string"
+                // Another error occurred from the database
+                throw new Error(
+                  `Internal Server Error: Database could not be created. Possibly because a database with the same name already exists.`,
+                );
+              }
+            })
+            .catch((errorFromPut: Error) => {
+              console.log("CATCH block of PUT /v1/[NEW_DATABASE_NAME] request");
+            console.log(errorFromPut.message);
+            });
+
+          });
+
+          // End of the code to create the database.
+
 
           // Update the UI
           loginView.updateLogin();
@@ -143,6 +222,17 @@ function main(): void {
         });
     },
   );
+  
+    
+
+
+
+
+
+
+
+
+
 
   // Add a listeners for getting/refreshing workspace and channnel events
   document.addEventListener("getWorkspacesAndChannelsEvent", getCurrentWorkspacesAndChannels);
@@ -212,6 +302,7 @@ function main(): void {
               user: doc.meta.createdBy,
               time: doc.meta.createdAt,
               parent: doc.doc.parent,
+              parentPost: null,
               children: emptyMessages,
               level: 0,
               reactions: msgReactions,
@@ -394,6 +485,7 @@ function main(): void {
                 // Create a new workspace object
                 let newWorkspace: Workspace = {name: evt.detail.workspaceName, channels: []};
                 workspaceView.addNewWorkspace(newWorkspace);
+                workspaceView.addNewWorkspaceToModal(newWorkspace);
               } else {
                 throw new Error(`Internal Server Error: Collection "channels" could not be created for new workspace.`);
               }
@@ -460,6 +552,8 @@ function main(): void {
   // Add listeners for SSE Events
   document.addEventListener("sseUpdateEvent", handleServerUpdateEvent);
   document.addEventListener("sseDeleteEvent", handleServerDeleteEvent);
+
+  document.addEventListener("sendMessageEvent", sendNewMessage);
 
   slog.info("main: finished added listeners");
 
@@ -569,37 +663,62 @@ function main(): void {
   // /**
   //  * Creates a new post message in the database, and updates the view.
   //  */
-  // function sendNewMessage(evt: CustomEvent<SendMessageEvent>): void {
-  //   // Create the path to the post
-  //   let workspaceName = workspaceView.getSelectedWorkspace.name;
-  //   let channelName = channelView.getCurrentChannel.name;
-  //   let path = process.env.DATABASE_PATH + "/" + workspaceName + "/channels/" + channelName + "/posts/";
+  function sendNewMessage(evt: CustomEvent<SendMessageEvent>): void {
+    // Create the path to the post
+    let workspaceName = workspaceView.getSelectedWorkspace().name;
+    let channelName = channelView.getCurrentChannel().name;
+    // /
 
-  //   // Request model to send a post to the database
-  //   model
-  //     .postDoc(path, auth_token, evt.detail.msg, evt.detail.parent)
-  //     .then((result) => {
-  //       /* VALIDATE RESULT!!! */
-  //       // Get the posted message's path and name
-  //       let splitPath: string[] = result.uri.split("/");
-  //       let postPath = splitPath[splitPath.length - 1];
+    console.log("workspaceName=", workspaceName);
+    console.log("channelName=", channelName);
+    
+
+    let path = process.env.DATABASE_PATH + "/" + workspaceName + "/channels/" + channelName + "/posts/";
+    // let path = process.env.DATABASE_PATH + "/" + workspaceName + "channels" + channelName + "/posts/";
+
+    // Request model to send a post to the database
+    model
+      .postDoc(path, authToken, evt.detail.msg, evt.detail.parent)
+      .then((result) => {
+        /* VALIDATE RESULT!!! */
+        // Get the posted message's path and name
+        let splitPath: string[] = result.uri.split("/");
+        let postPath = splitPath[splitPath.length - 1];
         
-  //       // Create a new Post object
-  //       let newPost: Post = {
-  //         path: postPath,
-  //         msgContent: evt.detail.msg,
-  //         user: loginView.getUsername(),
-  //         time: doc.meta.createdAt,
-  //         parent: doc.doc.parent,
-  //         children: emptyMessages,
-  //         level: 0,
-  //         reactions: msgReactions,
-  //       };
-  //     })
-  //     .catch((error: Error) => {
+        let curDateWhenPostWasCreated = (new Date()).getMilliseconds();
 
-  //     });
-  // }
+        // Create a new Post object
+        let newPost: Post = {
+          path: postPath,
+          msgContent: evt.detail.msg,
+          user: loginView.getUsername(),
+          // time: doc.meta.createdAt,
+          time: curDateWhenPostWasCreated,
+          // parent: doc.doc.parent,
+          parent: evt.detail.parent,
+          parentPost: evt.detail.parentPost,
+          // children: emptyMessages,
+          children: [],
+          level: 0,
+          // reactions: msgReactions,
+          reactions: new Map<string, string[]>()
+        };
+
+        console.log("newPost.user=", newPost.user);
+
+        if (newPost.parentPost != null) {
+          console.log("newPost.parentPost is NOT null");
+          console.log("newPost.parentPost.user=", newPost.parentPost.user);
+          console.log("newPost.parentPost.msgContent=", newPost.parentPost.msgContent);
+          newPost.parentPost.children.push(newPost);
+        }
+        postView.displayAllPosts(newPost);
+        
+      })
+      .catch((error: Error) => {
+
+      });
+  }
 
   slog.info("main: finished");
 }

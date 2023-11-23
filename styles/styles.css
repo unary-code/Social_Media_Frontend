@@ -58,11 +58,26 @@ ul#sidebar-channels-list {
   user-select: none;
 }
 
-.msg-inputs{
+/* Changed from .msg-inputs to .msg-inputs-plus-reply-div */
+/*
+.msg-inputs-plus-reply-div {
   position: fixed;
   bottom: 0;
   display: flex;
+  flex-direction: row;
   width: 100%;
+}
+
+.msg-inputs {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.reply-to-info-div {
+  display: block;
+  background-color: red;
+  width: 60%;
 }
 
 .msg-inputs .msg-input {
@@ -82,6 +97,47 @@ ul#sidebar-channels-list {
   overflow: hidden;
   justify-content: center;
 }
+*/
+
+.msg-inputs-plus-reply-div {
+  position: fixed;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  /* background-color: #f00; */
+  width: 70%;
+}
+
+/*
+.msg-inputs {
+  background-color: purple;
+  padding: 5px;
+}
+*/
+
+.msg-section-column-1 {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  /* background-color: #aa0; */
+}
+
+.reply-to-info-div {
+  background-color: #770;
+  border-top-right-radius: 15px;
+}
+
+.msg-section-column-2 {
+  display: flex;
+  flex-direction: column;
+  /* background-color: #55f; */
+}
+
+.dummy-div {
+  visibility: hidden;
+}
+
 
 .send-button:hover {
   background-color: #286c84;
@@ -117,8 +173,70 @@ ul#sidebar-channels-list {
   padding: 20px;
   border-radius: 5px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-  max-width: 400px;
+}
+
+.login-modal-content {
   text-align: center;
+  max-width: 400px;
+}
+
+.settings-modal-content {
+  padding-top: 5px;
+  padding-right: 5px;
+  width: 500px;
+  max-width: 700px;
+}
+
+.closeModalButtonContainer {
+  background-color: rgb(64, 255, 0);
+  justify-content: end;
+  justify-items: end;
+  align-items: end;
+  text-align: right;
+
+  /* justify-items: end; */
+  /* align-items: end; */
+}
+
+.workspaceNameWithDeleteButtonContainer {
+  /* background-color: orange; */
+  display: flex;
+  justify-content: space-between;
+  /* justify-items: space-between; */
+  /* align-items: space-between; */
+  /* align-content: space-between; */
+  margin-bottom: 30px;
+  font-size: 1.8em;
+  padding-top: 10px;
+  padding-bottom: 10px;
+
+  user-select: none;
+
+  margin-right: 10px;
+}
+
+.workspaceNameWithDeleteButtonContainer span {
+  margin-left: 10px;
+}
+
+.workspaceNameAndOpenArrowContainer {
+  /* background-color: brown; */
+  width: 80%;
+  display: flex;
+  /* justify-items: space-between; */
+  justify-content: space-between;
+}
+
+.openAndOpenArrowContainer {
+  font-size: 0.7em;
+}
+
+#createWorkspaceButtonInModal {
+  background-color: green;
+}
+
+#workspacesSettingsCloseModalButton {
+  background-color: transparent;
 }
 
 /* Full width inputs for modal text inputs */
