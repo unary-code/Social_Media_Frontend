@@ -587,7 +587,6 @@ function main(): void {
       // Post already exists, the update was for a reaction
       const newReactionEvent = new CustomEvent("reactionEvent", {
         detail: {
-          postPath: postPath,
           reactions: data.doc.reactions
         },
       });

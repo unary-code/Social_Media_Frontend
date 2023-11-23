@@ -8,7 +8,6 @@ export type SendMessageEvent = {
 
 // Event for a user reacting to a post.
 export type ReactionEvent = {
-  postPath: string;
   reactions: Map<string, string[]>;
 };
 
@@ -71,7 +70,7 @@ class ReactionDisplay extends HTMLElement {
     console.log("Reaction removed from the DOM");
   }
 
-  displayReaction(post: Post, icon: string, label: string): void {
+  displayReaction(reactionMap: Map<string, string[]>, icon: string, label: string): void {
     if (this.shadowRoot) {
       const reactionButton = document.createElement("button");
       reactionButton.className = "reaction-button";
@@ -87,7 +86,7 @@ class ReactionDisplay extends HTMLElement {
       reactionCount.id = label + "-count";
       reactionCount.style.marginLeft = "21px";
       reactionCount.style.color = "#0e4574";
-      const reactionArray = post.reactions.get(label);
+      const reactionArray = reactionMap.get(label);
       if (reactionArray) {
         reactionCount.textContent = reactionArray.length.toString();
       }
@@ -119,7 +118,7 @@ class ReactionDisplay extends HTMLElement {
  */
 class PostComponent extends HTMLElement {
   // Represents the post's HTML component
-  private postElem!: HTMLElement;
+  private postElem!: HTMLLIElement;
 
   constructor() {
     super();
@@ -148,10 +147,13 @@ class PostComponent extends HTMLElement {
   }
 
   connectedCallback(): void {
-    // Handle newly posted replies
-    this.postElem.addEventListener("displayNewPostEvent", () => {
-      displayNewPost();
-    });
+    // Handle new reactions and update this reaction counter
+    this.postElem.addEventListener(
+      "reactionEvent", 
+      ((evt: CustomEvent<ReactionEvent>) => {
+        this.setReactions(evt.detail.reactions);
+      }) as EventListener
+    );
   }
 
   /**
@@ -199,7 +201,7 @@ class PostComponent extends HTMLElement {
   /**
    * Sets the message's reactions.
    */
-  set reactions(post: Post) {
+  setReactions(reactionMap: Map<string, string[]>) {
     // Create the section for the post's reactions.
     const msgReactions = document.createElement("reaction-display");
     msgReactions.style.display = "flex";
@@ -208,10 +210,10 @@ class PostComponent extends HTMLElement {
     if (!(msgReactions instanceof ReactionDisplay)) {
       console.log("No reaction-display element");
     } else {
-      msgReactions.displayReaction(post, "lucide:smile", "smile");
-      msgReactions.displayReaction(post, "lucide:frown", "frown");
-      msgReactions.displayReaction(post, "lucide:thumbs-up", "like");
-      msgReactions.displayReaction(post, "lucide:party-popper", "celebrate");
+      msgReactions.displayReaction(reactionMap, "lucide:smile", "smile");
+      msgReactions.displayReaction(reactionMap, "lucide:frown", "frown");
+      msgReactions.displayReaction(reactionMap, "lucide:thumbs-up", "like");
+      msgReactions.displayReaction(reactionMap, "lucide:party-popper", "celebrate");
     }
 
     // Add the reactions to the card
@@ -316,7 +318,7 @@ export class PostView {
     const date = new Date(post.time).toString();
     newPost.messageInfo = post.user + " - " + date;
     newPost.replyLevel = post.level;
-    newPost.reactions = post;
+    newPost.setReactions(post.reactions);
 
     // Recursively display all of the post's replies.
     for (let reply of post.children) {
