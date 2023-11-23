@@ -24,12 +24,9 @@ import {
 import {
   PostView,
   Post,
-<<<<<<< HEAD
   SendMessageEvent
-=======
-  DisplayNewPostEvent,
-  DisplayNewReplyEvent
->>>>>>> 87db33ad8b8e9593bdd9503daae654321d988ed3
+  // DisplayNewPostEvent,
+  // DisplayNewReplyEvent
 } from "./views/postView"
 import { 
   Model,

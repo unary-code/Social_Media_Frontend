@@ -456,9 +456,11 @@ export class PostView {
   }
 }
 
+/*
 function displayNewPost(): void {
 
 }
+*/
 
 /**
  * Takes the given string and properly formats it to have appropriate
