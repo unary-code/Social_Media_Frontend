@@ -24,7 +24,12 @@ import {
 import {
   PostView,
   Post,
+<<<<<<< HEAD
   SendMessageEvent
+=======
+  DisplayNewPostEvent,
+  DisplayNewReplyEvent
+>>>>>>> 87db33ad8b8e9593bdd9503daae654321d988ed3
 } from "./views/postView"
 import { 
   Model,
@@ -627,33 +632,64 @@ function main(): void {
   function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>): void {
     // VALIDATE THE EVENT DATA'S JSON OBJECT
     let data = evt.detail.JSONdata;
-    let postPath = data.path;
-    let currPosts = postView.getCurrentPosts();
 
-    // Check if the updated post already exists
-    for (let post of currPosts) {
-      if (postPath == post.path) {
-        // The updated post already exists; it is a reaction event
-        const newReactionEvent = new CustomEvent("reactionEvent", {
-          detail: { 
-            postPath: postPath,
-            reactions: data.doc.reactions
-          },
-        });
-        document.dispatchEvent(newReactionEvent);
-        return;
-      }
+    let postPath: string = data.path;
+    let postParent: string;
+    // Check if the post has the parent attribute
+    if (data.doc.hasOwnProperty('parent')) {
+      postParent = data.doc.parent; // The post is a reply
+    } else {
+      postParent = "";
     }
 
-    // The updated post doesn't exist; it is a new post event
-    const newPostEvent = new CustomEvent("displayNewPostEvent", {
-      detail: { 
-        path: postPath,
-        msg: data.doc.msg,
-        parentPost: ""
-      },
-    });
-    document.dispatchEvent(newPostEvent);
+    // Check if the updated post already exists
+    let updatedPost = document.getElementById(postPath);
+
+    if (!(updatedPost instanceof HTMLLIElement)) {
+      /* 
+      Post doesn't exist yet, the update was for a new post.
+      If there is no parent, create a new top-level post. 
+      */
+      if (postParent == "") {
+        const newPostEvent = new CustomEvent("displayNewPostEvent", {
+          detail: {
+            path: postPath,
+            msg: data.doc.msg,
+            parentPost: postParent,
+            time: data.meta.createdAt,
+            user: data.meta.createdBy
+          },
+        });
+        document.dispatchEvent(newPostEvent);
+      } else {
+        // The post is a reply, so send an event to its parent.
+        let parent = document.getElementById(postParent);
+        if (!(parent instanceof HTMLLIElement)) {
+          console.log("Parent of updated post is not an HTMLLIElement: ", parent);
+          return;
+        }
+
+        // Create and dispatch an event.
+        const newReplyEvent = new CustomEvent("displayNewReplyEvent", {
+          detail: {
+            path: postPath,
+            msg: data.doc.msg,
+            parentPost: postParent,
+            time: data.meta.createdAt,
+            user: data.meta.createdBy
+          },
+        });
+        parent.dispatchEvent(newReplyEvent);
+      }
+    } else {
+      // Post already exists, the update was for a reaction
+      const newReactionEvent = new CustomEvent("reactionEvent", {
+        detail: {
+          reactions: data.doc.reactions
+        },
+      });
+      updatedPost.dispatchEvent(newReactionEvent);
+    }
   }
 
   function handleServerDeleteEvent(evt: CustomEvent<SSEDeleteEvent>): void {
