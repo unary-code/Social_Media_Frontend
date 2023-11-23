@@ -120,7 +120,7 @@ class PostComponent extends HTMLElement {
   // Represents the post's reply HTML element
   private replyElem!: HTMLElement;
   // Represents this post's immediate replies
-  private replies: Post[] = [];
+  private replies: PostComponent[] = [];
 
   constructor() {
     super();
@@ -253,7 +253,7 @@ class PostComponent extends HTMLElement {
    * @param children all current replies to this post.
    * @param level the current reply level of this post.
    */
-  setReplyHandler(children: Post[], level: number) {
+  setReplyHandler(children: PostComponent[], level: number) {
     // Update the replies to this post
     this.replies = children;
 
@@ -274,19 +274,19 @@ class PostComponent extends HTMLElement {
           reactions: new Map<string, string[]>(),
         };
 
-        // Create the web component for the reply, 
-        // and add it at the end of this post's reply chain
-
-        // Get the latest reply HTML Element for this post
-        let lastReply = document.querySelector("#" + this.replies[this.replies.length - 1].path);
-        if (!(lastReply instanceof HTMLLIElement)) {
-          // Last reply does not exist. This post has no replies.
-        } else {
-          // Last reply exists. Add the new reply after it.
+        // Get the very latest reply under this post
+        let latestReply: PostComponent = this;
+        while (latestReply.replies.length != 0) {
+          latestReply = latestReply.replies[latestReply.replies.length - 1];
         }
 
-        // Add the reply to this post's children
-        this.replies.push(newReply);
+        // Create the web component for the reply, 
+        // and add it at the end of this post's reply chain
+        let newReplyComponent = displayNewPost(newReply);
+        latestReply.postElem.after(newReplyComponent);
+
+        // Add the new reply to this post's children
+        this.replies.push(newReplyComponent);
       }) as EventListener
     );
   }
@@ -436,10 +436,10 @@ export class PostView {
    * @param postList  An HTML element representing the list that the post will be
    *                  displayed within.
    */
-  displayAllPosts(post: Post): void {
+  displayAllPosts(post: Post): PostComponent {
     slog.info("postView: displayAllPosts() beginning");
 
-    this.displayNewPost(post);
+    let newPostComponent = displayNewPost(post);
 
     // console.log("ADD EVENT LISTENER TO NEWPOST");
     // // if (newPost.shadowRoot != null) {
@@ -460,34 +460,24 @@ export class PostView {
   
     // });
 
+    let children: PostComponent[] = [];
+
     // Recursively display all of the post's replies.
     for (let reply of post.children) {
-      console.log("CHILD OF POST'S USER=", reply.user, " POST'S CONTENT=", reply.msgContent);
-        this.displayAllPosts(reply);
+      children.push(this.displayAllPosts(reply));
     }
+
+    newPostComponent.setReplyHandler(children, post.level);
+    return newPostComponent;
   }
 
   /**
-   * Displays a new post in the current channel.
-   * @param post the new post to be displayed
+   * Displays the given post as a top-level post.
+   * @param post the post to display
    */
-   displayNewPost(post: Post): void {
-      // Create the post component
-      const newPost = document.createElement("post-component");
-      if (!(newPost instanceof PostComponent)) {
-        slog.info("Could not create a post-component");
-        return;
-      }
-
-      // Set the post's attributes
-      const date = new Date(post.time).toString();
-      newPost.messageInfo = post.user + " - " + date;
-      newPost.messageContent = post.msgContent;
-      newPost.replyLevel = post.level;
-      newPost.setPathId(post.path);
-      newPost.setReactions(post.reactions);
-      newPost.setReplyHandler(post.children, post.level);
-    }
+  displayOnePost(post: Post): void {
+    displayNewPost(post);
+  }
 
   /**
   * Clears the UI of its existing posts and replies.
@@ -509,12 +499,40 @@ export class PostView {
 }
 
 /**
+ * Displays a new post in the current channel.
+ * @param post the new post to be displayed
+ * @returns the new PostComponent created to display the given post
+ */
+function displayNewPost(post: Post): PostComponent {
+  // Create the post component
+  const newPost = document.createElement("post-component");
+  if (!(newPost instanceof PostComponent)) {
+    slog.info("Could not create a post-component");
+    throw new Error(`Could not create a PostComponent`);
+  }
+
+  // Set the post's attributes
+  const date = new Date(post.time).toString();
+  newPost.messageInfo = post.user + " - " + date;
+  newPost.messageContent = post.msgContent;
+  newPost.replyLevel = post.level;
+  newPost.setPathId(post.path);
+  newPost.setReactions(post.reactions);
+
+  return newPost;
+}
+
+/**
  * Takes the given string and properly formats it to have appropriate
  * bold and italic text. Also formats links and reactions.
  * @param text the string to render
  * @returns the formatted version of the text
  */
 function renderMarkdown(text: string): string {
+  if (text == undefined) {
+    return "";
+  }
+
   // Format bold text.
   text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
 

@@ -189,46 +189,46 @@ export class Model {
     return typedFetch<any>(colUrl, options);
   }
 
-  /**
-   * Queries a database to retrieve all its documents by calling the given
-   * database's GET method.
-   *
-   * @param path   a string that represents the path to the database, including a "/" at its end.
-   * @param authToken a string that represents the user's authentication token to the database
-   * @returns      a Promise of type any that represents a JSON object that was returned
-   */
-  getDatabase(path: string, authToken: string): Promise<any> {
-    const options = {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + authToken,
-      },
-    };
-    const colUrl = this.url + path;
-    return typedFetch<any>(colUrl, options);
-  }
+  // /**
+  //  * Queries a database to retrieve all its documents by calling the given
+  //  * database's GET method.
+  //  *
+  //  * @param path   a string that represents the path to the database, including a "/" at its end.
+  //  * @param authToken a string that represents the user's authentication token to the database
+  //  * @returns      a Promise of type any that represents a JSON object that was returned
+  //  */
+  // getDatabase(path: string, authToken: string): Promise<any> {
+  //   const options = {
+  //     method: "GET",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //       Authorization: "Bearer " + authToken,
+  //     },
+  //   };
+  //   const colUrl = this.url + path;
+  //   return typedFetch<any>(colUrl, options);
+  // }
 
-  /**
-   * Creates a new empty database with the name specified by the last component in "path"
-   * by calling the given database's PUT method.
-   *
-   * @param path   a string that represents the path to the database to be created, without a "/" at its end.
-   * @param authToken a string that represents the user's authentication token to the database
-   * @returns      a Promise of type any that represents a JSON object that was returned
-   */
-  putDatabase(path: string, authToken: string): Promise<any> {
-    const options = {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + authToken,
-      },
-    };
-    console.log("CALL OF putDatabase: this.url=", this.url, "; path=", path);
-    const colUrl = this.url + path;
-    return typedFetch<any>(colUrl, options);
-  }
+  // /**
+  //  * Creates a new empty database with the name specified by the last component in "path"
+  //  * by calling the given database's PUT method.
+  //  *
+  //  * @param path   a string that represents the path to the database to be created, without a "/" at its end.
+  //  * @param authToken a string that represents the user's authentication token to the database
+  //  * @returns      a Promise of type any that represents a JSON object that was returned
+  //  */
+  // putDatabase(path: string, authToken: string): Promise<any> {
+  //   const options = {
+  //     method: "PUT",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //       Authorization: "Bearer " + authToken,
+  //     },
+  //   };
+  //   console.log("CALL OF putDatabase: this.url=", this.url, "; path=", path);
+  //   const colUrl = this.url + path;
+  //   return typedFetch<any>(colUrl, options);
+  // }
 
   /**
    * Subscribes to the given collection. Opens a connection for

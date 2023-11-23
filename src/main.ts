@@ -114,69 +114,69 @@ function main(): void {
           }
           console.log("Got auth token: " + authToken);
 
-          const pathToPutDatabase = "/v1/" + NEW_DATABASE_NAME;
-          const pathToGetDatabase = pathToPutDatabase + "/";
+          // const pathToPutDatabase = "/v1/" + NEW_DATABASE_NAME;
+          // const pathToGetDatabase = pathToPutDatabase + "/";
 
-          console.log("BEFORE call to model.getDatabase")
-          // Add code for getting the new database
-          // Call GET on model to see if the database with name NEW_DATABASE_NAME exists
-          model
-          .getDatabase(pathToGetDatabase, authToken)
-          .then((responseCode: number) => {
+          // console.log("BEFORE call to model.getDatabase")
+          // // Add code for getting the new database
+          // // Call GET on model to see if the database with name NEW_DATABASE_NAME exists
+          // model
+          // .getDatabase(pathToGetDatabase, authToken)
+          // .then((responseCode: number) => {
 
-            if (responseCode == 200) {
-              // The database with name NEW_DATABASE_NAME does exist,
-              // which is expected.
-              slog.info("main(): database exists");
-            } else if (responseCode == 401) {
-              // 401 Unauthorized "Missing or invalid bearer token"
-              // Source: from http://localhost:8318/swagger/#/Query%20Collections/getTopCollection
-              throw new Error(`An issue with authorization occurred, so it was impossible to create the workspace`);
-            } else if (responseCode == 404) {
-              // 404 Database Not Found "Database does not exist"
-              // Source: from http://localhost:8318/swagger/#/Query%20Collections/getTopCollection
-              throw new Error(`Database does not exist`);
-            } else {
-              // 400 Bad Request "string"
-              // Another error occurred from the database
-              throw new Error(
-                `Internal Server Error: Workspace could not be created.`,
-              );
-            }
-          })
-          .catch((error: Error) => {
-            console.log("CATCH block of GET /v1/[NEW_DATABASE_NAME]/ request");
-            console.log(error.message);
-            // pageView.displayError(error.message);
-            console.log("TEST NEW");
+          //   if (responseCode == 200) {
+          //     // The database with name NEW_DATABASE_NAME does exist,
+          //     // which is expected.
+          //     slog.info("main(): database exists");
+          //   } else if (responseCode == 401) {
+          //     // 401 Unauthorized "Missing or invalid bearer token"
+          //     // Source: from http://localhost:8318/swagger/#/Query%20Collections/getTopCollection
+          //     throw new Error(`An issue with authorization occurred, so it was impossible to create the workspace`);
+          //   } else if (responseCode == 404) {
+          //     // 404 Database Not Found "Database does not exist"
+          //     // Source: from http://localhost:8318/swagger/#/Query%20Collections/getTopCollection
+          //     throw new Error(`Database does not exist`);
+          //   } else {
+          //     // 400 Bad Request "string"
+          //     // Another error occurred from the database
+          //     throw new Error(
+          //       `Internal Server Error: Workspace could not be created.`,
+          //     );
+          //   }
+          // })
+          // .catch((error: Error) => {
+          //   console.log("CATCH block of GET /v1/[NEW_DATABASE_NAME]/ request");
+          //   console.log(error.message);
+          //   // pageView.displayError(error.message);
+          //   console.log("TEST NEW");
 
-            model
-            .putDatabase(pathToPutDatabase, authToken)
-            .then((responseCodeFromPut: number) => {
-              if (responseCodeFromPut == 201) {
-                // The database with name NEW_DATABASE_NAME does exist,
-                // which is expected.
-                slog.info("main(): new database at path " + pathToPutDatabase + " was successfully created.");
-              } else if (responseCodeFromPut == 401) {
-                // 401 Unauthorized "Missing or invalid bearer token"
-                // Source: from http://localhost:8318/swagger/#/Query%20Collections/getTopCollection
-                throw new Error(`An issue with authorization occurred, so it was impossible to create the workspace`);
-              } else {
-                // 400 Bad Request "string"
-                // Another error occurred from the database
-                throw new Error(
-                  `Internal Server Error: Database could not be created. Possibly because a database with the same name already exists.`,
-                );
-              }
-            })
-            .catch((errorFromPut: Error) => {
-              console.log("CATCH block of PUT /v1/[NEW_DATABASE_NAME] request");
-            console.log(errorFromPut.message);
-            });
+          //   model
+          //   .putDatabase(pathToPutDatabase, authToken)
+          //   .then((responseCodeFromPut: number) => {
+          //     if (responseCodeFromPut == 201) {
+          //       // The database with name NEW_DATABASE_NAME does exist,
+          //       // which is expected.
+          //       slog.info("main(): new database at path " + pathToPutDatabase + " was successfully created.");
+          //     } else if (responseCodeFromPut == 401) {
+          //       // 401 Unauthorized "Missing or invalid bearer token"
+          //       // Source: from http://localhost:8318/swagger/#/Query%20Collections/getTopCollection
+          //       throw new Error(`An issue with authorization occurred, so it was impossible to create the workspace`);
+          //     } else {
+          //       // 400 Bad Request "string"
+          //       // Another error occurred from the database
+          //       throw new Error(
+          //         `Internal Server Error: Database could not be created. Possibly because a database with the same name already exists.`,
+          //       );
+          //     }
+          //   })
+          //   .catch((errorFromPut: Error) => {
+          //     console.log("CATCH block of PUT /v1/[NEW_DATABASE_NAME] request");
+          //   console.log(errorFromPut.message);
+          //   });
 
-          });
+          // });
 
-          // End of the code to create the database.
+          // // End of the code to create the database.
 
 
           // Update the UI
@@ -658,7 +658,7 @@ function main(): void {
           level: 0,
           reactions: new Map<string, string[]>(),
         };
-        postView.displayNewPost(newPost);
+        postView.displayOnePost(newPost);
       } else {
         // The post is a reply, so send an event to its parent.
         let parent = document.getElementById(postParent);
