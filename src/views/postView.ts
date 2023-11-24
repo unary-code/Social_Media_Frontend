@@ -6,8 +6,15 @@ export type SendMessageEvent = {
   msg: string
 };
 
+// Event for a user sending a new reaction update
+export type SendReactionEvent = {
+  path: string,
+  op: string,
+  reaction: string
+}
+
 // Event for a user reacting to a post.
-export type ReactionEvent = {
+export type UpdateReactionEvent = {
   reactions: Map<string, string[]>;
 };
 
@@ -38,7 +45,8 @@ declare global {
     // Map containing the events that will be sent between view and main.
     interface DocumentEventMap {
       sendMessageEvent: CustomEvent<SendMessageEvent>;
-      reactionEvent: CustomEvent<ReactionEvent>;
+      updateReactionEvent: CustomEvent<UpdateReactionEvent>;
+      sendReactionEvent: CustomEvent<SendReactionEvent>;
       displayNewPostEvent: CustomEvent<DisplayNewPostEvent>;
       displayNewReplyEvent: CustomEvent<DisplayNewReplyEvent>;
       updateReplyToEvent: CustomEvent<UpdateReplyToEvent>;
@@ -66,17 +74,25 @@ class ReactionDisplay extends HTMLElement {
     this.attachShadow({ mode: "open" });
   }
 
-  displayReaction(reactionMap: Map<string, string[]>, icon: string, label: string): void {
+  /**
+   * Creates and displays the given reaction for a post.
+   * @param reactionMap 
+   * @param icon 
+   * @param label 
+   * @param post 
+   */
+  displayReaction(reactionMap: Map<string, string[]>, icon: string, label: string, post: HTMLLIElement): void {
     if (this.shadowRoot) {
-      const reactionButton = document.createElement("button");
-      reactionButton.className = "reaction-button";
-      reactionButton.id = label + "-button";
-      reactionButton.style.marginTop = "5px";
-      reactionButton.style.marginBottom = "5px";
-      reactionButton.style.marginLeft = "10px";
-      reactionButton.style.marginRight = "10px";
-      reactionButton.style.color = "#0e4574";
-      reactionButton.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon>`;
+      const reactionToggle = document.createElement("input");
+      reactionToggle.type = "checkbox";
+      reactionToggle.className = "reaction-button";
+      reactionToggle.id = label + "-button";
+      reactionToggle.style.marginTop = "5px";
+      reactionToggle.style.marginBottom = "5px";
+      reactionToggle.style.marginLeft = "10px";
+      reactionToggle.style.marginRight = "10px";
+      reactionToggle.style.color = "#0e4574";
+      reactionToggle.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon>`;
 
       const reactionCount = document.createElement("section");
       reactionCount.id = label + "-count";
@@ -88,27 +104,46 @@ class ReactionDisplay extends HTMLElement {
       }
 
       const reactionContainer = document.createElement("section");
-      reactionContainer.appendChild(reactionButton);
+      reactionContainer.appendChild(reactionToggle);
       reactionContainer.appendChild(reactionCount);
       this.shadowRoot.appendChild(reactionContainer);
 
       // Handle clicks on reactions
+      reactionToggle.addEventListener("change", () => {
+        let operation: string;
+        // User reacted
+        if (reactionToggle.checked) {
+          operation = "ArrayAdd"
+        } else {
+          // User unreacted
+          operation = "ArrayRemove"
+        }
 
+        // Send an event to main to request a PATCH for this reaction
+        const newReactionEvent = new CustomEvent("sendReactionEvent", {
+          detail: {
+            path: post.id,
+            op: operation,
+            reaction: label
+          },
+        });
+        document.dispatchEvent(newReactionEvent);
+      });
     } else {
       throw new Error("shadowRoot does not exist");
     }
   }
 
-  updateReactionCount(post: Post, label: string): void {
-    if (this.shadowRoot) {
-      const reactionCount = document.getElementById(label + "-count");
-      if (reactionCount) {
-        reactionCount.textContent = (parseInt(reactionCount.innerHTML) + 1).toString();
-      }
-    } else {
-      throw new Error("shadowRoot does not exist");
-    }
-  }
+  // updateReactionCount(post: Post, label: string): void {
+  //   if (this.shadowRoot) {
+  //     const reactionCount = document.getElementById(label + "-count");
+  //     if (reactionCount) {
+  //       reactionCount.textContent = (parseInt(reactionCount.innerHTML) + 1).toString();
+  //     }
+  //   } else {
+  //     throw new Error("shadowRoot does not exist");
+  //   }
+  // }
 }
 
 /**
@@ -205,9 +240,9 @@ class PostComponent extends HTMLElement {
 
     // Handle new reactions and update this reaction counter
     this.postElem.addEventListener(
-      "reactionEvent", 
-      ((evt: CustomEvent<ReactionEvent>) => {
-        slog.info("postView: ReactionEvent Listener beginning");
+      "updateReactionEvent", 
+      ((evt: CustomEvent<UpdateReactionEvent>) => {
+        slog.info("postView: UpdateReactionEvent Listener beginning");
         this.setReactions(evt.detail.reactions);
       }) as EventListener
     );
@@ -322,10 +357,10 @@ class PostComponent extends HTMLElement {
     if (!(msgReactions instanceof ReactionDisplay)) {
       console.log("No reaction-display element");
     } else {
-      msgReactions.displayReaction(reactionMap, "lucide:smile", "smile");
-      msgReactions.displayReaction(reactionMap, "lucide:frown", "frown");
-      msgReactions.displayReaction(reactionMap, "lucide:thumbs-up", "like");
-      msgReactions.displayReaction(reactionMap, "lucide:party-popper", "celebrate");
+      msgReactions.displayReaction(reactionMap, "lucide:smile", "smile", this.postElem);
+      msgReactions.displayReaction(reactionMap, "lucide:frown", "frown", this.postElem);
+      msgReactions.displayReaction(reactionMap, "lucide:thumbs-up", "like", this.postElem);
+      msgReactions.displayReaction(reactionMap, "lucide:party-popper", "celebrate", this.postElem);
     }
 
     // Add the reactions to the card
@@ -377,14 +412,6 @@ export class PostView {
     msgSend.addEventListener("click", async(event: MouseEvent) => {
       event.preventDefault();
       let msgContent = msgInput.value;
-
-      /*
-      let curParent = "";
-      if (this.postToReplyTo != null) {
-        curParent = this.postToReplyTo.user;
-        // this.postToReplyTo.children.push()
-      }
-      */
 
       // Send a sendMessageEvent to main to create a post
       const newMessageEvent = new CustomEvent("sendMessageEvent", {

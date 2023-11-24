@@ -301,7 +301,12 @@ export class Model {
       method: "POST",
       body: `{"msg": "${msg}",
               "parent": "${parent}",
-              "reactions": {}}`,
+              "reactions": {
+                "smile": [],
+                "frown": [],
+                "like": [],
+                "celebrate": []
+              }}`,
       headers: {
         "Accept": "application/json",
         Authorization: "Bearer " + authToken,
@@ -317,9 +322,9 @@ export class Model {
    *
    * @param path  a string that represents the path to the desired document.
    * @param authToken a string that represents the user's authentication token to the database
-   * @returns     a Promise of type any that represents a JSON object that was returned by the given database.
+   * @returns     a Promise of type number that represents the response code returned by the database.
    */
-  deleteDoc(path: string, authToken: string): Promise<any> {
+  deleteDoc(path: string, authToken: string): Promise<number> {
     const options = {
       method: "DELETE",
       headers: {
@@ -334,5 +339,32 @@ export class Model {
 
     slog.info("deleteDoc: docUrl is '" + docUrl + ".");
     return checkResponseFetch(docUrl, options);
+  }
+
+  /**
+   * Calls PATCH on the document at the given path.
+   * @param path the path of the document in the database
+   * @param authToken a string that represents the user's authentication token to the database
+   * @param op the type of operation to use for the PATCH
+   * @param JSONpath the path to the JSON value to patch
+   * @param JSONvalue the value to modify at the JSONpath
+   * @returns Promise of type any representing a JSON object returned by the database.
+   *          Confirms whether the patch was successful or not.
+   */
+  patchDoc(path: string, authToken: string, op: string, JSONpath: string, JSONvalue: string): Promise<any> {
+    const options = {
+      method: "PATCH",
+      body: `{"op": "${op}",
+              "path": "${JSONpath}",
+              "value": "${JSONvalue}"}`,
+      headers: {
+        "Accept": "application/json",
+        Authorization: "Bearer " + authToken,
+        "Content-Type": "application/json",
+      },
+    };
+
+    const docUrl = this.url + path;
+    return typedFetch<any>(docUrl, options);
   }
 }
