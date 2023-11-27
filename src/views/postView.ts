@@ -83,6 +83,7 @@ class ReactionDisplay extends HTMLElement {
    */
   displayReaction(reactionMap: Map<string, string[]>, icon: string, label: string, post: HTMLLIElement): void {
     if (this.shadowRoot) {
+      console.log("RUN OF displayReaction (this.shadowRoot) is true")
       const reactionToggle = document.createElement("input");
       reactionToggle.type = "checkbox";
       reactionToggle.className = "reaction-button";
@@ -98,7 +99,18 @@ class ReactionDisplay extends HTMLElement {
       reactionCount.id = label + "-count";
       reactionCount.style.marginLeft = "21px";
       reactionCount.style.color = "#0e4574";
-      const reactionArray = reactionMap.get(label);
+
+      console.log("reactionMap=", reactionMap);
+      console.log("typeof(reactionMap)=", typeof(reactionMap));
+      console.log("label=", label);
+      console.log("typeof(label)=", typeof(label));
+
+      // const reactionMapAsMap = (reactionMap as Map<string, string[]>);
+      const reactionMapAsMap = new Map<string, string[]>(Object.entries(reactionMap));
+      console.log("reactionMapAsMap=", reactionMapAsMap);
+      console.log("typeof(reactionMapAsMap)=", typeof(reactionMapAsMap));
+
+      const reactionArray = reactionMapAsMap.get(label);
       if (reactionArray) {
         reactionCount.textContent = reactionArray.length.toString();
       }
@@ -161,6 +173,8 @@ class PostComponent extends HTMLElement {
     super();
     this.attachShadow({mode: "open"});
 
+    console.log("RUN OF CONSTRUCTOR (PostComponent)");
+
     // Get the post list and template for a post component
     let postList = document.querySelector("#comment-container");
     let postTemplate = document.querySelector("#post-template");
@@ -215,6 +229,41 @@ class PostComponent extends HTMLElement {
 
     postList.append(newPost);
     this.postElem = newPost;
+
+
+
+
+    // COPIED THE EVENT LISTENERS FROM THE connectedCallback
+    // TO HERE.
+    // Get the reply icon for this post.
+    let replyToPostIconContainer = this.replyElem;
+    
+    // Add effects when the user's mouse hovers over it.
+    this.postElem.addEventListener("mouseenter", function (event: MouseEvent) {
+      console.log("MOUSEENTER ON postElem element.");
+      this.style.backgroundColor = "#0f0";
+      // replyToPostIconContainerEle.removeAttribute("hidden");
+      replyToPostIconContainer.style.visibility = "visible";
+    });
+
+    this.postElem.addEventListener("mouseleave", function (event: MouseEvent) {
+      console.log("MOUSELEAVE OUT OF postElem element.");
+      this.style.backgroundColor = "#f00";
+      // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
+      replyToPostIconContainer.style.visibility = "hidden";
+    });
+
+    // Handle new reactions and update this reaction counter
+    this.postElem.addEventListener(
+      "updateReactionEvent", 
+      ((evt: CustomEvent<UpdateReactionEvent>) => {
+        slog.info("postView: UpdateReactionEvent Listener beginning");
+        console.log("evt.detail.reactions=", evt.detail.reactions);
+        console.log("typeof(evt.detail.reactions)=", typeof(evt.detail.reactions));
+        this.setReactions(evt.detail.reactions);
+      }) as EventListener
+    );
+
   }
 
   getPostElem() {
@@ -222,17 +271,20 @@ class PostComponent extends HTMLElement {
   }
 
   connectedCallback(): void {
+    console.log("RUN OF CONNECTEDCALLBACK (PostComponent)");
     // Get the reply icon for this post.
     let replyToPostIconContainer = this.replyElem;
     
     // Add effects when the user's mouse hovers over it.
     this.postElem.addEventListener("mouseenter", function (event: MouseEvent) {
+      console.log("MOUSEENTER ON postElem element.");
       this.style.backgroundColor = "#0f0";
       // replyToPostIconContainerEle.removeAttribute("hidden");
       replyToPostIconContainer.style.visibility = "visible";
     });
 
     this.postElem.addEventListener("mouseleave", function (event: MouseEvent) {
+      console.log("MOUSELEAVE OUT OF postElem element.");
       this.style.backgroundColor = "#f00";
       // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
       replyToPostIconContainer.style.visibility = "hidden";
@@ -246,7 +298,7 @@ class PostComponent extends HTMLElement {
         this.setReactions(evt.detail.reactions);
       }) as EventListener
     );
-  }
+  } // END of connectedCallback() method.
 
   /**
    * Sets the displayed text content of the post.
@@ -331,9 +383,11 @@ class PostComponent extends HTMLElement {
    * @param path string indicating the path to this post.
    */
   setPathId(path: string) {
+    console.log("RUN setPathId on PostComponent object. path=", path);
     this.postElem.id = path;
     // Send an update to PostView that the user is trying to reply to this post
     this.replyElem.addEventListener("click", function (evt: MouseEvent) {
+      console.log("RUN of click on this.replyElem path=", path);
       evt.preventDefault();
       let newUpdateReplyToEvent = new CustomEvent("updateReplyToEvent", {
         detail: {
@@ -470,22 +524,22 @@ export class PostView {
 
     // console.log("ADD EVENT LISTENER TO NEWPOST");
     // // if (newPost.shadowRoot != null) {
-    // newPost.getPostElem().addEventListener("click", (event: MouseEvent) => {
-    //   slog.info("postView: displayAllPosts: newPost click listener");
-    //   console.log("post.user=", post.user);    
+    newPostComponent.getPostElem().addEventListener("click", (event: MouseEvent) => {
+       slog.info("postView: displayAllPosts: newPost click listener");
+       console.log("post.user=", post.user);    
   
-    //   //this.postToReplyTo = post;
-    //   // I need to change the display from "hidden" to "", for the box
+      //  this.postToReplyTo = post;
+       // I need to change the display from "hidden" to "", for the box
     //   // that says "Reply to user".
-    //   const replyToInfoDiv = document.getElementById("reply-to-info-div");
-    //   if (!(replyToInfoDiv instanceof HTMLDivElement)) {
-    //     console.log("replyToInfoDiv is not a Div element:", replyToInfoDiv);
-    //     return;
-    //   }
-    //   replyToInfoDiv.innerHTML = `Reply to ` + post.user;
-    //   replyToInfoDiv.style.visibility = "visible";
+       const replyToInfoDiv = document.getElementById("reply-to-info-div");
+       if (!(replyToInfoDiv instanceof HTMLParagraphElement)) {
+         console.log("replyToInfoDiv is not a Paragraph element:", replyToInfoDiv);
+         return;
+       }
+       replyToInfoDiv.innerHTML = `Reply to ` + post.user;
+       replyToInfoDiv.style.visibility = "visible";
   
-    // });
+    });
 
     let children: PostComponent[] = [];
 
@@ -531,6 +585,8 @@ export class PostView {
  * @returns the new PostComponent created to display the given post
  */
 function displayNewPost(post: Post): PostComponent {
+  console.log("RUN displayNewPost()");
+
   // Create the post component
   const newPost = document.createElement("post-component");
   if (!(newPost instanceof PostComponent)) {
