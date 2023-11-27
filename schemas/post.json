@@ -7,7 +7,9 @@
     "doc": {
       "msg": { "type": "string" },
       "parent": { "type": "string" },
-      "reactions": { "type": "object" }
+      "reactions": { "type": "object" },
+      "required": ["msg"],
+      "additionalProperties": false
     },
     "meta": {
       "createdAt": { "type": "int64" },

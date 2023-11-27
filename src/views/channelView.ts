@@ -41,6 +41,69 @@ declare global {
     }
 }
 
+// /* A web component to display one channel */
+// class ChannelDisplay extends HTMLElement {
+//     constructor() {
+//         super();
+//         this.attachShadow({ mode: "open" });
+//     }
+
+//     displayChannel(reactionMap: Map<string, string[]>, icon: string, label: string, post: HTMLLIElement): void {
+//       if (this.shadowRoot) {
+//         const reactionToggle = document.createElement("input");
+//         reactionToggle.type = "checkbox";
+//         reactionToggle.className = "reaction-button";
+//         reactionToggle.id = label + "-button";
+//         reactionToggle.style.marginTop = "5px";
+//         reactionToggle.style.marginBottom = "5px";
+//         reactionToggle.style.marginLeft = "10px";
+//         reactionToggle.style.marginRight = "10px";
+//         reactionToggle.style.color = "#0e4574";
+//         reactionToggle.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon>`;
+  
+//         const reactionCount = document.createElement("section");
+//         reactionCount.id = label + "-count";
+//         reactionCount.style.marginLeft = "21px";
+//         reactionCount.style.color = "#0e4574";
+//         const reactionArray = reactionMap.get(label);
+//         if (reactionArray) {
+//           reactionCount.textContent = reactionArray.length.toString();
+//         }
+  
+//         const reactionContainer = document.createElement("section");
+//         reactionContainer.appendChild(reactionToggle);
+//         reactionContainer.appendChild(reactionCount);
+//         this.shadowRoot.appendChild(reactionContainer);
+  
+//         // Handle clicks on reactions
+//         reactionToggle.addEventListener("change", () => {
+//           let operation: string;
+//           // User reacted
+//           if (reactionToggle.checked) {
+//             operation = "ArrayAdd"
+//           } else {
+//             // User unreacted
+//             operation = "ArrayRemove"
+//           }
+  
+//           // Send an event to main to request a PATCH for this reaction
+//           const newReactionEvent = new CustomEvent("sendReactionEvent", {
+//             detail: {
+//               path: post.id,
+//               op: operation,
+//               reaction: label
+//             },
+//           });
+//           document.dispatchEvent(newReactionEvent);
+//         });
+//       } else {
+//         throw new Error("shadowRoot does not exist");
+//       }
+//     }
+// }
+
+// customElements.define("channel-display", ChannelDisplay);
+
 export class ChannelView {
     // HTML List of channels
     private channelsList!: HTMLElement;

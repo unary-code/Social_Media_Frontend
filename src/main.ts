@@ -33,6 +33,10 @@ import {
   SSEUpdateEvent
 } from "./model";
 import TokenSchema from "../schemas/token.json";
+import PostSchema from "../schemas/post.json";
+import WorkspaceChannelSchema from "../schemas/workspacechannel.json";
+// import ChannelSchema from "../schemas/channel.json";
+// import EventSchema from "../schemas/event.json";
 
 /**
  * Declare names and types of environment variables.
@@ -66,7 +70,7 @@ function main(): void {
   const channelView = new ChannelView();
   const postView = new PostView();
 
-  // JSON validator
+  // Create a JSON schema validator.
   const Ajv = require("ajv");
   const ajv = new Ajv();
 
@@ -80,7 +84,6 @@ function main(): void {
         .then((response) => {
           // Validate response as a token string
           const valid = ajv.validate(TokenSchema, response);
-          // Failed to validate
           if (!valid) {
             slog.info("LoginEvent: Failed to validate response.");
             console.log(ajv.errors);
@@ -88,6 +91,7 @@ function main(): void {
               `Internal Server Error: Could not validate user token`,
             );
           }
+
           // Update the user's authentication token
           if (response.token != undefined) {
             authToken = response.token;
@@ -172,7 +176,7 @@ function main(): void {
         "/posts/";
       let queriedDocs = model.getCol(path, authToken);
 
-      // // JSON validator
+      // // Create a JSON schema validator.
       // const Ajv = require("ajv");
       // const ajv = new Ajv();
 
@@ -180,14 +184,15 @@ function main(): void {
         .then((result) => {
           let allMessages: Post[] = [];
           for (let doc of result) {
-            // // Validate the document from the query
-            // const valid = ajv.validate(PostSchema, doc);
-            // if (!valid) {
-            //   console.log(ajv.errors);
-            //   throw new Error(
-            //     `Internal Server Error: Could not validate document`,
-            //   );
-            // }
+            // Validate the document from the query
+            const valid = ajv.validate(PostSchema, doc);
+            if (!valid) {
+              slog.info("GetPostsEvent: Failed to validate response.");
+              console.log(ajv.errors);
+              throw new Error(
+                `Internal Server Error: Could not validate document`,
+              );
+            }
 
             // Convert reactions object to a Map.
             let msgReactions = new Map<string, string[]>();
@@ -480,7 +485,16 @@ function main(): void {
       .then(async (result) => {
         let allWorkspaces: Workspace[] = [];
         for (let workspace of result) {
-          // ------------------ Need to validate in the future!!! -----------------------
+          // // Validate the workspace from the query
+          // const valid = ajv.validate(WorkspaceChannelSchema, workspace);
+          // if (!valid) {
+          //   slog.info("getCurrentWorkspacesAndChannels: Failed to validate response.");
+          //   console.log(ajv.errors);
+          //   throw new Error(
+          //     `Internal Server Error: Could not validate workspace`,
+          //   );
+          // }
+
           // Create a new workspace object
           const workspaceName = workspace.path.slice(1);
           console.log("getCol: returned workspace name:", workspaceName);
@@ -497,7 +511,16 @@ function main(): void {
             .then((result) => {
               console.log("getCol result:", result);
               for (let channel of result) {
-                // ------------------ Need to validate in the future!!! -----------------------
+                // // Validate the channel from the query
+                // const valid = ajv.validate(WorkspaceChannelSchema, channel);
+                // if (!valid) {
+                //   slog.info("getCurrentWorkspacesAndChannels: Failed to validate response.");
+                //   console.log(ajv.errors);
+                //   throw new Error(
+                //     `Internal Server Error: Could not validate channel`,
+                //   );
+                // }
+                
                 // Add channel to workspace
                 const splitPath = channel.path.split("/");
                 const channelName = splitPath[splitPath.length - 1];
@@ -534,8 +557,16 @@ function main(): void {
    */
   function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>): void {
     slog.info("main: handleServerUpdateEvent beginning");
-    // VALIDATE THE EVENT DATA'S JSON OBJECT
     let data = evt.detail.JSONdata;
+    // // Validate the event data's JSON object.
+    // const valid = ajv.validate(EventSchema, data);
+    // if (!valid) {
+    //   slog.info("handleServerUpdateEvent: Failed to validate response.");
+    //   console.log(ajv.errors);
+    //   throw new Error(
+    //     `Internal Server Error: Could not validate event data`,
+    //   );
+    // }
 
     let postPath: string = data.path;
     let postParent: string;
