@@ -1,0 +1,14 @@
+{
+    "type": "object",
+    "properties": {
+        "event": {
+            "type": "string"
+        },
+        "data": {},
+        "id": {
+            "type": "number"
+        }
+    },
+    "required": ["event", "data", "id"],
+    "additionalProperties": false
+}

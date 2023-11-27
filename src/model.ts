@@ -1,5 +1,6 @@
 import { slog } from "./slog";
 import { EventSourceMessage, fetchEventSource } from "@microsoft/fetch-event-source";
+import EventSchema from "../schemas/event.json";
 
 /**
  * Event for sending server-sent event data to main for processing.
@@ -18,7 +19,7 @@ export type SSEUpdateEvent = {
 };
 
 declare global {
-// Map containing the events that will be sent between view and main.
+  // Map containing the events that will be sent between view and main.
   interface DocumentEventMap {
       sseDeleteEvent: CustomEvent<SSEDeleteEvent>;
       sseUpdateEvent: CustomEvent<SSEUpdateEvent>;
@@ -102,7 +103,7 @@ export class Model {
       },
     };
     const authUrl = this.url + "/" + authPath;
-    return typedFetch<any>(authUrl, options);
+    return typedFetch<JSON>(authUrl, options);
   }
   
   /**
@@ -186,7 +187,7 @@ export class Model {
       },
     };
     const colUrl = this.url + path;
-    return typedFetch<any>(colUrl, options);
+    return typedFetch<JSON>(colUrl, options);
   }
 
   // /**
@@ -239,6 +240,11 @@ export class Model {
    */
   subscribeCol(path: string, authToken: string): void {
     path = this.url + path + "?mode=subscribe";
+
+    // Create a JSON schema validator.
+    const Ajv = require("ajv");
+    const ajv = new Ajv();
+
     fetchEventSource(path, {
       // Pass in the headers
       method: "GET",
@@ -249,7 +255,16 @@ export class Model {
 
       // Handle the messages
       onmessage(msg: EventSourceMessage) {
-        /* NEED TO VALIDATE !!! */
+        // Validate the message from the query
+        const valid = ajv.validate(EventSchema, msg);
+        if (!valid) {
+          slog.info("subscribeCol: Failed to validate response.");
+          console.log(ajv.errors);
+          throw new Error(
+            `Internal Server Error: Could not validate message`,
+          );
+        }
+
         switch(msg.event) {
           case "": // Database sent an empty message for keeping connection open
             console.log("SSE sent message: \"", msg.data, "\"");
@@ -285,12 +300,12 @@ export class Model {
    * Creates a document representing a posted message.
    * It will have a random name at the given location.
    *
-   * @param path is a string representing the path of the document's collection to add
-   *             the new document to.
+   * @param path      a string representing the path of the document's collection to add
+   *                  the new document to.
    * @param authToken a string that represents the user's authentication token to the database
-   * @param msg is a string representing the post's message.
-   * @param parent is a string representing the post's parent message.
-   * @returns type any representing a JSON object that was returned by the given database.
+   * @param msg       a string representing the post's message.
+   * @param parent    a string representing the post's parent message.
+   * @returns         type any representing a JSON object that was returned by the given database.
    */
   postDoc(
     path: string,
@@ -315,7 +330,7 @@ export class Model {
       },
     };
     const docUrl = this.url + path;
-    return typedFetch<any>(docUrl, options);
+    return typedFetch<JSON>(docUrl, options);
   }
 
   /**
@@ -344,13 +359,14 @@ export class Model {
 
   /**
    * Calls PATCH on the document at the given path.
-   * @param path the path of the document in the database
+   * 
+   * @param path      the path of the document in the database
    * @param authToken a string that represents the user's authentication token to the database
-   * @param op the type of operation to use for the PATCH
-   * @param JSONpath the path to the JSON value to patch
+   * @param op        the type of operation to use for the PATCH
+   * @param JSONpath  the path to the JSON value to patch
    * @param JSONvalue the value to modify at the JSONpath
-   * @returns Promise of type any representing a JSON object returned by the database.
-   *          Confirms whether the patch was successful or not.
+   * @returns         Promise of type any representing a JSON object returned by the database.
+   *                  Confirms whether the patch was successful or not.
    */
   patchDoc(path: string, authToken: string, op: string, JSONpath: string, JSONvalue: string): Promise<any> {
     const options = {
@@ -366,6 +382,6 @@ export class Model {
     };
 
     const docUrl = this.url + path;
-    return typedFetch<any>(docUrl, options);
+    return typedFetch<J>(docUrl, options);
   }
 }

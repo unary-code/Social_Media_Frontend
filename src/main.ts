@@ -35,7 +35,6 @@ import {
 import TokenSchema from "../schemas/token.json";
 import PostSchema from "../schemas/post.json";
 import WorkspaceChannelSchema from "../schemas/workspacechannel.json";
-// import EventSchema from "../schemas/event.json";
 
 /**
  * Declare names and types of environment variables.
@@ -146,7 +145,7 @@ function main(): void {
     },
   );
   
-  // Add a listeners for getting/refreshing workspace and channnel events
+  // Add a listeners for getting/refreshing workspace and channel events
   document.addEventListener("getWorkspacesAndChannelsEvent", getCurrentWorkspacesAndChannels);
   document.addEventListener("refreshWorkspacesAndChannelsEvent", getCurrentWorkspacesAndChannels);
 
@@ -317,7 +316,7 @@ function main(): void {
             throw new Error(`Channel already exists.`);
           } else {
             // Another error occurred from the database
-            throw new Error(
+            throw new Error (
               `Internal Server Error: Channel could not be created.`,
             );
           }
@@ -325,7 +324,8 @@ function main(): void {
         .then(() => {
           // Call PUT on model to create the "posts" collection
           let colPath = path + "/posts/";
-          model.putCol(colPath, authToken)
+          model
+            .putCol(colPath, authToken)
             .then((responseCode: number) => {
               // A new collection was not successfully created
               if (responseCode == 201) {
@@ -386,7 +386,8 @@ function main(): void {
         .then(() => {
           // Call PUT on model to create the "channels" collection
           let colPath = path + "/channels/";
-          model.putCol(colPath, authToken)
+          model
+            .putCol(colPath, authToken)
             .then((responseCode: number) => {
               // A new collection was not successfully created
               if (responseCode == 201) {
@@ -548,20 +549,21 @@ function main(): void {
   /**
    * Handles SSE Update Events from the database. Processes the type of update,
    * and calls the appropriate update to the View.
+   * 
    * @param evt the custom event for SSE updates
    */
   function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>): void {
     slog.info("main: handleServerUpdateEvent beginning");
     let data = evt.detail.JSONdata;
-    // // Validate the event data's JSON object.
-    // const valid = ajv.validate(EventSchema, data);
-    // if (!valid) {
-    //   slog.info("handleServerUpdateEvent: Failed to validate response.");
-    //   console.log(ajv.errors);
-    //   throw new Error(
-    //     `Internal Server Error: Could not validate event data`,
-    //   );
-    // }
+    // Validate the event data's JSON object.
+    const valid = ajv.validate(PostSchema, data);
+    if (!valid) {
+      slog.info("handleServerUpdateEvent: Failed to validate response.");
+      console.log(ajv.errors);
+      throw new Error(
+        `Internal Server Error: Could not validate event data`,
+      );
+    }
 
     let postPath: string = data.path;
     let postParent: string;
@@ -642,6 +644,7 @@ function main(): void {
 
   /**
    * Creates a new post message in the database, and updates the view.
+   * 
    * @param evt the custom event containing data to POST the user's sent message
    */
   function sendNewMessage(evt: CustomEvent<SendMessageEvent>): void {
@@ -661,6 +664,7 @@ function main(): void {
 
   /**
    * Sends the user's reaction. Modifies the reacted post.
+   * 
    * @param evt the custom event containing data to PATCH the user's reaction
    */
   function sendNewReaction(evt: CustomEvent<SendReactionEvent>): void {
@@ -673,6 +677,8 @@ function main(): void {
     model
       .patchDoc(docPath, authToken, evt.detail.op, JSONpath, username)
       .then((result: any) => {
+        // ***** VALIDATE result! ***** //
+
         if (result.patchFailed) {
           throw new Error(result.message);
         }

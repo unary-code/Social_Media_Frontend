@@ -84,6 +84,8 @@ class ReactionDisplay extends HTMLElement {
   displayReaction(reactionMap: Map<string, string[]>, icon: string, label: string, post: HTMLElement): void {
     if (this.shadowRoot) {
       console.log("RUN OF displayReaction (this.shadowRoot) is true")
+
+      /*
       const reactionToggle = document.createElement("input");
       reactionToggle.type = "checkbox";
       reactionToggle.className = "reaction-button";
@@ -94,11 +96,31 @@ class ReactionDisplay extends HTMLElement {
       reactionToggle.style.marginRight = "10px";
       reactionToggle.style.color = "#0e4574";
       reactionToggle.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon>`;
+      */
+      const reactionIconWithCountSection = document.createElement("button");
+      // reactionIconWithCountSection.style.color = "#0e4574";
+      reactionIconWithCountSection.classList.add("reactionIconWithCountSectionClass");
+      reactionIconWithCountSection.style.color = "#ff0";
+      reactionIconWithCountSection.style.backgroundColor = "#a0f";
+      reactionIconWithCountSection.style.borderRadius = "5px";
+      reactionIconWithCountSection.style.marginLeft = "10px";
+      reactionIconWithCountSection.style.marginRight = "10px";
 
+      // reactionIconWithCountSection.style.paddingRight = "30px";
+      reactionIconWithCountSection.style.width = "75px";
+      reactionIconWithCountSection.style.display = "flex";
+      reactionIconWithCountSection.style.justifyContent = "space-between";
+
+      // visibility: hidden
+      // Got rid of "marginLeft: 21px;" for <section id=${label + "-count"}> element.
+      reactionIconWithCountSection.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon><section id=${label + "-count"} class="reaction-count-section" style="color: #0e4574; background-color: #0ff">-1</section>`;
+
+      /*
       const reactionCount = document.createElement("section");
       reactionCount.id = label + "-count";
       reactionCount.style.marginLeft = "21px";
       reactionCount.style.color = "#0e4574";
+      */
 
       console.log("reactionMap=", reactionMap);
       console.log("typeof(reactionMap)=", typeof(reactionMap));
@@ -110,19 +132,45 @@ class ReactionDisplay extends HTMLElement {
       console.log("reactionMapAsMap=", reactionMapAsMap);
       console.log("typeof(reactionMapAsMap)=", typeof(reactionMapAsMap));
 
-      const reactionArray = reactionMapAsMap.get(label);
-      if (reactionArray) {
-        reactionCount.textContent = reactionArray.length.toString();
-      }
+      // const reactionArray = reactionMapAsMap.get(label);
+      // if (reactionArray) {
+      //   reactionCount.textContent = reactionArray.length.toString();
+      // }
 
       const reactionContainer = document.createElement("section");
+      /*
       reactionContainer.appendChild(reactionToggle);
       reactionContainer.appendChild(reactionCount);
+      */
+      reactionContainer.appendChild(reactionIconWithCountSection);
       this.shadowRoot.appendChild(reactionContainer);
 
+      const reactionCountSection = reactionContainer.querySelector("section.reaction-count-section");
+      if (!(reactionCountSection instanceof HTMLElement)) {
+        console.log("reactionCountSection is not a section:", reactionCountSection);
+        return;
+      }
+
+      const reactionArray = reactionMapAsMap.get(label);
+      console.log("reactionArray=", reactionArray);
+     
+      if (reactionArray) {
+        console.log("reactionArray.length=", reactionArray.length);
+        reactionCountSection.textContent = reactionArray.length.toString();
+      }
+  
+
       // Handle clicks on reactions
-      reactionToggle.addEventListener("change", () => {
+      
+      // reactionToggle.addEventListener("change", () => {
+      reactionIconWithCountSection.addEventListener("click", () => {
+        console.log("reactionToggle change EVENT");
         let operation: string;
+
+        // NEED TO FIND A WAY TO DETERMINE IF THE USER HAS ALREADY CLICKED
+        // ON THE "SMILE" ICON OR NOT.
+        operation = "ArrayAdd";
+        /*
         // User reacted
         if (reactionToggle.checked) {
           operation = "ArrayAdd"
@@ -130,6 +178,7 @@ class ReactionDisplay extends HTMLElement {
           // User unreacted
           operation = "ArrayRemove"
         }
+        */
 
         // Send an event to main to request a PATCH for this reaction
         const newReactionEvent = new CustomEvent("sendReactionEvent", {
