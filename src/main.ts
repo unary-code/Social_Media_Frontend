@@ -34,7 +34,7 @@ import {
 } from "./model";
 import TokenSchema from "../schemas/token.json";
 import PostSchema from "../schemas/post.json";
-import WorkspaceChannelSchema from "../schemas/workspacechannel.json";
+// import WorkspaceChannelSchema from "../schemas/workspacechannel.json";
 // import ChannelSchema from "../schemas/channel.json";
 // import EventSchema from "../schemas/event.json";
 
