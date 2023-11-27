@@ -6,10 +6,15 @@
     },
     "doc": {},
     "meta": {
-      "createdAt": { "type": "int64" },
-      "createdBy": { "type": "string" },
-      "lastModifiedAt": { "type": "int64" },
-      "lastModifiedBy": { "type": "string" }
+      "type": "object",
+      "properties": {
+        "createdAt": { "type": "number" },
+        "createdBy": { "type": "string" },
+        "lastModifiedAt": { "type": "number" },
+        "lastModifiedBy": { "type": "string" }
+      },
+      "required": ["createdAt", "createdBy", "lastModifiedAt", "lastModifiedBy"],
+      "additionalProperties": false
     }
   },
   "required": ["path", "doc", "meta"],
