@@ -277,6 +277,7 @@ export class Model {
 
       // Keep connection open when the browser tab/window is hidden
       openWhenHidden: true
+      
     });
   }
 

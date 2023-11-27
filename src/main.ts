@@ -576,11 +576,13 @@ function main(): void {
     let updatedPost = document.getElementById(postPath);
 
     if (!(updatedPost instanceof HTMLLIElement)) {
+      console.log("updatedPost does not exist yet");
       /* 
       Post doesn't exist yet, the update was for a new post.
       If there is no parent, create a new top-level post. 
       */
       if (postParent == "") {
+        console.log(`postParent == ""`);
         let newPost: Post = {
           path: data.path,
           msgContent: data.doc.msg,
@@ -591,8 +593,12 @@ function main(): void {
           level: 0,
           reactions: new Map<string, string[]>(),
         };
+
+        console.log('BEFORE Call displayOnePost(newPost) on postView; newPost.msgContent=', newPost.msgContent);
         postView.displayOnePost(newPost);
       } else {
+        console.log("updatedPost DOES already exist");
+
         // The post is a reply, so send an event to its parent.
         let parent = document.getElementById(postParent);
         if (!(parent instanceof HTMLLIElement)) {
@@ -610,15 +616,21 @@ function main(): void {
             user: data.meta.createdBy
           },
         });
+
+        console.log('BEFORE Call parent.dispatchEvent(newReplyEvent) where newReplyEvent is a displayNewReplyEvent');
         parent.dispatchEvent(newReplyEvent);
       }
     } else {
+
+      
       // Post already exists, the update was for a reaction
       const newReactionEvent = new CustomEvent("updateReactionEvent", {
         detail: {
           reactions: data.doc.reactions
         },
       });
+
+      console.log('BEFORE Call updatedPost.dispatchEvent(newReactionEvent) where newReactionEvent is a updateReactionEvent');
       updatedPost.dispatchEvent(newReactionEvent);
     }
   }

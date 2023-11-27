@@ -81,7 +81,7 @@ class ReactionDisplay extends HTMLElement {
    * @param label 
    * @param post 
    */
-  displayReaction(reactionMap: Map<string, string[]>, icon: string, label: string, post: HTMLLIElement): void {
+  displayReaction(reactionMap: Map<string, string[]>, icon: string, label: string, post: HTMLElement): void {
     if (this.shadowRoot) {
       console.log("RUN OF displayReaction (this.shadowRoot) is true")
       const reactionToggle = document.createElement("input");
@@ -162,37 +162,34 @@ class ReactionDisplay extends HTMLElement {
  * A web component to display one post.
  */
 class PostComponent extends HTMLElement {
+  // Private variable to represent this component's shadow root
+  private shadow: ShadowRoot;
   // Represents the post's HTML component
-  private postElem!: HTMLLIElement;
+  private postElem!: HTMLElement;
   // Represents the post's reply HTML element
   private replyElem!: HTMLElement;
   // Represents this post's immediate replies
   private replies: PostComponent[] = [];
+  
 
   constructor() {
     super();
-    this.attachShadow({mode: "open"});
+    this.shadow = this.attachShadow({mode: "open"});
 
     console.log("RUN OF CONSTRUCTOR (PostComponent)");
 
     // Get the post list and template for a post component
-    let postList = document.querySelector("#comment-container");
     let postTemplate = document.querySelector("#post-template");
 
-    if (!(postList instanceof HTMLElement)) {
-      console.log("postList is not an HTML element:", postList);
-      return;
-    }
     if (!(postTemplate instanceof HTMLTemplateElement)) {
       console.log("postTemplate is not a template:", postTemplate);
       return;
     }
 
     // Create and add a new post from the template
-    const postClone = postTemplate.content.cloneNode(true);
-    const newPost = document.createElement("li");
-    newPost.className = "cloned-post";
-    newPost.append(postClone);
+    const clonedPost = postTemplate.content.cloneNode(true);
+    const newPost = document.createElement("section");
+    newPost.append(clonedPost);
 
     const replyToPostIconContainerEle = newPost.querySelector(".replyToPostIconContainer");
     if (!(replyToPostIconContainerEle instanceof HTMLElement)) {
@@ -227,43 +224,8 @@ class PostComponent extends HTMLElement {
   });
   */
 
-    postList.append(newPost);
     this.postElem = newPost;
-
-
-
-
-    // COPIED THE EVENT LISTENERS FROM THE connectedCallback
-    // TO HERE.
-    // Get the reply icon for this post.
-    let replyToPostIconContainer = this.replyElem;
-    
-    // Add effects when the user's mouse hovers over it.
-    this.postElem.addEventListener("mouseenter", function (event: MouseEvent) {
-      console.log("MOUSEENTER ON postElem element.");
-      this.style.backgroundColor = "#0f0";
-      // replyToPostIconContainerEle.removeAttribute("hidden");
-      replyToPostIconContainer.style.visibility = "visible";
-    });
-
-    this.postElem.addEventListener("mouseleave", function (event: MouseEvent) {
-      console.log("MOUSELEAVE OUT OF postElem element.");
-      this.style.backgroundColor = "#f00";
-      // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
-      replyToPostIconContainer.style.visibility = "hidden";
-    });
-
-    // Handle new reactions and update this reaction counter
-    this.postElem.addEventListener(
-      "updateReactionEvent", 
-      ((evt: CustomEvent<UpdateReactionEvent>) => {
-        slog.info("postView: UpdateReactionEvent Listener beginning");
-        console.log("evt.detail.reactions=", evt.detail.reactions);
-        console.log("typeof(evt.detail.reactions)=", typeof(evt.detail.reactions));
-        this.setReactions(evt.detail.reactions);
-      }) as EventListener
-    );
-
+    this.shadow.append(newPost);
   }
 
   getPostElem() {
@@ -278,14 +240,14 @@ class PostComponent extends HTMLElement {
     // Add effects when the user's mouse hovers over it.
     this.postElem.addEventListener("mouseenter", function (event: MouseEvent) {
       console.log("MOUSEENTER ON postElem element.");
-      this.style.backgroundColor = "#0f0";
+      this.style.backgroundColor = "#d0c9bf";
       // replyToPostIconContainerEle.removeAttribute("hidden");
       replyToPostIconContainer.style.visibility = "visible";
     });
 
     this.postElem.addEventListener("mouseleave", function (event: MouseEvent) {
       console.log("MOUSELEAVE OUT OF postElem element.");
-      this.style.backgroundColor = "#f00";
+      this.style.backgroundColor = "#a0998f";
       // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
       replyToPostIconContainer.style.visibility = "hidden";
     });
@@ -477,7 +439,6 @@ export class PostView {
       document.dispatchEvent(newMessageEvent);
 
       msgInput.value = "";
-
     });
 
     
@@ -490,7 +451,7 @@ export class PostView {
    *                    their replies.
    */
   updatePosts(allMessages: Post[]): void {
-      slog.info("postView: postsUpdate() beginning");
+      slog.info("postView: updatePosts() beginning");
 
       // Get the section with all posts.
       const postList = document.getElementById("comment-container");
@@ -521,7 +482,7 @@ export class PostView {
     slog.info("postView: displayAllPosts() beginning");
 
     let newPostComponent = displayNewPost(post);
-
+    
     // console.log("ADD EVENT LISTENER TO NEWPOST");
     // // if (newPost.shadowRoot != null) {
     newPostComponent.getPostElem().addEventListener("click", (event: MouseEvent) => {
@@ -589,10 +550,27 @@ function displayNewPost(post: Post): PostComponent {
 
   // Create the post component
   const newPost = document.createElement("post-component");
+
   if (!(newPost instanceof PostComponent)) {
     slog.info("Could not create a post-component");
     throw new Error(`Could not create a PostComponent`);
   }
+
+  // Get the section with all posts.
+  const postList = document.getElementById("comment-container");
+
+  if (!(postList instanceof HTMLElement)) {
+      console.log("postList is not an HTMLElement:", postList);
+      throw new Error(`post list is not an HTML element`);
+  }
+
+  // Wrap the post component in a list element
+  const newPostListElem = document.createElement("li");
+  newPostListElem.className = "post-component-list-elem";
+  newPostListElem.append(newPost);
+
+  // Add the new post to the comment container element
+  postList.append(newPostListElem);
 
   // Set the post's attributes
   const date = new Date(post.time).toString();
