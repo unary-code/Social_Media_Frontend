@@ -34,8 +34,7 @@ import {
 } from "./model";
 import TokenSchema from "../schemas/token.json";
 import PostSchema from "../schemas/post.json";
-// import WorkspaceChannelSchema from "../schemas/workspacechannel.json";
-// import ChannelSchema from "../schemas/channel.json";
+import WorkspaceChannelSchema from "../schemas/workspacechannel.json";
 // import EventSchema from "../schemas/event.json";
 
 /**
@@ -174,13 +173,9 @@ function main(): void {
         "/channels/" +
         evt.detail.channel +
         "/posts/";
-      let queriedDocs = model.getCol(path, authToken);
 
-      // // Create a JSON schema validator.
-      // const Ajv = require("ajv");
-      // const ajv = new Ajv();
-
-      queriedDocs
+      model
+        .getCol(path, authToken)
         .then((result) => {
           let allMessages: Post[] = [];
           for (let doc of result) {
@@ -485,15 +480,15 @@ function main(): void {
       .then(async (result) => {
         let allWorkspaces: Workspace[] = [];
         for (let workspace of result) {
-          // // Validate the workspace from the query
-          // const valid = ajv.validate(WorkspaceChannelSchema, workspace);
-          // if (!valid) {
-          //   slog.info("getCurrentWorkspacesAndChannels: Failed to validate response.");
-          //   console.log(ajv.errors);
-          //   throw new Error(
-          //     `Internal Server Error: Could not validate workspace`,
-          //   );
-          // }
+          // Validate the workspace from the query
+          const valid = ajv.validate(WorkspaceChannelSchema, workspace);
+          if (!valid) {
+            slog.info("getCurrentWorkspacesAndChannels: Failed to validate response.");
+            console.log(ajv.errors);
+            throw new Error(
+              `Internal Server Error: Could not validate workspace`,
+            );
+          }
 
           // Create a new workspace object
           const workspaceName = workspace.path.slice(1);
@@ -511,15 +506,15 @@ function main(): void {
             .then((result) => {
               console.log("getCol result:", result);
               for (let channel of result) {
-                // // Validate the channel from the query
-                // const valid = ajv.validate(WorkspaceChannelSchema, channel);
-                // if (!valid) {
-                //   slog.info("getCurrentWorkspacesAndChannels: Failed to validate response.");
-                //   console.log(ajv.errors);
-                //   throw new Error(
-                //     `Internal Server Error: Could not validate channel`,
-                //   );
-                // }
+                // Validate the channel from the query
+                const valid = ajv.validate(WorkspaceChannelSchema, channel);
+                if (!valid) {
+                  slog.info("getCurrentWorkspacesAndChannels: Failed to validate response.");
+                  console.log(ajv.errors);
+                  throw new Error(
+                    `Internal Server Error: Could not validate channel`,
+                  );
+                }
                 
                 // Add channel to workspace
                 const splitPath = channel.path.split("/");
