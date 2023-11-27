@@ -381,6 +381,8 @@ export class Model {
       },
     };
 
+    console.log("options.body=", options.body);
+
     const docUrl = this.url + path;
     return typedFetch<J>(docUrl, options);
   }

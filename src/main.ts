@@ -554,6 +554,9 @@ function main(): void {
    */
   function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>): void {
     slog.info("main: handleServerUpdateEvent beginning");
+    // .doc.reactions
+
+    // evt.detail.JSONdata has the "doc", "meta", "path" fields.
     let data = evt.detail.JSONdata;
     // Validate the event data's JSON object.
     const valid = ajv.validate(PostSchema, data);
@@ -669,21 +672,31 @@ function main(): void {
    */
   function sendNewReaction(evt: CustomEvent<SendReactionEvent>): void {
     let docPath = process.env.DATABASE_PATH + evt.detail.path;
-    let JSONpath = "/doc/reactions/" + evt.detail.reaction;
+    // The website logged
+    // JSONpath:  /doc/reactions/smile
+    let JSONpath = "/reactions/" + evt.detail.reaction;
     let username = loginView.getUsername();
     console.log("operation: ", evt.detail.op);
     console.log("JSONpath: ", JSONpath);
     console.log("username: ", username);
+
+    // JSONpath is the 4th argument of patchDoc
+    // inside the post document's "doc" field. /reactions/frown
+    //        
     model
       .patchDoc(docPath, authToken, evt.detail.op, JSONpath, username)
       .then((result: any) => {
         // ***** VALIDATE result! ***** //
+        console.log("result of PATCH request");
+        console.log("result=", result);
 
         if (result.patchFailed) {
           throw new Error(result.message);
         }
       })
       .catch((error: Error) => {
+        console.log("error is");
+        console.log(error);
         console.log(error.message);
         pageView.displayError(error.message);
       });
