@@ -69,16 +69,7 @@ export type Post = {
 };
 
 /* A web component to display one post reaction */
-class ReactionDisplay extends HTMLElement {
-  // This component's shadow root
-  private shadow!: ShadowRoot;
-  // This reaction's button HTML representation
-  private reactButton!: HTMLButtonElement;
-  // This reaction's container which holds the button
-  private reactContainer!: HTMLElement
-  // Whether the reaction is reacted to or not
-  private reacted: boolean = false;
-
+class ReactionComponent extends HTMLElement {
   constructor() {
     super();
     this.shadow = this.attachShadow({ mode: "open" });
@@ -150,6 +141,7 @@ class ReactionDisplay extends HTMLElement {
 
   /**
    * Creates and displays the given reaction for a post.
+   * 
    * @param reactionMap 
    * @param icon 
    * @param label 
@@ -421,6 +413,7 @@ export class PostComponent extends HTMLElement {
 
   /**
    * Sets the indentation of the post using its reply level.
+   * 
    * @param level the reply level of the post, 
    *              where 0 is a top-level post, 1 is a reply to a top-level post, and so on...
    */
@@ -440,6 +433,7 @@ export class PostComponent extends HTMLElement {
 
   /**
    * Sets up this post's ability to add new replies to itself.
+   * 
    * @param children all current replies to this post.
    * @param level the current reply level of this post.
    */
@@ -535,7 +529,7 @@ export class PostComponent extends HTMLElement {
     msgReactions.style.display = "flex";
     msgReactions.style.flexDirection = "row";
     msgReactions.style.alignItems = "center";
-    if (!(msgReactions instanceof ReactionDisplay)) {
+    if (!(msgReactions instanceof ReactionComponent)) {
       console.log("No reaction-display element");
     } else {
       
@@ -569,7 +563,7 @@ export class PostComponent extends HTMLElement {
   }
 }
 
-customElements.define("reaction-display", ReactionDisplay);
+customElements.define("reaction-component", ReactionComponent);
 customElements.define("post-component", PostComponent);
 
 export class PostView {
@@ -752,6 +746,7 @@ export class PostView {
 
 /**
  * Displays a new post in the current channel.
+ * 
  * @param post the new post to be displayed
  * @returns the new PostComponent created to display the given post
  */

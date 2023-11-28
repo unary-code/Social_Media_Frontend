@@ -6,9 +6,8 @@
         },
         "data": {},
         "id": {
-            "type": "number"
+            "type": "string"
         }
     },
-    "required": ["event", "data", "id"],
-    "additionalProperties": false
+    "required": ["event", "data", "id"]
 }
