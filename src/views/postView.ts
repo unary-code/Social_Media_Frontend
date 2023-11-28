@@ -68,7 +68,7 @@ export type Post = {
 };
 
 /* A web component to display one post reaction */
-class ReactionDisplay extends HTMLElement {
+class ReactionComponent extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
@@ -76,6 +76,7 @@ class ReactionDisplay extends HTMLElement {
 
   /**
    * Creates and displays the given reaction for a post.
+   * 
    * @param reactionMap 
    * @param icon 
    * @param label 
@@ -85,18 +86,6 @@ class ReactionDisplay extends HTMLElement {
     if (this.shadowRoot) {
       console.log("RUN OF displayReaction (this.shadowRoot) is true")
 
-      /*
-      const reactionToggle = document.createElement("input");
-      reactionToggle.type = "checkbox";
-      reactionToggle.className = "reaction-button";
-      reactionToggle.id = label + "-button";
-      reactionToggle.style.marginTop = "5px";
-      reactionToggle.style.marginBottom = "5px";
-      reactionToggle.style.marginLeft = "10px";
-      reactionToggle.style.marginRight = "10px";
-      reactionToggle.style.color = "#0e4574";
-      reactionToggle.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon>`;
-      */
       const reactionIconWithCountSection = document.createElement("button");
       // reactionIconWithCountSection.style.color = "#0e4574";
       reactionIconWithCountSection.classList.add("reactionIconWithCountSectionClass");
@@ -173,15 +162,6 @@ class ReactionDisplay extends HTMLElement {
         // NEED TO FIND A WAY TO DETERMINE IF THE USER HAS ALREADY CLICKED
         // ON THE "SMILE" ICON OR NOT.
         operation = "ArrayAdd";
-        /*
-        // User reacted
-        if (reactionToggle.checked) {
-          operation = "ArrayAdd"
-        } else {
-          // User unreacted
-          operation = "ArrayRemove"
-        }
-        */
 
         // Send an event to main to request a PATCH for this reaction
         const newReactionEvent = new CustomEvent("sendReactionEvent", {
@@ -197,17 +177,6 @@ class ReactionDisplay extends HTMLElement {
       throw new Error("shadowRoot does not exist");
     }
   }
-
-  // updateReactionCount(post: Post, label: string): void {
-  //   if (this.shadowRoot) {
-  //     const reactionCount = document.getElementById(label + "-count");
-  //     if (reactionCount) {
-  //       reactionCount.textContent = (parseInt(reactionCount.innerHTML) + 1).toString();
-  //     }
-  //   } else {
-  //     throw new Error("shadowRoot does not exist");
-  //   }
-  // }
 }
 
 /**
@@ -222,7 +191,6 @@ class PostComponent extends HTMLElement {
   private replyElem!: HTMLElement;
   // Represents this post's immediate replies
   private replies: PostComponent[] = [];
-  
 
   constructor() {
     super();
@@ -349,6 +317,7 @@ class PostComponent extends HTMLElement {
 
   /**
    * Sets the indentation of the post using its reply level.
+   * 
    * @param level the reply level of the post, 
    *              where 0 is a top-level post, 1 is a reply to a top-level post, and so on...
    */
@@ -358,6 +327,7 @@ class PostComponent extends HTMLElement {
 
   /**
    * Sets up this post's ability to add new replies to itself.
+   * 
    * @param children all current replies to this post.
    * @param level the current reply level of this post.
    */
@@ -429,7 +399,7 @@ class PostComponent extends HTMLElement {
     msgReactions.style.display = "flex";
     msgReactions.style.flexDirection = "row";
     msgReactions.style.alignItems = "center";
-    if (!(msgReactions instanceof ReactionDisplay)) {
+    if (!(msgReactions instanceof ReactionComponent)) {
       console.log("No reaction-display element");
     } else {
       msgReactions.displayReaction(reactionMap, "lucide:smile", "smile", this.postElem);
@@ -448,7 +418,7 @@ class PostComponent extends HTMLElement {
   }
 }
 
-customElements.define("reaction-display", ReactionDisplay);
+customElements.define("reaction-component", ReactionComponent);
 customElements.define("post-component", PostComponent);
 
 export class PostView {
@@ -601,6 +571,7 @@ export class PostView {
 
 /**
  * Displays a new post in the current channel.
+ * 
  * @param post the new post to be displayed
  * @returns the new PostComponent created to display the given post
  */
@@ -610,7 +581,6 @@ function displayNewPost(post: Post): PostComponent {
   // Create the post component
   const newPost = document.createElement("post-component");
   
-
   if (!(newPost instanceof PostComponent)) {
     slog.info("Could not create a post-component");
     throw new Error(`Could not create a PostComponent`);
@@ -627,8 +597,6 @@ function displayNewPost(post: Post): PostComponent {
   // Wrap the post component in a list element
   const newPostListElem = document.createElement("li");
   newPostListElem.className = "post-component-list-elem";
-
-
   newPostListElem.append(newPost);
 
   // Add the new post to the comment container element

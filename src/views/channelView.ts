@@ -42,34 +42,33 @@ declare global {
 }
 
 /* A web component to display one channel */
-class ChannelDisplay extends HTMLElement {
+class ChannelComponent extends HTMLElement {
+    private shadow: ShadowRoot;
     private listItem!: HTMLUListElement;
     private chanButton!: HTMLButtonElement;
 
     constructor() {
         super();
-        this.attachShadow({ mode: "open" });
+        this.shadow = this.attachShadow({ mode: "open" });
 
         this.listItem = document.createElement("ul");
 
         // Create a button for the channel.
         this.chanButton = document.createElement("button");
         this.chanButton.className = "channel-list-button";
-        this.chanButton.textContent = newChannel.name;
 
-        // Add the new channel to the list of channels.
         this.listItem.appendChild(this.chanButton);
-        channelsList.appendChild(this.listItem);
-
-        // Display the channel's name on the main page.
-        channelBanner.textContent = newChannel.name;
-        channelBanner.style.fontSize = "20px";
-        channelBanner.style.fontWeight = "bold";
+        this.shadow.append(this.listItem);
     }
 
     connectedCallback(): void {
         // Add a listener for the button created.
         this.chanButton.addEventListener("click", () => {
+            // // Display the channel's name on the main page.
+            // this.channelBanner.textContent = newChannel.name;
+            // this.channelBanner.style.fontSize = "20px";
+            // this.channelBanner.style.fontWeight = "bold";
+
             // Send a getPosts event to main, which displays the channel's posts.
             const newPostsEvent = new CustomEvent("getPostsEvent", {
                 detail: {},
@@ -77,9 +76,18 @@ class ChannelDisplay extends HTMLElement {
             document.dispatchEvent(newPostsEvent);
         });
     }
+
+    /**
+     * Sets the name of the channel button.
+     * 
+     * @param channelName the name of the new channel
+     */
+    set buttonName(channelName: string) {
+        this.chanButton.textContent = channelName;
+    }
 }
 
-customElements.define("channel-display", ChannelDisplay);
+customElements.define("channel-component", ChannelComponent);
 
 export class ChannelView {
     // HTML List of channels
@@ -179,15 +187,17 @@ export class ChannelView {
             selectedWorkspace.channels.push(newChannel);
         }
 
-        // Add the new channel to the list of channels
-        const wsChannels = document.createElement("channel-display");
-        if (!(wsChannels instanceof HTMLElement)) {
-            console.log("wsChannels is not an HTMLElement:", wsChannels);
-            return;
-        } else {
-            // wsChannels.displayChannel(newChannel, this.channelsList);
-            this.channelsList.appendChild(wsChannels);
+        const wsChannels = document.createElement("channel-component");
+
+        if (!(wsChannels instanceof ChannelComponent)) {
+            slog.info("Could not create a channel-component");
+            throw new Error(`Could not create a ChannelComponent`);
         }
+
+        wsChannels.buttonName = newChannel.name;
+
+        // Add the new channel to the list of channels.
+        this.channelsList.appendChild(wsChannels);
     }
 
     /**
