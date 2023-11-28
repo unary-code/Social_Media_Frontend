@@ -41,68 +41,45 @@ declare global {
     }
 }
 
-// /* A web component to display one channel */
-// class ChannelDisplay extends HTMLElement {
-//     constructor() {
-//         super();
-//         this.attachShadow({ mode: "open" });
-//     }
+/* A web component to display one channel */
+class ChannelDisplay extends HTMLElement {
+    private listItem!: HTMLUListElement;
+    private chanButton!: HTMLButtonElement;
 
-//     displayChannel(reactionMap: Map<string, string[]>, icon: string, label: string, post: HTMLLIElement): void {
-//       if (this.shadowRoot) {
-//         const reactionToggle = document.createElement("input");
-//         reactionToggle.type = "checkbox";
-//         reactionToggle.className = "reaction-button";
-//         reactionToggle.id = label + "-button";
-//         reactionToggle.style.marginTop = "5px";
-//         reactionToggle.style.marginBottom = "5px";
-//         reactionToggle.style.marginLeft = "10px";
-//         reactionToggle.style.marginRight = "10px";
-//         reactionToggle.style.color = "#0e4574";
-//         reactionToggle.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon>`;
-  
-//         const reactionCount = document.createElement("section");
-//         reactionCount.id = label + "-count";
-//         reactionCount.style.marginLeft = "21px";
-//         reactionCount.style.color = "#0e4574";
-//         const reactionArray = reactionMap.get(label);
-//         if (reactionArray) {
-//           reactionCount.textContent = reactionArray.length.toString();
-//         }
-  
-//         const reactionContainer = document.createElement("section");
-//         reactionContainer.appendChild(reactionToggle);
-//         reactionContainer.appendChild(reactionCount);
-//         this.shadowRoot.appendChild(reactionContainer);
-  
-//         // Handle clicks on reactions
-//         reactionToggle.addEventListener("change", () => {
-//           let operation: string;
-//           // User reacted
-//           if (reactionToggle.checked) {
-//             operation = "ArrayAdd"
-//           } else {
-//             // User unreacted
-//             operation = "ArrayRemove"
-//           }
-  
-//           // Send an event to main to request a PATCH for this reaction
-//           const newReactionEvent = new CustomEvent("sendReactionEvent", {
-//             detail: {
-//               path: post.id,
-//               op: operation,
-//               reaction: label
-//             },
-//           });
-//           document.dispatchEvent(newReactionEvent);
-//         });
-//       } else {
-//         throw new Error("shadowRoot does not exist");
-//       }
-//     }
-// }
+    constructor() {
+        super();
+        this.attachShadow({ mode: "open" });
 
-// customElements.define("channel-display", ChannelDisplay);
+        this.listItem = document.createElement("ul");
+
+        // Create a button for the channel.
+        this.chanButton = document.createElement("button");
+        this.chanButton.className = "channel-list-button";
+        this.chanButton.textContent = newChannel.name;
+
+        // Add the new channel to the list of channels.
+        this.listItem.appendChild(this.chanButton);
+        channelsList.appendChild(this.listItem);
+
+        // Display the channel's name on the main page.
+        channelBanner.textContent = newChannel.name;
+        channelBanner.style.fontSize = "20px";
+        channelBanner.style.fontWeight = "bold";
+    }
+
+    connectedCallback(): void {
+        // Add a listener for the button created.
+        this.chanButton.addEventListener("click", () => {
+            // Send a getPosts event to main, which displays the channel's posts.
+            const newPostsEvent = new CustomEvent("getPostsEvent", {
+                detail: {},
+            });
+            document.dispatchEvent(newPostsEvent);
+        });
+    }
+}
+
+customElements.define("channel-display", ChannelDisplay);
 
 export class ChannelView {
     // HTML List of channels
@@ -191,8 +168,8 @@ export class ChannelView {
      * Adds the given channel to the UI's displayed list of channels.
      * The channel then acts as a button to allow the user to select the channel.
      * 
-     * @param selectedWorkspace the workspace that the channel belongs to
-     * @param newChannel the channel to be added to the UI
+     * @param selectedWorkspace     the workspace that the channel belongs to
+     * @param newChannel            the channel to be added to the UI
      * @param addChannelToWorkspace a boolean indicating if the given channel should be added to
      *                              the given workspace's list of channels
      */
@@ -202,35 +179,15 @@ export class ChannelView {
             selectedWorkspace.channels.push(newChannel);
         }
 
-        const listItem = document.createElement("ul");
-        // Create a button for the channel
-        const chanButton = document.createElement("button");
-        chanButton.textContent = newChannel.name;
-        chanButton.className = "channel-list-button";
-
-        // Add a listener for the button created
-        chanButton.addEventListener("click", (async) => {
-            // New selected channel
-            this.currChannel = {name: newChannel.name, posts: newChannel.posts};
-
-            // Display the channel's name on the main page.
-            this.channelBanner.textContent = newChannel.name;
-            this.channelBanner.style.fontSize = "20px";
-            this.channelBanner.style.fontWeight = "bold";
-
-            // Send a getPosts event to main, which display the channel's posts
-            const newPostsEvent = new CustomEvent("getPostsEvent", {
-                detail: {
-                    workspace: selectedWorkspace.name,
-                    channel: newChannel.name,
-                },
-            });
-            document.dispatchEvent(newPostsEvent);
-        });
-
         // Add the new channel to the list of channels
-        listItem.appendChild(chanButton);
-        this.channelsList.appendChild(listItem);
+        const wsChannels = document.createElement("channel-display");
+        if (!(wsChannels instanceof HTMLElement)) {
+            console.log("wsChannels is not an HTMLElement:", wsChannels);
+            return;
+        } else {
+            // wsChannels.displayChannel(newChannel, this.channelsList);
+            this.channelsList.appendChild(wsChannels);
+        }
     }
 
     /**

@@ -35,6 +35,7 @@ import {
 import TokenSchema from "../schemas/token.json";
 import PostSchema from "../schemas/post.json";
 import WorkspaceChannelSchema from "../schemas/workspacechannel.json";
+import PatchResponseSchema from "../schemas/patchResponse.json";
 
 /**
  * Declare names and types of environment variables.
@@ -560,7 +561,6 @@ function main(): void {
     // evt.detail.JSONdata has the "doc", "meta", "path" fields.
     let data = evt.detail.JSONdata;
 
-    /*
     // Validate the event data's JSON object.
     const valid = ajv.validate(PostSchema, data);
     if (!valid) {
@@ -570,7 +570,6 @@ function main(): void {
         `Internal Server Error: Could not validate event data`,
       );
     }
-    */
 
     let postPath: string = data.path;
     let postParent: string;
@@ -678,19 +677,28 @@ function main(): void {
     let docPath = process.env.DATABASE_PATH + evt.detail.path;
     // The website logged
     // JSONpath:  /doc/reactions/smile
-    let JSONpath = "/reactions/" + evt.detail.reaction;
+    let jsonPath = "/reactions/" + evt.detail.reaction;
     let username = loginView.getUsername();
     console.log("operation: ", evt.detail.op);
-    console.log("JSONpath: ", JSONpath);
+    console.log("jsonPath: ", jsonPath);
     console.log("username: ", username);
 
     // JSONpath is the 4th argument of patchDoc
     // inside the post document's "doc" field. /reactions/frown
     //        
     model
-      .patchDoc(docPath, authToken, evt.detail.op, JSONpath, username)
+      .patchDoc(docPath, authToken, evt.detail.op, jsonPath, username)
       .then((result: any) => {
-        // ***** VALIDATE result! ***** //
+        // Validate the PATCH result.
+        const valid = ajv.validate(PatchResponseSchema, result);
+        if (!valid) {
+          slog.info("sendNewReaction: Failed to validate response.");
+          console.log(ajv.errors);
+          throw new Error(
+            `Internal Server Error: Could not validate result`,
+          );
+        }
+
         console.log("result of PATCH request");
         console.log("result=", result);
 

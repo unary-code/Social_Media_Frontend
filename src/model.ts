@@ -259,7 +259,6 @@ export class Model {
         console.log("RUN OF onmessage;");
         console.log("msg=", msg);
 
-        /*
         // Validate the message from the query
         const valid = ajv.validate(EventSchema, msg);
         if (!valid) {
@@ -269,7 +268,6 @@ export class Model {
             `Internal Server Error: Could not validate message`,
           );
         }
-        */
 
         switch(msg.event) {
           case "": // Database sent an empty message for keeping connection open
@@ -374,12 +372,12 @@ export class Model {
    * @returns         Promise of type any representing a JSON object returned by the database.
    *                  Confirms whether the patch was successful or not.
    */
-  patchDoc(path: string, authToken: string, op: string, JSONpath: string, JSONvalue: string): Promise<any> {
+  patchDoc(path: string, authToken: string, op: string, jsonPath: string, jsonValue: string): Promise<any> {
     const options = {
       method: "PATCH",
       body: `[{"op": "${op}",
-              "path": "${JSONpath}",
-              "value": "${JSONvalue}"}]`,
+              "path": "${jsonPath}",
+              "value": "${jsonValue}"}]`,
       headers: {
         "Accept": "application/json",
         Authorization: "Bearer " + authToken,
@@ -391,7 +389,6 @@ export class Model {
 
     const docUrl = this.url + path;
 
-    // any to J
-    return typedFetch<any>(docUrl, options);
+    return typedFetch<JSON>(docUrl, options);
   }
 }
