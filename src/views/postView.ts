@@ -138,11 +138,14 @@ class ReactionDisplay extends HTMLElement {
       // }
 
       const reactionContainer = document.createElement("section");
+
       /*
       reactionContainer.appendChild(reactionToggle);
       reactionContainer.appendChild(reactionCount);
       */
       reactionContainer.appendChild(reactionIconWithCountSection);
+
+      
       this.shadowRoot.appendChild(reactionContainer);
 
       const reactionCountSection = reactionContainer.querySelector("section.reaction-count-section");
@@ -274,6 +277,13 @@ class PostComponent extends HTMLElement {
   */
 
     this.postElem = newPost;
+    this.postElem.style.backgroundColor = '#141';
+    this.postElem.style.width = '100%';
+    this.postElem.style.paddingBottom = '100px';
+    this.postElem.style.paddingRight = '100px';
+    // this.postElem.style.marginRight = '50px';
+
+
     this.shadow.append(newPost);
   }
 
@@ -596,9 +606,10 @@ export class PostView {
  */
 function displayNewPost(post: Post): PostComponent {
   console.log("RUN displayNewPost()");
-
+  console.log()
   // Create the post component
   const newPost = document.createElement("post-component");
+  
 
   if (!(newPost instanceof PostComponent)) {
     slog.info("Could not create a post-component");
@@ -616,6 +627,8 @@ function displayNewPost(post: Post): PostComponent {
   // Wrap the post component in a list element
   const newPostListElem = document.createElement("li");
   newPostListElem.className = "post-component-list-elem";
+
+
   newPostListElem.append(newPost);
 
   // Add the new post to the comment container element

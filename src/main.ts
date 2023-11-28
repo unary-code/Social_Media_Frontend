@@ -553,11 +553,14 @@ function main(): void {
    * @param evt the custom event for SSE updates
    */
   function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>): void {
+    console.log("\n\n\nHANDLE SERVER UPDATE EVENT");
     slog.info("main: handleServerUpdateEvent beginning");
     // .doc.reactions
 
     // evt.detail.JSONdata has the "doc", "meta", "path" fields.
     let data = evt.detail.JSONdata;
+
+    /*
     // Validate the event data's JSON object.
     const valid = ajv.validate(PostSchema, data);
     if (!valid) {
@@ -567,6 +570,7 @@ function main(): void {
         `Internal Server Error: Could not validate event data`,
       );
     }
+    */
 
     let postPath: string = data.path;
     let postParent: string;

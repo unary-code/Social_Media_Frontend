@@ -70,6 +70,7 @@ function checkResponseFetch(
   options?: RequestInit,
 ): Promise<number> {
   return fetch(url, options).then((response: Response) => {
+    console.log("response=", response);
     slog.info("checkResponseFetch returned");
     return response.status;
   });
@@ -255,6 +256,10 @@ export class Model {
 
       // Handle the messages
       onmessage(msg: EventSourceMessage) {
+        console.log("RUN OF onmessage;");
+        console.log("msg=", msg);
+
+        /*
         // Validate the message from the query
         const valid = ajv.validate(EventSchema, msg);
         if (!valid) {
@@ -264,6 +269,7 @@ export class Model {
             `Internal Server Error: Could not validate message`,
           );
         }
+        */
 
         switch(msg.event) {
           case "": // Database sent an empty message for keeping connection open
@@ -371,9 +377,9 @@ export class Model {
   patchDoc(path: string, authToken: string, op: string, JSONpath: string, JSONvalue: string): Promise<any> {
     const options = {
       method: "PATCH",
-      body: `{"op": "${op}",
+      body: `[{"op": "${op}",
               "path": "${JSONpath}",
-              "value": "${JSONvalue}"}`,
+              "value": "${JSONvalue}"}]`,
       headers: {
         "Accept": "application/json",
         Authorization: "Bearer " + authToken,
@@ -384,6 +390,8 @@ export class Model {
     console.log("options.body=", options.body);
 
     const docUrl = this.url + path;
-    return typedFetch<J>(docUrl, options);
+
+    // any to J
+    return typedFetch<any>(docUrl, options);
   }
 }
