@@ -25,7 +25,8 @@ import {
   PostView,
   Post,
   SendMessageEvent,
-  SendReactionEvent
+  SendReactionEvent,
+  UpdateReplyToEvent
 } from "./views/postView"
 import { 
   Model,
@@ -35,6 +36,8 @@ import {
 import TokenSchema from "../schemas/token.json";
 import PostSchema from "../schemas/post.json";
 import WorkspaceChannelSchema from "../schemas/workspacechannel.json";
+
+import {PostComponent} from './views/postView'
 
 /**
  * Declare names and types of environment variables.
@@ -164,120 +167,15 @@ function main(): void {
   document.addEventListener(
     "getPostsEvent",
     function (evt: CustomEvent<GetPostsEvent>) {
-      console.log("getPostsEvent", evt);
       let path =
         process.env.DATABASE_PATH +
         "/" +
-        evt.detail.workspace +
+        workspaceView.getSelectedWorkspace().name +
         "/channels/" +
-        evt.detail.channel +
+        channelView.getCurrentChannel().name +
         "/posts/";
-
-      model
-        .getCol(path, authToken)
-        .then((result) => {
-          let allMessages: Post[] = [];
-          for (let doc of result) {
-            // Validate the document from the query
-            const valid = ajv.validate(PostSchema, doc);
-            if (!valid) {
-              slog.info("GetPostsEvent: Failed to validate response.");
-              console.log(ajv.errors);
-              throw new Error(
-                `Internal Server Error: Could not validate document`,
-              );
-            }
-
-            // Convert reactions object to a Map.
-            let msgReactions = new Map<string, string[]>();
-            if (doc.doc.reactions) {
-              msgReactions = new Map(Object.entries(doc.doc.reactions));
-            }
-
-            // Pre-process undefined reactions to empty arrays.
-            let allReactions = ["smile", "frown", "like", "celebrate"];
-            let emptyArray: string[] = [];
-            for (let reaction of allReactions) {
-              if (!msgReactions.has(reaction)) {
-                msgReactions.set(reaction, emptyArray);
-              }
-            }
-
-            let emptyMessages: Post[] = [];
-            let msg: Post = {
-              path: doc.path,
-              msgContent: doc.doc.msg,
-              user: doc.meta.createdBy,
-              time: doc.meta.createdAt,
-              parent: doc.doc.parent,
-              children: emptyMessages,
-              level: 0,
-              reactions: msgReactions,
-            };
-            allMessages.push(msg);
-          }
-
-          // Sort all messages in the channel by time.
-          allMessages.sort((x, y) => x.time - y.time);
-
-          // Store the messages hierarchy.
-          let sortedMessages: Post[] = [];
-
-          // Create a mapping of post IDs to their corresponding parents.
-          let parentMap = new Map<string, string>();
-
-          for (let msg of allMessages) {
-            let parent = msg.parent;
-            if (!parent) {
-              parent = "";
-            }
-            parentMap.set(msg.path, parent);
-            if (parent == "") {
-              sortedMessages.push(msg);
-            } else {
-              // Construct the full path to the message.
-              let fullPath: string[] = [];
-              let name = parent;
-              while (name != "") {
-                fullPath.unshift(name);
-                let val = parentMap.get(name);
-                if (val != undefined) {
-                  name = val;
-                } else {
-                  name = "";
-                }
-              }
-
-              // Set the correct hierarchy level.
-              msg.level = fullPath.length;
-
-              // Find the message's parent in the hierarchy.
-              let post = msg;
-              let list = sortedMessages;
-              for (let elem of fullPath) {
-                for (let postElem of list) {
-                  if (postElem.path == elem) {
-                    post = postElem;
-                    list = post.children;
-                    break;
-                  }
-                }
-              }
-
-              // Insert the message into the hierarchy.
-              post.children.push(msg);
-            }
-          }
-          // Update the UI with the queried posts
-          postView.updatePosts(sortedMessages);
-          // Subscribe to the channel to get live updates about posts
-          //let path = process.env.DATABASE_PATH + "/" + evt.detail.workspace + "/channels/" + evt.detail.channel + "/posts/";
-          model.subscribeCol(path, authToken)
-        })
-        .catch((error: Error) => {
-          console.log(error.message);
-          pageView.displayError(error.message)
-        });
+      console.log("subscribeCol(): ", path);
+      model.subscribeCol(path, authToken);
     },
   );
 
@@ -464,6 +362,32 @@ function main(): void {
   document.addEventListener("sendMessageEvent", sendNewMessage);
   document.addEventListener("sendReactionEvent", sendNewReaction);
 
+  document.addEventListener("updateReplyToEvent", (evt: CustomEvent<UpdateReplyToEvent>) => {
+    // this.postToReplyTo = evt.detail.postPath;
+
+    // this.style.backgroundColor = "#fff";
+
+    // I need to change the display from "hidden" to "", for the box
+    // that says "Reply to user".
+
+    
+    const replyToInfoDiv = document.getElementById("reply-to-info-div");
+    if (!(replyToInfoDiv instanceof HTMLParagraphElement)) {
+      console.log("replyToInfoDiv is not a Paragraph element:", replyToInfoDiv);
+      return;
+    }
+
+    const usernameOfParentPost = evt.detail.usernameOfParentPost;
+    // const usernameOfParentPost = loginView.getUsername();
+    
+    console.log("usernameOfParentPost=", usernameOfParentPost);
+    
+    // 
+    replyToInfoDiv.innerHTML = `Reply to ` + usernameOfParentPost;
+    replyToInfoDiv.style.visibility = "visible";
+
+  });
+
   slog.info("main: finished added listeners");
 
   /**
@@ -554,6 +478,7 @@ function main(): void {
    */
   function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>): void {
     console.log("\n\n\nHANDLE SERVER UPDATE EVENT");
+
     slog.info("main: handleServerUpdateEvent beginning");
     // .doc.reactions
 
@@ -581,10 +506,15 @@ function main(): void {
       postParent = "";
     }
 
-    // Check if the updated post already exists
-    let updatedPost = document.getElementById(postPath);
+    console.log("postPath=", postPath);
 
-    if (!(updatedPost instanceof HTMLLIElement)) {
+
+    // Check if the updated post already exists
+    let updatedPost:HTMLElement|null = document.getElementById(postPath);
+    console.log("typeof(updatedPost)=", typeof(updatedPost));
+
+    // if (!(updatedPost instanceof HTMLLIElement)) {
+    if (!(updatedPost instanceof HTMLElement)) {
       console.log("updatedPost does not exist yet");
       /* 
       Post doesn't exist yet, the update was for a new post.
@@ -640,7 +570,27 @@ function main(): void {
       });
 
       console.log('BEFORE Call updatedPost.dispatchEvent(newReactionEvent) where newReactionEvent is a updateReactionEvent');
-      updatedPost.dispatchEvent(newReactionEvent);
+
+      // const updatedPostPostElem = document.getElementById(postPath);
+
+      // updatedPost is a <li>
+      // updatedPostChild is a <post-component>
+      //
+      const updatedPostChild = updatedPost.children[0];
+      console.log("typeof(updatedPostChild)=", typeof(updatedPostChild));
+
+      const updatedPostPostElem = (updatedPostChild as PostComponent).getPostElem();
+
+      console.log("typeof(updatedPostPostElem)=", typeof(updatedPostPostElem));
+      if (!(updatedPostPostElem instanceof HTMLElement)) {
+        console.log("pdatedPostPostElem is NOT a HTMLElement");
+        return;
+      }
+
+
+      // updatedPost.dispatchEvent(newReactionEvent);
+      updatedPostPostElem.dispatchEvent(newReactionEvent);
+
     }
   }
 
@@ -691,16 +641,13 @@ function main(): void {
       .patchDoc(docPath, authToken, evt.detail.op, JSONpath, username)
       .then((result: any) => {
         // ***** VALIDATE result! ***** //
-        console.log("result of PATCH request");
-        console.log("result=", result);
+        console.log("result of PATCH request = ", result);
 
         if (result.patchFailed) {
           throw new Error(result.message);
         }
       })
       .catch((error: Error) => {
-        console.log("error is");
-        console.log(error);
         console.log(error.message);
         pageView.displayError(error.message);
       });

@@ -277,6 +277,7 @@ export class Model {
             break;
           case "update": // Database had either a new post or a post modification
             // Convert the data to JSON and send it to main
+            console.log("BEFORE sending a newSSEUpdateEvent");
             let eventData = JSON.parse(msg.data);
             const newSSEUpdateEvent = new CustomEvent("sseUpdateEvent", {
               detail: {JSONdata: eventData}
@@ -285,6 +286,8 @@ export class Model {
             break;
           case "delete": // Database had a post deleted
             // Convert the data to JSON and send it to main
+            console.log("BEFORE sending a newSSEDeleteEvent");
+
             let eventPath = JSON.parse(msg.data);
             const newSSEDeleteEvent = new CustomEvent("sseDeleteEvent", {
               detail: {JSONpath: eventPath}
@@ -295,11 +298,16 @@ export class Model {
             console.log("SSE sent unknown event: ", msg);
         }
       },
-
+      // onerror() {
+      //   console.log("SSE fetch connection ran into an error!");
+      //   throw new Error(`Could not establish a connection to the database.`);
+      // },
+    
       // Keep connection open when the browser tab/window is hidden
       openWhenHidden: true
       
     });
+
   }
 
   /**
