@@ -332,12 +332,12 @@ export class PostComponent extends HTMLElement {
     // this.postElem.style.marginRight = '50px';
 
     // Create the section for the post's reactions.
-    const msgReactions = document.createElement("reaction-display");
+    const msgReactions = document.createElement("reaction-component");
     msgReactions.style.display = "flex";
     msgReactions.style.flexDirection = "row";
     msgReactions.style.alignItems = "center";
-    if (!(msgReactions instanceof ReactionDisplay)) {
-      console.log("No reaction-display element");
+    if (!(msgReactions instanceof ReactionComponent)) {
+      console.log("No reaction-component element");
     }
 
     this.shadow.append(newPost);

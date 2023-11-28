@@ -55,27 +55,27 @@ class ChannelComponent extends HTMLElement {
 
         // Create a button for the channel.
         this.chanButton = document.createElement("button");
-        this.chanButton.className = "channel-list-button";
+        this.chanButton.id = "channel-list-button";
 
         this.listItem.appendChild(this.chanButton);
         this.shadow.append(this.listItem);
     }
 
-    connectedCallback(): void {
-        // Add a listener for the button created.
-        this.chanButton.addEventListener("click", () => {
-            // // Display the channel's name on the main page.
-            // this.channelBanner.textContent = newChannel.name;
-            // this.channelBanner.style.fontSize = "20px";
-            // this.channelBanner.style.fontWeight = "bold";
+    // connectedCallback(): void {
+    //     // Add a listener for the button created.
+    //     this.chanButton.addEventListener("click", () => {
+    //         // // Display the channel's name on the main page.
+    //         // this.channelBanner.textContent = newChannel.name;
+    //         // this.channelBanner.style.fontSize = "20px";
+    //         // this.channelBanner.style.fontWeight = "bold";
 
-            // Send a getPosts event to main, which displays the channel's posts.
-            const newPostsEvent = new CustomEvent("getPostsEvent", {
-                detail: {},
-            });
-            document.dispatchEvent(newPostsEvent);
-        });
-    }
+    //         // Send a getPosts event to main, which displays the channel's posts.
+    //         const newPostsEvent = new CustomEvent("getPostsEvent", {
+    //             detail: {},
+    //         });
+    //         document.dispatchEvent(newPostsEvent);
+    //     });
+    // }
 
     /**
      * Sets the name of the channel button.
@@ -85,6 +85,24 @@ class ChannelComponent extends HTMLElement {
     set buttonName(channelName: string) {
         this.chanButton.textContent = channelName;
     }
+
+    // /**
+    //  * Sets the name of the currently selected channel.
+    //  * 
+    //  * @param channelName the name of the selected channel
+    //  */
+    // set currChannelName(channelName: string) {
+    //     this.currChannel.name = channelName;
+    // }
+
+    // /**
+    //  * Sets the posts of the currently selected channel.
+    //  * 
+    //  * @param channelPosts the posts of the selected channel
+    //  */
+    // set currChannelPosts(channelPosts: Post[]) {
+    //     this.currChannel.posts = channelPosts;
+    // }
 }
 
 customElements.define("channel-component", ChannelComponent);
@@ -195,6 +213,38 @@ export class ChannelView {
         }
 
         wsChannels.buttonName = newChannel.name;
+
+        const chanShadow = wsChannels.shadowRoot;
+
+        if (!(chanShadow instanceof ShadowRoot)) {
+            slog.info("wsChannels does not have a shadow root");
+            throw new Error(`wsChannels does not have a shadow root`);
+        }
+        
+        const button = chanShadow.getElementById("channel-list-button");
+        console.log("button", button);
+
+        if (!(button instanceof HTMLButtonElement)) {
+            slog.info("button is not an HTML Button element");
+            throw new Error(`button is not an HTML Button element`);
+        }
+
+        // Add a listener for the button created.
+        button.addEventListener("click", () => {
+            // New selected channel
+            this.currChannel = {name: newChannel.name, posts: newChannel.posts};
+
+            // Display the channel's name on the main page.
+            this.channelBanner.textContent = newChannel.name;
+            this.channelBanner.style.fontSize = "20px";
+            this.channelBanner.style.fontWeight = "bold";
+
+            // Send a getPosts event to main, which displays the channel's posts.
+            const newPostsEvent = new CustomEvent("getPostsEvent", {
+                detail: {},
+            });
+            document.dispatchEvent(newPostsEvent);
+        });
 
         // Add the new channel to the list of channels.
         this.channelsList.appendChild(wsChannels);
