@@ -532,17 +532,27 @@ export class PostComponent extends HTMLElement {
     super();
     this.attachShadow({mode: "open"});
 
+    /*
     // Get the post list and template for a post component
     let postTemplate = document.querySelector("#post-template");
     if (!(postTemplate instanceof HTMLTemplateElement)) {
       console.log("postTemplate is not a template:", postTemplate);
       return;
     }
-
     // Create and add a new post from the template
     const clonedPost = postTemplate.content.cloneNode(true);
+    */
     const newPost = document.createElement("section");
-    newPost.append(clonedPost);
+    // newPost.append(clonedPost);
+    newPost.innerHTML = `<section class="post", id="post-card">
+    <section class="replyToPostIconContainer"><iconify-icon icon="fa-solid:reply" aria-label="close"></iconify-icon>
+    </section>
+    <section class="message", id="message-info">
+      User - Time
+    </section>
+    <section class="message", id="message-content"></section>
+  </section>`;
+
     // Style the new post
     this.postElem = newPost;
     this.postElem.style.backgroundColor = '#141';
@@ -551,7 +561,8 @@ export class PostComponent extends HTMLElement {
     this.postElem.style.paddingRight = '100px';
 
     // Get the reply icon inside the component
-    const replyToPostIconContainerEle = newPost.querySelector(".replyToPostIconContainer");
+    // const replyToPostIconContainerEle = newPost.querySelector(".replyToPostIconContainer");
+    const replyToPostIconContainerEle = this.postElem.querySelector(".replyToPostIconContainer");
     if (!(replyToPostIconContainerEle instanceof HTMLElement)) {
       console.log("replyToPostIconContainerEle is not a HTML element:", replyToPostIconContainerEle);
       return;
@@ -686,7 +697,7 @@ export class PostView {
   // The list of all posts displayed
   private postList!: HTMLOListElement;
   // The list of current top-level posts displayed
-  private posts: Post[] = [];
+  // private posts: Post[] = [];
 
   constructor() {
     // Get the input message and button

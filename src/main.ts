@@ -53,7 +53,7 @@ declare const process: {
 /**
  * Initial entry to point of the application.
  */
-function main(): void {
+export function main(): void {
   let authToken: string;
 
   slog.info("Using database", [
