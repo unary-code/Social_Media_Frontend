@@ -26,7 +26,6 @@ import {
   Post,
   SendMessageEvent,
   SendReactionEvent,
-  UpdateReplyToEvent
 } from "./views/postView"
 import { 
   Model,
@@ -176,6 +175,7 @@ function main(): void {
         channelView.getCurrentChannel().name +
         "/posts/";
       console.log("subscribeCol(): ", path);
+      postView.clearPosts();
       model.subscribeCol(path, authToken);
     },
   );
@@ -363,32 +363,6 @@ function main(): void {
   document.addEventListener("sendMessageEvent", sendNewMessage);
   document.addEventListener("sendReactionEvent", sendNewReaction);
 
-  document.addEventListener("updateReplyToEvent", (evt: CustomEvent<UpdateReplyToEvent>) => {
-    // this.postToReplyTo = evt.detail.postPath;
-
-    // this.style.backgroundColor = "#fff";
-
-    // I need to change the display from "hidden" to "", for the box
-    // that says "Reply to user".
-
-    
-    const replyToInfoDiv = document.getElementById("reply-to-info-div");
-    if (!(replyToInfoDiv instanceof HTMLParagraphElement)) {
-      console.log("replyToInfoDiv is not a Paragraph element:", replyToInfoDiv);
-      return;
-    }
-
-    const usernameOfParentPost = evt.detail.usernameOfParentPost;
-    // const usernameOfParentPost = loginView.getUsername();
-    
-    console.log("usernameOfParentPost=", usernameOfParentPost);
-    
-    // 
-    replyToInfoDiv.innerHTML = `Reply to ` + usernameOfParentPost;
-    replyToInfoDiv.style.visibility = "visible";
-
-  });
-
   slog.info("main: finished added listeners");
 
   /**
@@ -478,10 +452,7 @@ function main(): void {
    * @param evt the custom event for SSE updates
    */
   function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>): void {
-    console.log("\n\n\nHANDLE SERVER UPDATE EVENT");
-
     slog.info("main: handleServerUpdateEvent beginning");
-    // .doc.reactions
 
     // evt.detail.JSONdata has the "doc", "meta", "path" fields.
     let data = evt.detail.JSONdata;
@@ -498,6 +469,7 @@ function main(): void {
 
     let postPath: string = data.path;
     let postParent: string;
+
     // Check if the post has the parent attribute
     if (data.doc.hasOwnProperty('parent')) {
       postParent = data.doc.parent; // The post is a reply
@@ -506,21 +478,17 @@ function main(): void {
     }
 
     console.log("postPath=", postPath);
-
+    console.log("postParent=", postParent);
 
     // Check if the updated post already exists
-    let updatedPost:HTMLElement|null = document.getElementById(postPath);
-    console.log("typeof(updatedPost)=", typeof(updatedPost));
+    let updatedPost: HTMLElement|null = document.getElementById(postPath);
 
-    // if (!(updatedPost instanceof HTMLLIElement)) {
-    if (!(updatedPost instanceof HTMLElement)) {
-      console.log("updatedPost does not exist yet");
-      /* 
+    if (!(updatedPost instanceof HTMLLIElement)) {
+      /*
       Post doesn't exist yet, the update was for a new post.
       If there is no parent, create a new top-level post. 
       */
       if (postParent == "") {
-        console.log(`postParent == ""`);
         let newPost: Post = {
           path: data.path,
           msgContent: data.doc.msg,
@@ -532,16 +500,13 @@ function main(): void {
           reactions: new Map<string, string[]>(),
         };
 
-        console.log('BEFORE Call displayOnePost(newPost) on postView; newPost.msgContent=', newPost.msgContent);
-        postView.displayOnePost(newPost);
+        postView.displayTopLevelPost(newPost);
       } else {
-        console.log("updatedPost DOES already exist");
-
         // The post is a reply, so send an event to its parent.
         let parent = document.getElementById(postParent);
         if (!(parent instanceof HTMLLIElement)) {
           console.log("Parent of updated post is not an HTMLLIElement: ", parent);
-          return;
+          throw new Error(`handleServerUpdateEvent: Could not find parent of new post`);
         }
 
         // Create and dispatch an event.
@@ -555,41 +520,30 @@ function main(): void {
           },
         });
 
-        console.log('BEFORE Call parent.dispatchEvent(newReplyEvent) where newReplyEvent is a displayNewReplyEvent');
         parent.dispatchEvent(newReplyEvent);
       }
     } else {
+      // // Post already exists, the update was for a reaction
+      // const newReactionEvent = new CustomEvent("updateReactionEvent", {
+      //   detail: {
+      //     reactions: data.doc.reactions
+      //   },
+      // });
 
-      
-      // Post already exists, the update was for a reaction
-      const newReactionEvent = new CustomEvent("updateReactionEvent", {
-        detail: {
-          reactions: data.doc.reactions
-        },
-      });
+      // const updatedPostChild = updatedPost.children[0];
+      // console.log("typeof(updatedPostChild)=", typeof(updatedPostChild));
 
-      console.log('BEFORE Call updatedPost.dispatchEvent(newReactionEvent) where newReactionEvent is a updateReactionEvent');
+      // const updatedPostPostElem = (updatedPostChild as PostComponent).getPostElem();
 
-      // const updatedPostPostElem = document.getElementById(postPath);
-
-      // updatedPost is a <li>
-      // updatedPostChild is a <post-component>
-      //
-      const updatedPostChild = updatedPost.children[0];
-      console.log("typeof(updatedPostChild)=", typeof(updatedPostChild));
-
-      const updatedPostPostElem = (updatedPostChild as PostComponent).getPostElem();
-
-      console.log("typeof(updatedPostPostElem)=", typeof(updatedPostPostElem));
-      if (!(updatedPostPostElem instanceof HTMLElement)) {
-        console.log("pdatedPostPostElem is NOT a HTMLElement");
-        return;
-      }
+      // console.log("typeof(updatedPostPostElem)=", typeof(updatedPostPostElem));
+      // if (!(updatedPostPostElem instanceof HTMLElement)) {
+      //   console.log("pdatedPostPostElem is NOT a HTMLElement");
+      //   return;
+      // }
 
 
-      // updatedPost.dispatchEvent(newReactionEvent);
-      updatedPostPostElem.dispatchEvent(newReactionEvent);
-
+      // // updatedPost.dispatchEvent(newReactionEvent);
+      // updatedPostPostElem.dispatchEvent(newReactionEvent);
     }
   }
 
