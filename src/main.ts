@@ -456,6 +456,7 @@ function main(): void {
 
     // evt.detail.JSONdata has the "doc", "meta", "path" fields.
     let data = evt.detail.JSONdata;
+    console.log("SSE EVENT evt.detail.JSONdata.path is", data.path);
 
     // Validate the event data's JSON object.
     const valid = ajv.validate(PostSchema, data);
@@ -524,27 +525,42 @@ function main(): void {
         parent.dispatchEvent(newReplyEvent);
       }
     } else {
+
+      const dataDocReactions:Map<string, string[]> = (data.doc.reactions) as Map<string, string[]>;
       // // Post already exists, the update was for a reaction
-      // const newReactionEvent = new CustomEvent("updateReactionEvent", {
-      //   detail: {
-      //     reactions: data.doc.reactions
-      //   },
-      // });
 
-      // const updatedPostChild = updatedPost.children[0];
-      // console.log("typeof(updatedPostChild)=", typeof(updatedPostChild));
+      const loggedInUser = loginView.getUsername();
+      
+      const postLastChangedBy = (data.meta.lastModifiedBy) as string;
+      console.log("postLastChangedBy", postLastChangedBy);
+      
 
-      // const updatedPostPostElem = (updatedPostChild as PostComponent).getPostElem();
+      let updateReactionsIsByLoggedInUser = false;
+      if (loggedInUser === postLastChangedBy) {
+        updateReactionsIsByLoggedInUser = true;
+      }
 
-      // console.log("typeof(updatedPostPostElem)=", typeof(updatedPostPostElem));
-      // if (!(updatedPostPostElem instanceof HTMLElement)) {
-      //   console.log("pdatedPostPostElem is NOT a HTMLElement");
-      //   return;
-      // }
+      const newReactionEvent = new CustomEvent("updateReactionEvent", {
+        detail: {
+          reactions: dataDocReactions,
+          updateReactionsIsByLoggedInUser: updateReactionsIsByLoggedInUser
+        },
+      });
 
+      const updatedPostChild = updatedPost.children[0];
+      console.log("typeof(updatedPostChild)=", typeof(updatedPostChild));
 
+      const updatedPostPostElem = (updatedPostChild as PostComponent).getPostElem();
+
+      console.log("typeof(updatedPostPostElem)=", typeof(updatedPostPostElem));
+      if (!(updatedPostPostElem instanceof HTMLElement)) {
+        console.log("updatedPostPostElem is NOT a HTMLElement");
+        return;
+      }
+
+      console.log("typeof(newReactionEvent.detail.reactions)=", typeof(newReactionEvent.detail.reactions));
       // // updatedPost.dispatchEvent(newReactionEvent);
-      // updatedPostPostElem.dispatchEvent(newReactionEvent);
+      updatedPostPostElem.dispatchEvent(newReactionEvent);
     }
   }
 

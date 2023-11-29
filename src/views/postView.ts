@@ -16,6 +16,7 @@ export type SendReactionEvent = {
 // Event for a user reacting to a post.
 export type UpdateReactionEvent = {
   reactions: Map<string, string[]>;
+  updateReactionsIsByLoggedInUser: boolean;
 };
 
 // Event to display a new user's top-level post.
@@ -352,15 +353,27 @@ class ReactionComponent extends HTMLElement {
   }
   */
   
-  updateReactionDisplay(label: string, usersArray: string[]) {
+  updateReactionDisplay(label: string, usersArray: string[], updateReactionsIsByLoggedInUser: boolean) {
+    console.log("RUN updateReactionDisplay: label=", label, " usersArray=", usersArray);
     if (this.shadowRoot) {
-      const reactButton = this.shadowRoot.getElementById(label + "-button");
-      if (!(reactButton instanceof HTMLButtonElement)) {
-        console.log("reactButton is NOT a Button element, reactButton is ", reactButton);
+      if (updateReactionsIsByLoggedInUser) {
+        const reactButton = this.shadowRoot.getElementById(label + "-button");
+        if (!(reactButton instanceof HTMLButtonElement)) {
+          console.log("reactButton is NOT a Button element, reactButton is ", reactButton);
+          return;
+        }
+
+        reactButton.style.backgroundColor = '#f0f';
+
+      }
+
+      const reactCount = this.shadowRoot.getElementById(label + "-count");
+      if (!(reactCount instanceof HTMLElement)) {
+        console.log("reactCount is NOT a Button element, reactCount is ", reactCount);
         return;
       }
 
-      reactButton.textContent = (usersArray.length).toString();
+      reactCount.textContent = (usersArray.length).toString();
     }
   }
 }
@@ -420,8 +433,10 @@ class ReactionsDisplay extends HTMLElement {
 
   }
 
-  updateReactionsDisplay(newReactions: Map<string, string[]>) {
-    newReactions.forEach((value: string[], key: string) => {
+  updateReactionsDisplay(newReactions: Map<string, string[]>, updateReactionsIsByLoggedInUser: boolean) {
+    const newReactionsAsMap =  new Map<string, string[]>(Object.entries(newReactions));
+   
+    (newReactionsAsMap).forEach((value: string[], key: string) => {
       // IMPORTANT: Add the reaction name ("smile") to the reactionNames
       this.reactionNames.add(key);
 
@@ -436,11 +451,16 @@ class ReactionsDisplay extends HTMLElement {
             console.log("curReactionComponent is NOT a ReactionComponent element, curReactionComponent is ", curReactionComponent);
             return;
           }
-          curReactionComponent.updateReactionDisplay(key, value);
+          curReactionComponent.updateReactionDisplay(key, value, updateReactionsIsByLoggedInUser);
         }
 
       }
     });
+  }
+
+  // reactionNames
+  getReactionNames(): Set<string>{
+    return this.reactionNames;
   }
 }
 customElements.define("reactions-display", ReactionsDisplay);
@@ -541,8 +561,10 @@ export class PostComponent extends HTMLElement {
         slog.info("postView: UpdateReactionEvent Listener beginning");
         // this.setReactions(evt.detail.reactions, false);
         
+        console.log("typeof(evt.detail.reactions)=", typeof(evt.detail.reactions));
+
         const reactionsDisplayEle = this.postElem.querySelector("reactions-display") as ReactionsDisplay;
-        reactionsDisplayEle.updateReactionsDisplay(evt.detail.reactions);
+        reactionsDisplayEle.updateReactionsDisplay(evt.detail.reactions, evt.detail.updateReactionsIsByLoggedInUser);
       }) as EventListener
     );
   } // END of connectedCallback() method.
@@ -594,6 +616,10 @@ export class PostComponent extends HTMLElement {
       cardSection.append(msgReactions);
     }
   }
+
+    getPostElem() {
+      return this.postElem;
+    }
 }
 
 customElements.define("reaction-component", ReactionComponent);
@@ -777,6 +803,60 @@ export class PostView {
     }) as EventListener);
 
     newPost.setReactions(post.reactions, true);
+
+
+
+    // for each reaction button, I need to add a listener for when you click that reaction button.
+    let cardSection = newPost.getPostElem().querySelector("#post-card");
+
+    if (!(cardSection instanceof HTMLElement)) {
+      console.log("cardSection is not an HTML element:", cardSection);
+      return newPostListElem;
+    }
+
+
+    
+    // const newPostReactionsDisplay = newPost.querySelector("reactions-display") as ReactionsDisplay;
+    const newPostReactionsDisplay = cardSection.querySelector("reactions-display") as ReactionsDisplay;
+    if (!(newPostReactionsDisplay instanceof ReactionsDisplay)) {
+      console.log("newPostReactionsDisplay is NOT a instance of ReactionsDisplay. newPostReactionsDisplay is ", newPostReactionsDisplay);
+      return newPostListElem;
+    }
+    
+
+    console.log("IN DISPLAYNEWPOST, post.path=", post.path);
+
+    const newPostReactionNames = newPostReactionsDisplay.getReactionNames();
+    newPostReactionNames.forEach(label => {
+      console.log(label)
+      if (newPostReactionsDisplay.shadowRoot) {
+        const curReactionComponent:ReactionComponent = newPostReactionsDisplay.shadowRoot.getElementById(label + "-reaction-component") as ReactionComponent;
+        if (!(curReactionComponent instanceof ReactionComponent)) {
+          console.log("curReactionComponent is NOT a ReactionComponent element, curReactionComponent is ", curReactionComponent);
+          return;
+        }
+        // curReactionComponent.
+        curReactionComponent.addEventListener("click", async (event: MouseEvent) => {
+          console.log("CLICK ON reactionIconWithCountButton");
+          let operation: string;
+  
+          // NEED TO FIND A WAY TO DETERMINE IF THE USER HAS ALREADY CLICKED
+          // ON THE "SMILE" ICON OR NOT.
+          operation = "ArrayAdd";
+  
+          // Send an event to main to request a PATCH for this reaction
+          const newReactionEvent = new CustomEvent("sendReactionEvent", {
+            detail: {
+              path: post.path,
+              op: operation,
+              reaction: label
+            },
+          });
+          document.dispatchEvent(newReactionEvent);
+        });
+      }
+    });
+
 
     return newPostListElem;
   }
