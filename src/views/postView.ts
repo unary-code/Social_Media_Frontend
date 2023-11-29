@@ -823,6 +823,8 @@ export class PostView {
     newPostListElem.addEventListener("displayNewReplyEvent", ((evt: CustomEvent<DisplayNewReplyEvent>) => {
       slog.info("postView: DisplayNewReplyEvent listener beginning");
       // Create a new post to represent the incoming reply
+
+      const reactionsOfNewReply = new Map<string, string[]>([["smile", []], ["frown", []], ["like", []], ["celebrate", []]]);
       let newReply: Post = {
         path: evt.detail.path,
         msgContent: evt.detail.msg,
@@ -831,7 +833,7 @@ export class PostView {
         parent: evt.detail.parentPath,
         children: [],
         level: post.level + 1,
-        reactions: new Map<string, string[]>(),
+        reactions: reactionsOfNewReply
       };
 
       // Get the very latest reply under this post
@@ -889,6 +891,7 @@ export class PostView {
           return;
         }
         // curReactionComponent.
+        // Question: Should I CHANGE from curReactionComponent.addEventListener to reactionButton.addEventListener ???
         curReactionComponent.addEventListener("click", async (event: MouseEvent) => {
           console.log("CLICK ON reactionIconWithCountButton");
           let operation: string;
