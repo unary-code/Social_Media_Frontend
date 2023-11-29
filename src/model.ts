@@ -397,6 +397,12 @@ export class Model {
 
     const docUrl = this.url + path;
 
+    console.log("this.url=", this.url);
+    console.log("path=", path);
+
+
+    console.log("docUrl=", docUrl);
+
     return typedFetch<JSON>(docUrl, options);
   }
 }

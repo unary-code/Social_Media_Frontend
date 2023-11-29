@@ -529,7 +529,8 @@ function main(): void {
           parent: "",
           children: [],
           level: 0,
-          reactions: new Map<string, string[]>(),
+          // reactions: new Map<string, string[]>(),
+          reactions: new Map<string, string[]>([["smile", []], ["frown", []], ["like", []], ["celebrate", []]])
         };
 
         console.log('BEFORE Call displayOnePost(newPost) on postView; newPost.msgContent=', newPost.msgContent);
@@ -625,6 +626,11 @@ function main(): void {
    */
   function sendNewReaction(evt: CustomEvent<SendReactionEvent>): void {
     let docPath = process.env.DATABASE_PATH + evt.detail.path;
+
+    console.log("RUN of sendNewReaction");
+
+    console.log("evt.detail.path=", evt.detail.path);
+
     // The website logged
     // JSONpath:  /doc/reactions/smile
     let jsonPath = "/reactions/" + evt.detail.reaction;
