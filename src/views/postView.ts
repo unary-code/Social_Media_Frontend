@@ -64,9 +64,13 @@ export type Post = {
 
 /* A web component to display one post reaction */
 class ReactionComponent extends HTMLElement {
+  private isClicked: boolean;
+
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
+    this.isClicked = false;
+
     // const reactionIconWithCountSection = document.createElement("button");
     // this.reactButton = reactionIconWithCountSection;
     // // reactionIconWithCountSection.style.color = "#0e4574";
@@ -220,6 +224,8 @@ class ReactionComponent extends HTMLElement {
       // Handle clicks on reactions
       
       // reactionToggle.addEventListener("change", () => {
+
+      /*
       reactionIconWithCountSection.addEventListener("click", () => {
         console.log("reactionToggle change EVENT");
         let operation: string;
@@ -227,6 +233,7 @@ class ReactionComponent extends HTMLElement {
         // NEED TO FIND A WAY TO DETERMINE IF THE USER HAS ALREADY CLICKED
         // ON THE "SMILE" ICON OR NOT.
         operation = "ArrayAdd";
+        
 
         // Send an event to main to request a PATCH for this reaction
         const newReactionEvent = new CustomEvent("sendReactionEvent", {
@@ -238,6 +245,9 @@ class ReactionComponent extends HTMLElement {
         });
         document.dispatchEvent(newReactionEvent);
       });
+      */
+
+
     } else {
       throw new Error("shadowRoot does not exist");
     }
@@ -277,12 +287,15 @@ class ReactionComponent extends HTMLElement {
       // Add a event listener to listen for when the person
       // clicks on the button for this reaction.
       // XYZ
+      
+      /*
       reactionIconWithCountButton.addEventListener("click", async (event: MouseEvent) => {
         console.log("CLICK ON reactionIconWithCountButton");
         let operation: string;
 
         // NEED TO FIND A WAY TO DETERMINE IF THE USER HAS ALREADY CLICKED
         // ON THE "SMILE" ICON OR NOT.
+
         operation = "ArrayAdd";
 
         // Send an event to main to request a PATCH for this reaction
@@ -295,6 +308,7 @@ class ReactionComponent extends HTMLElement {
         });
         document.dispatchEvent(newReactionEvent);
       });
+      */
 
 
       /*
@@ -343,6 +357,8 @@ class ReactionComponent extends HTMLElement {
       }
 
     }
+
+    
   }
 
 
@@ -353,28 +369,62 @@ class ReactionComponent extends HTMLElement {
   }
   */
   
-  updateReactionDisplay(label: string, usersArray: string[], updateReactionsIsByLoggedInUser: boolean) {
+  updateReactionDisplay(label: string, usersArray: string[], updateReactionsIsByLoggedInUser: boolean, isInitialization: boolean) {
     console.log("RUN updateReactionDisplay: label=", label, " usersArray=", usersArray);
     if (this.shadowRoot) {
-      if (updateReactionsIsByLoggedInUser) {
-        const reactButton = this.shadowRoot.getElementById(label + "-button");
-        if (!(reactButton instanceof HTMLButtonElement)) {
-          console.log("reactButton is NOT a Button element, reactButton is ", reactButton);
-          return;
-        }
-
-        reactButton.style.backgroundColor = '#f0f';
-
-      }
-
       const reactCount = this.shadowRoot.getElementById(label + "-count");
       if (!(reactCount instanceof HTMLElement)) {
         console.log("reactCount is NOT a Button element, reactCount is ", reactCount);
         return;
       }
 
+      let reactCountDidIncrease = false;
+      let reactCountDidDecrease = false;
+
+      let oldReactCountText = (reactCount.textContent) ? (reactCount.textContent) : "0";
+
+      let oldReactCountInt = parseInt(oldReactCountText);
+      if (usersArray.length > oldReactCountInt) {
+        reactCountDidIncrease = true;
+      }
+      if (usersArray.length < oldReactCountInt) {
+        reactCountDidDecrease = true;
+      }
+
       reactCount.textContent = (usersArray.length).toString();
+
+      if (!isInitialization && updateReactionsIsByLoggedInUser) {
+        // Then we can change the background color, one direction or the other direction.
+        const reactButton = this.shadowRoot.getElementById(label + "-button");
+        if (!(reactButton instanceof HTMLButtonElement)) {
+          console.log("reactButton is NOT a Button element, reactButton is ", reactButton);
+          return;
+        }
+
+        if (reactCountDidIncrease && !reactCountDidDecrease) {
+
+  
+          this.isClicked = true;
+          reactButton.style.backgroundColor = '#f0f';
+  
+        } else if (reactCountDidDecrease && !reactCountDidIncrease) {
+          
+          this.isClicked = false;
+          reactButton.style.backgroundColor = '#a0f';
+        }
+
+
+      } // END OF if (!isInitialization && updateReactionsIsByLoggedInUser)
+
+     
+
+     
     }
+  }
+
+
+  getIsClicked(): boolean {
+    return this.isClicked;
   }
 }
 
@@ -392,13 +442,14 @@ class ReactionsDisplay extends HTMLElement {
 
   updateDisplayWithReactionMap(reactionMap: Map<string, string[]>, postElement: HTMLElement) {
     if (this.shadowRoot) {
+      const reactionMapAsMap = new Map<string, string[]>(Object.entries(reactionMap));
 
       // I want to change reactionMap from a key of "smile"
       // to a key of the exact iconify icon string "lucide:smile"
 
       // Iterate over the map of reactions to arrays of usernames that
       // have made that reaction.
-      reactionMap.forEach((value: string[], key: string) => {
+      reactionMapAsMap.forEach((value: string[], key: string) => {
         // IMPORTANT: Add the reaction name ("smile") to the reactionNames
         this.reactionNames.add(key);
 
@@ -415,6 +466,8 @@ class ReactionsDisplay extends HTMLElement {
           // key is 'label' . id is label + "-button"
 
           newReactionComponent.updateDisplayWithUsers(curIcon, key, value, postElement);
+          newReactionComponent.updateReactionDisplay(key, value, false, true);
+
           if (this.shadowRoot) {
             this.shadowRoot.appendChild(newReactionComponent);
           }
@@ -451,7 +504,7 @@ class ReactionsDisplay extends HTMLElement {
             console.log("curReactionComponent is NOT a ReactionComponent element, curReactionComponent is ", curReactionComponent);
             return;
           }
-          curReactionComponent.updateReactionDisplay(key, value, updateReactionsIsByLoggedInUser);
+          curReactionComponent.updateReactionDisplay(key, value, updateReactionsIsByLoggedInUser, false);
         }
 
       }
@@ -842,7 +895,11 @@ export class PostView {
   
           // NEED TO FIND A WAY TO DETERMINE IF THE USER HAS ALREADY CLICKED
           // ON THE "SMILE" ICON OR NOT.
-          operation = "ArrayAdd";
+          if (curReactionComponent.getIsClicked()) {
+            operation = "ArrayRemove";
+          } else {
+            operation = "ArrayAdd";
+          }
   
           // Send an event to main to request a PATCH for this reaction
           const newReactionEvent = new CustomEvent("sendReactionEvent", {

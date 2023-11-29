@@ -490,6 +490,12 @@ function main(): void {
       If there is no parent, create a new top-level post. 
       */
       if (postParent == "") {
+
+        let reactionsOfPostToLoad = data.doc.reactions;
+        if ((!reactionsOfPostToLoad) || (reactionsOfPostToLoad == undefined) || (reactionsOfPostToLoad==null)) {
+          reactionsOfPostToLoad = new Map<string, string[]>([["smile", []], ["frown", []], ["like", []], ["celebrate", []]]);
+        }
+        
         let newPost: Post = {
           path: data.path,
           msgContent: data.doc.msg,
@@ -499,7 +505,7 @@ function main(): void {
           children: [],
           level: 0,
           // reactions: new Map<string, string[]>(),
-          reactions: new Map<string, string[]>([["smile", []], ["frown", []], ["like", []], ["celebrate", []]])
+          reactions: reactionsOfPostToLoad
         };
 
         postView.displayTopLevelPost(newPost);
