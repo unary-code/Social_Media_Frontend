@@ -312,6 +312,35 @@ export class PageView {
      */
     displayError(error: string): void {
         slog.info("pageView: displayError() beginning");
-        console.log(error);
+
+        const errorModal = document.getElementById("error-modal");
+        const errorMsg = document.getElementById("error-modal-message");
+        const closeButton = document.getElementById("error-modal-close-button");
+    
+        // Confirm the error modal elements are the expected types.
+        if (!(errorModal instanceof HTMLDialogElement)) {
+            console.log("errorModal is not a dialog box:", errorModal);
+            return;
+        }
+    
+        if (!(errorMsg instanceof HTMLParagraphElement)) {
+            console.log("errorMsg is not a paragraph element:", errorMsg);
+            return;
+        }
+    
+        if (!(closeButton instanceof HTMLButtonElement)) {
+            console.log("closeButton is not a button:", closeButton);
+            return;
+        }
+    
+        errorMsg.textContent = error;
+    
+        errorModal.showModal();
+    
+        // Handle clicks on "close" button
+        closeButton.addEventListener("click", async () => {
+            slog.info("closeButtonListener: beginning");
+            errorModal.close();
+        });
     }
 }

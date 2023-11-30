@@ -137,17 +137,16 @@ export class WorkspaceView {
         this.workspacesSettingsModal = workspacesSettingsModalElem;
 
 
-        const workspacesSettingsCloseModalButton = document.getElementById("workspacesSettingsCloseModalButton");
+        const workspacesSettingsCloseModalButton = document.getElementById("workspace-close-button");
 
         // Confirm that the workspaces settings modal <dialog> element exists.
         if (!(workspacesSettingsCloseModalButton instanceof HTMLButtonElement)) {
-            console.log(workspacesSettingsCloseModalButton);
             console.log("workspacesSettingsCloseModalButton is not a button element:", workspacesSettingsCloseModalButton);
             return;
         }
 
-         // Handle clicks on "logout" button
-         workspacesSettingsCloseModalButton.addEventListener("click", async () => {
+        // Handle clicks on "logout" button
+        workspacesSettingsCloseModalButton.addEventListener("click", async () => {
             slog.info("workspacesSettingsCloseModalButtonListener: beginning");
 
             this.workspacesSettingsModal.close();
