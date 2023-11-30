@@ -156,6 +156,7 @@ export class WorkspaceView {
         // END OF ZACH'S added CODE
 
         // Get the add workspace button and input
+        
         let createWorkspaceButton = document.getElementById("create-workspace-button");
         let createWorkspaceTextInput = document.getElementById("new-workspace-input");
 
@@ -188,7 +189,7 @@ export class WorkspaceView {
             });
             document.dispatchEvent(newCreateWorkspaceEvent);
         });
-
+        
 
 
     }

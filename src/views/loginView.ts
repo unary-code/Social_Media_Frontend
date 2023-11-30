@@ -172,6 +172,8 @@ export class LoginView {
             }
             let createWorkspaceName = <HTMLInputElement>createWorkspaceTextInput;
 
+            
+            /*
             // Handle clicks on the create workspace button
             createWorkspaceButton.addEventListener("click", async (event: MouseEvent) => {
                 // Prevent default
@@ -184,6 +186,8 @@ export class LoginView {
                 });
                 document.dispatchEvent(newCreateWorkspaceEvent);
             });
+            */
+
             // AFTER addEventListener
 
         });
