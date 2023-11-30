@@ -342,6 +342,10 @@ export class Model {
       },
     };
     const docUrl = this.url + path;
+
+    console.log("RUN of postDoc");
+    console.log("docUrl=", docUrl);
+    console.log("options.body=", options.body);
     return typedFetch<JSON>(docUrl, options);
   }
 

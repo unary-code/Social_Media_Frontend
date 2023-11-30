@@ -62,7 +62,7 @@ export class WorkspaceView {
     // The currently selected workspace
     private selectedWorkspace: Workspace = {name: "", channels: []};
     // The workspace dropdown list HTML element
-    private workspacesDropdown!: HTMLSelectElement;
+    // private workspacesDropdown!: HTMLSelectElement;
 
     // The workspace settings modal HTML element
     // This modal allows the person to delete or create workspaces
@@ -71,6 +71,8 @@ export class WorkspaceView {
 
 
     constructor() {
+
+        /*
         // Get the workspace dropdown list
         let workspacesDropdownElem = document.getElementById(
             "workspaces-dropdown",
@@ -119,6 +121,7 @@ export class WorkspaceView {
                 }
             }
         });
+        */
 
         // START OF ZACH'S added CODE
 
@@ -202,7 +205,7 @@ export class WorkspaceView {
         // Empty out the workspace dropdown list
         this.currWorkspaces = [];
         this.selectedWorkspace = {name: "", channels: []};
-        this.workspacesDropdown.innerHTML = "";
+        // this.workspacesDropdown.innerHTML = "";
 
         // Empty out the Workspaces Settings Modal
         // Specifically, remove all child HTML elements of the workspaces settings modal.
@@ -223,7 +226,7 @@ export class WorkspaceView {
         defaultOption.selected = true;
         defaultOption.disabled = true;
         defaultOption.hidden = true;
-        this.workspacesDropdown.add(defaultOption);
+        // this.workspacesDropdown.add(defaultOption);
 
         // Update the workspace dropdown list UI
         allWorkspaces.forEach((workspace) => {
@@ -243,7 +246,7 @@ export class WorkspaceView {
         // Add the new workspace to the UI
         let newOption = document.createElement("option");
         newOption.text = newWorkspace.name;
-        this.workspacesDropdown.add(newOption);
+        // this.workspacesDropdown.add(newOption);
     }
 
     /**

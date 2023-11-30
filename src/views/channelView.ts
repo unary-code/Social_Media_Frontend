@@ -46,6 +46,7 @@ class ChannelComponent extends HTMLElement {
     private shadow: ShadowRoot;
     private listItem!: HTMLUListElement;
     private chanButton!: HTMLButtonElement;
+    private chanDeleteButton!: HTMLButtonElement;
 
     constructor() {
         super();
@@ -57,7 +58,14 @@ class ChannelComponent extends HTMLElement {
         this.chanButton = document.createElement("button");
         this.chanButton.id = "channel-list-button";
 
+        // Create a button to delete the channel.
+        console.log("RIGHT BEFORE I CREATE A chanDeleteButton");
+        this.chanDeleteButton = document.createElement("button");
+        this.chanDeleteButton.id = "channel-list-delete-button";
+        this.chanDeleteButton.innerHTML = `<iconify-icon icon="icon-park-outline:big-x" aria-label="close"></iconify-icon>`;
+
         this.listItem.appendChild(this.chanButton);
+        this.listItem.appendChild(this.chanDeleteButton);
         this.shadow.append(this.listItem);
     }
 
@@ -205,16 +213,16 @@ export class ChannelView {
             selectedWorkspace.channels.push(newChannel);
         }
 
-        const wsChannels = document.createElement("channel-component");
+        const wsChannel = document.createElement("channel-component");
 
-        if (!(wsChannels instanceof ChannelComponent)) {
+        if (!(wsChannel instanceof ChannelComponent)) {
             slog.info("Could not create a channel-component");
             throw new Error(`Could not create a ChannelComponent`);
         }
 
-        wsChannels.buttonName = newChannel.name;
+        wsChannel.buttonName = newChannel.name;
 
-        const chanShadow = wsChannels.shadowRoot;
+        const chanShadow = wsChannel.shadowRoot;
 
         if (!(chanShadow instanceof ShadowRoot)) {
             slog.info("wsChannels does not have a shadow root");
@@ -247,7 +255,7 @@ export class ChannelView {
         });
 
         // Add the new channel to the list of channels.
-        this.channelsList.appendChild(wsChannels);
+        this.channelsList.appendChild(wsChannel);
     }
 
     /**

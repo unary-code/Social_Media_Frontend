@@ -119,8 +119,9 @@ ul#sidebar-channels-list {
 .msg-section-column-1 {
   display: flex;
   flex-direction: column;
-  flex-grow: 1;
-  /* background-color: #aa0; */
+  /* flex-grow: 4; */
+  
+  background-color: #aa0;
 }
 
 .reply-to-info-div {
@@ -131,7 +132,9 @@ ul#sidebar-channels-list {
 .msg-section-column-2 {
   display: flex;
   flex-direction: column;
-  /* background-color: #55f; */
+  width: 50px;
+  background-color: #55f;
+  /* flex-grow: 1; */
 }
 
 .dummy-div {
@@ -335,4 +338,43 @@ ol li{
   background-color: #f00;
   padding: 10px;
   width: 25px;
+}
+
+
+/*
+.comment-container {
+  background-color: #faf;
+}
+*/
+
+#main-page {
+  width: 100%;
+}
+
+section.main-page {
+  width: 100%;
+}
+
+section.msg-inputs-plus-reply-div {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-items: space-between;
+  justify-content: space-between;
+
+}
+
+.msg-section-row-3 {
+  display: flex;
+  flex-direction: row;
+  background-color: green;
+  width: 80%;
+}
+
+input.msg-input {
+  flex-grow: 1;
+}
+
+button.send-button {
+  width: 70px;
 }

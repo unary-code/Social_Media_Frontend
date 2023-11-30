@@ -441,15 +441,21 @@ class ReactionsDisplay extends HTMLElement {
   }
 
   updateDisplayWithReactionMap(reactionMap: Map<string, string[]>, postElement: HTMLElement) {
+    console.log("RUN updateDisplayWithReactionMap");
+    console.log("reactionMap=", reactionMap);
     if (this.shadowRoot) {
-      const reactionMapAsMap = new Map<string, string[]>(Object.entries(reactionMap));
+      console.log("OUTER if (this.shadowRoot) is TRUE");
+      // const reactionMapAsMap = new Map<string, string[]>(Object.entries(reactionMap));
+      // console.log("reactionMapAsMap=", reactionMapAsMap);
 
       // I want to change reactionMap from a key of "smile"
       // to a key of the exact iconify icon string "lucide:smile"
 
       // Iterate over the map of reactions to arrays of usernames that
       // have made that reaction.
-      reactionMapAsMap.forEach((value: string[], key: string) => {
+
+      // reactionMapAsMap.forEach
+      reactionMap.forEach((value: string[], key: string) => {
         // IMPORTANT: Add the reaction name ("smile") to the reactionNames
         this.reactionNames.add(key);
 
@@ -469,6 +475,7 @@ class ReactionsDisplay extends HTMLElement {
           newReactionComponent.updateReactionDisplay(key, value, false, true);
 
           if (this.shadowRoot) {
+            console.log("if (this.shadowRoot) is TRUE, so appending newReactionComponent to ReactionsDisplay's shadowRoot");
             this.shadowRoot.appendChild(newReactionComponent);
           }
         } else {
@@ -545,20 +552,34 @@ export class PostComponent extends HTMLElement {
     const newPost = document.createElement("section");
     // newPost.append(clonedPost);
     newPost.innerHTML = `<section class="post", id="post-card">
-    <section class="replyToPostIconContainer"><iconify-icon icon="fa-solid:reply" aria-label="close"></iconify-icon>
-    </section>
-    <section class="message", id="message-info">
-      User - Time
+    <section class="messagePlusReplyIconContainer" style="display: flex; justify-items: space-between; justify-content: space-between; width: 100%">
+      <section class="message", id="message-info">
+        User - Time
+      </section>
+      <section class="replyToPostIconContainer"><iconify-icon icon="fa-solid:reply" aria-label="close" style="font-size: 40px;"></iconify-icon>
+      </section>
     </section>
     <section class="message", id="message-content"></section>
   </section>`;
 
     // Style the new post
     this.postElem = newPost;
-    this.postElem.style.backgroundColor = '#141';
+    // this.postElem.style.backgroundColor = '#141';
+    this.postElem.style.backgroundColor = "#a0998f";
     this.postElem.style.width = '100%';
     this.postElem.style.paddingBottom = '100px';
-    this.postElem.style.paddingRight = '100px';
+    // this.postElem.style.paddingRight = '100px';
+    this.postElem.style.borderRadius = '25px';
+    this.postElem.style.padding = '20px';
+
+    const postSectionEle = this.postElem.querySelector(".post");
+    if (!(postSectionEle instanceof HTMLElement)) {
+      console.log("postSectionEle is not a HTML element:", postSectionEle);
+      return;
+    }
+
+    postSectionEle.style.width = "100%";
+    
 
     // Get the reply icon inside the component
     // const replyToPostIconContainerEle = newPost.querySelector(".replyToPostIconContainer");
@@ -569,9 +590,11 @@ export class PostComponent extends HTMLElement {
     }
     // Style the reply icon
     this.replyElem = replyToPostIconContainerEle;
-    replyToPostIconContainerEle.style.backgroundColor = "#00f";
+    // replyToPostIconContainerEle.style.backgroundColor = "#00f";
     replyToPostIconContainerEle.style.textAlign = "right";
-    replyToPostIconContainerEle.style.visibility = "hidden";
+    // replyToPostIconContainerEle.style.width = "100%";
+
+    // replyToPostIconContainerEle.style.visibility = "hidden";
 
     /*
     replyToPostIconContainerEle.style.justifyItems = "end";
@@ -607,14 +630,14 @@ export class PostComponent extends HTMLElement {
       console.log("MOUSEENTER ON postElem element.");
       this.style.backgroundColor = "#d0c9bf";
       // replyToPostIconContainerEle.removeAttribute("hidden");
-      replyToPostIconContainer.style.visibility = "visible";
+      // replyToPostIconContainer.style.visibility = "visible";
     });
 
     this.postElem.addEventListener("mouseleave", function (event: MouseEvent) {
       console.log("MOUSELEAVE OUT OF postElem element.");
       this.style.backgroundColor = "#a0998f";
       // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
-      replyToPostIconContainer.style.visibility = "hidden";
+      // replyToPostIconContainer.style.visibility = "hidden";
     });
 
     // Handle new reactions and update this reaction counter
@@ -625,6 +648,8 @@ export class PostComponent extends HTMLElement {
         slog.info("postView: UpdateReactionEvent Listener beginning");
         // this.setReactions(evt.detail.reactions, false);
         
+        console.log("evt.detail.reactions=", evt.detail.reactions);
+
         console.log("typeof(evt.detail.reactions)=", typeof(evt.detail.reactions));
 
         const reactionsDisplayEle = this.postElem.querySelector("reactions-display") as ReactionsDisplay;
@@ -676,6 +701,8 @@ export class PostComponent extends HTMLElement {
     smileButton.
     */
 
+    console.log("RIGHT BEFORE I append msgReactions to cardSection");
+    console.log("appendReactionsToDOM=", appendReactionsToDOM);
     if (appendReactionsToDOM) {
       cardSection.append(msgReactions);
     }
@@ -694,10 +721,15 @@ export class PostView {
   private postToReplyToPath: string = "";
   // The info text above the sending message UI which indicates the reply target.
   private replyToInfo!: HTMLParagraphElement;
+  // The icon to the right of the "Reply to user" information. When it is clicked,
+  // the page will stop replying to the selected post.
+  private closeReplyIcon!: HTMLElement;
+
   // The list of all posts displayed
   private postList!: HTMLOListElement;
   // The list of current top-level posts displayed
   // private posts: Post[] = [];
+  
 
   constructor() {
     // Get the input message and button
@@ -721,6 +753,23 @@ export class PostView {
       throw new Error(`postView: Could not find the reply to info text`);
     }
     this.replyToInfo = replyToInfo;
+    this.replyToInfo.style.display = "inline";
+
+    // Get the replying to info container
+    const closeReplyIconEle = document.getElementById("stop-reply-icon");
+    if (!(closeReplyIconEle instanceof HTMLElement)) {
+      console.log("closeReplyIconEle is not a element:", closeReplyIconEle);
+      throw new Error(`postView: Could not find the button that closes a reply`);
+    }
+    this.closeReplyIcon = closeReplyIconEle;
+    this.closeReplyIcon.addEventListener("click", () => {      
+      this.postToReplyToPath = "";
+      this.replyToInfo.innerHTML = `Reply to `;
+      this.replyToInfo.style.visibility = "hidden";
+
+      this.closeReplyIcon.style.visibility = "hidden";
+      // this.closeReplyIcon.style.display = "none";
+    });
 
     // Get the section with all posts.
     const postList = document.getElementById("comment-container");
@@ -820,12 +869,21 @@ export class PostView {
       this.postToReplyToPath = post.path;
       this.replyToInfo.innerHTML = `Reply to ` + post.user;
       this.replyToInfo.style.visibility = "visible";
+
+      this.closeReplyIcon.style.visibility = "visible";
+      // this.closeReplyIcon.style.display = "";
     });
+
+
 
     // Wrap the post component in a list element
     const newPostListElem = document.createElement("li");
     newPostListElem.className = "post-component-list-elem";
     newPostListElem.id = post.path;
+    newPostListElem.style.marginRight = "100px";
+    newPostListElem.style.marginBottom = "15px";
+    newPostListElem.style.marginTop = "45px";
+
     newPostListElem.append(newPost);
 
     // Indent the message accordingly
@@ -952,9 +1010,15 @@ export class PostView {
    * @returns     the formatted version of the text
    */
   renderMarkdown(text: string): string {
+    console.log("RUN of renderMarkdown. text=");
+
     if (text == undefined) {
       return "";
     }
+
+    console.log(text);
+    console.log(text.length);
+    
 
     // Format bold text.
     text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
@@ -966,7 +1030,10 @@ export class PostView {
     text = text.replace(/\n/g, "<br>");
 
     // Format links.
-    text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+    text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, `<a href='$2' target='_blank'>$1</a>`);
+
+    console.log("AFTER replacing something with <a> elements, text=");
+    console.log(text);
 
     // Format reaction emojis.
     text = text.replace(/:(\w+):/g, (match, reactionName) => {
@@ -985,6 +1052,9 @@ export class PostView {
       }
     });
 
+    console.log("AT very end of renderMarkdown, text=");
+    console.log(text);
+    
     return text;
   }
 }

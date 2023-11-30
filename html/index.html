@@ -69,17 +69,7 @@
           <section class="sidebar-content">
             <button id="refreshWorkspacesAndChannels">Refresh Workspaces and Channels</button>
             <label for="workspaces">Workspace:</label>
-            <select name="workspaces-dropdown" id="workspaces-dropdown">
-              <option value="none" selected disabled hidden>
-                Select a Workspace
-              </option>
-            </select>
             <ul class="channel-sidebar" id="sidebar-channels-list"></ul>
-            <form>
-              <label for="newWorkspace">Create Workspace:</label><br />
-              <input id="newWorkspace" name="newWorkspace" />
-              <button id="createWorkspaceButton">+</button>
-            </form>
           </section>
         </section>
         <section class="main-page">
@@ -89,10 +79,12 @@
               <ol class="comment-container" id="comment-container">
             </section>
           </section>
-          <section class="msg-inputs-plus-reply-div">
-            
-            <section class="msg-section-column-1">
-              <p class="reply-to-info" id="reply-to-info"></p>
+          <section class="msg-inputs-plus-reply-div" style="background-color: #f0e9df">
+            <section class="msg-section-row-1" style="display: flex; align-items: center">
+              <p class="reply-to-info" id="reply-to-info" style="visibility: hidden;">REPLY TO</p>
+              <iconify-icon icon="ph:x-circle-bold" aria-label="close" id="stop-reply-icon" class="stop-reply-icon" style="font-size: 46px; visibility: hidden"></iconify-icon>
+            </section>
+            <section class="msg-section-row-2">
               <section class="msg-input-box-toolbar">
                 <button onclick="applyFormatting('bold')"><iconify-icon icon="lucide:bold" aria-label="bold"></iconify-icon></button>
                 <button onclick="applyFormatting('italic')"><iconify-icon icon="lucide:italic" aria-label="italic"></iconify-icon></button>
@@ -102,14 +94,17 @@
                 <button onclick="insertEmoji('like')"><iconify-icon icon="lucide:thumbs-up" aria-label="thumbs-up"></iconify-icon></button>
                 <button onclick="insertEmoji('celebrate')"><iconify-icon icon="lucide:party-popper" aria-label="party-popper"></iconify-icon></button>
               </section>
-              <input class="msg-input" name="message" placeholder="Type message here..." id="message" />
             </section>
 
-            <section class="msg-section-column-2">
-            <section class="dummy-div">Hidden text</section>
-            <button class="send-button" name="send-button" id="send-button" >Send</button>  
+            <section class="msg-section-row-3">
+              
+              
+              <input class="msg-input" name="message" placeholder="Type message here..." id="message" />
+              <button class="send-button" name="send-button" id="send-button" >Send</button>
             </section>
+
           </section>
+        </section>
         </section>
       </section>
     </section>
@@ -200,7 +195,7 @@
 
     if (url) {
       const selectedText = text.substring(start, end);
-      const newText = `<a href="${url}" target="_blank">${selectedText}</a>`;
+      const newText = `<a href='${url}' target='_blank'>${selectedText}</a>`;
       const updatedText = text.substring(0, start) + newText + text.substring(end);
       textElem.value = updatedText;
       let cursorPosition = start + newText.length;

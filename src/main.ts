@@ -453,6 +453,7 @@ export function main(): void {
    */
   function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>): void {
     slog.info("main: handleServerUpdateEvent beginning");
+    console.log("\n\n\n");
 
     // evt.detail.JSONdata has the "doc", "meta", "path" fields.
     let data = evt.detail.JSONdata;
@@ -492,9 +493,13 @@ export function main(): void {
       if (postParent == "") {
 
         let reactionsOfPostToLoad = data.doc.reactions;
+        console.log("data.doc.reactions=", data.doc.reactions);
         if ((!reactionsOfPostToLoad) || (reactionsOfPostToLoad == undefined) || (reactionsOfPostToLoad==null)) {
           reactionsOfPostToLoad = new Map<string, string[]>([["smile", []], ["frown", []], ["like", []], ["celebrate", []]]);
         }
+
+        console.log("reactionsOfPostToLoad=", reactionsOfPostToLoad);
+
         
         let newPost: Post = {
           path: data.path,

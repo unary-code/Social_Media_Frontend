@@ -65,6 +65,30 @@ export class PageView {
             const newRefreshEvent = new CustomEvent("refreshWorkspacesAndChannelsEvent", {detail: {}});
             document.dispatchEvent(newRefreshEvent);
         });
+
+
+
+
+        // Added a "click" listener to the stop reply X <iconify> icon.
+        const stopReplyButton = document.getElementById("stop-reply-icon");
+        if (!(stopReplyButton instanceof HTMLElement)) {
+            console.log(
+                "stopReplyButton is not a element!",
+                stopReplyButton,
+            );
+            return;
+        }
+
+        stopReplyButton.addEventListener("click", async (event: MouseEvent) => {
+            
+            slog.info("pageView: stopReplyButtonListener beginning");
+
+            // Send an event to main to refresh the workspaces and channels
+            const newRefreshEvent = new CustomEvent("stopReplyEvent", {detail: {}});
+            document.dispatchEvent(newRefreshEvent);
+        });
+
+
     }
 
 
