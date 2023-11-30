@@ -489,19 +489,17 @@ export function main(): void {
       If there is no parent, create a new top-level post. 
       */
      
-      // Pull and create appropriate reactions
-      let setReactions = ["smile", "frown", "like", "celebrate"];
-      let reactionsOfPostToLoad: Map<string, string[]>;
-      // Check if the post has the reactions attribute
-      if (data.doc.hasOwnProperty('reactions')) {
-        // Parse the reaction map from the JSON
-        reactionsOfPostToLoad = new Map(Object.entries(data.doc.reactions));
-      } else {
-        reactionsOfPostToLoad = new Map<string, string[]>();
+      // Convert reactions object to a Map.
+      let msgReactions = new Map<string, string[]>();
+      if (data.doc.reactions) {
+        msgReactions = new Map(Object.entries(data.doc.reactions));
       }
-      for (let reaction of setReactions) {
-        if (!reactionsOfPostToLoad.has(reaction)) {
-          reactionsOfPostToLoad.set(reaction, []);
+      
+      // Pre-process undefined reactions to empty arrays.
+      let allReactions = ["smile", "frown", "like", "celebrate"];
+      for (let reaction of allReactions) {
+        if (!msgReactions.has(reaction)) {
+          msgReactions.set(reaction, []);
         }
       }
 
@@ -514,7 +512,7 @@ export function main(): void {
         parent: postParent,
         children: [],
         level: 0,
-        reactions: reactionsOfPostToLoad
+        reactions: msgReactions
       };
 
       if (postParent == "") {

@@ -26,7 +26,7 @@ export class LoginView {
 
     constructor() {
         // Get the login modal dialog.
-        const loginModal = document.getElementById("loginModal");
+        const loginModal = document.getElementById("login-modal");
         const username = document.getElementById("Username");
         const loginButton = document.getElementById("Login");
 
@@ -152,8 +152,8 @@ export class LoginView {
             // Add the "click" event for the create Workspaces form in the modal.
 
             // Get the add workspace button and input
-            let createWorkspaceButton = document.getElementById("createWorkspaceButtonInModal");
-            let createWorkspaceTextInput = document.getElementById("newWorkspaceInModal");
+            let createWorkspaceButton = document.getElementById("create-workspace-button");
+            let createWorkspaceTextInput = document.getElementById("new-workspace-input");
 
             // Confirm their HTML types
             if (!(createWorkspaceButton instanceof HTMLButtonElement)) {
@@ -205,7 +205,7 @@ export class LoginView {
         );
         document.dispatchEvent(newGetWorkspacesAndChannelsEvent);
 
-        const loginModal = document.getElementById("loginModal");
+        const loginModal = document.getElementById("login-modal");
 
         // Confirm the login modal dialog is the expected type.
         if (!(loginModal instanceof HTMLDialogElement)) {

@@ -789,12 +789,13 @@ export class PostView {
     const msgSend = document.getElementById("send-button");
 
     // Check their types
-    if (!(msgInput instanceof HTMLInputElement)) {
-      console.log("msgInput is not an input element:", msgInput);
+    if (!(msgInput instanceof HTMLTextAreaElement)) {
+      slog.info("msgInput is not a textarea element");
       throw new Error(`postView: Could not find the message input`);
     }
+
     if (!(msgSend instanceof HTMLButtonElement)) {
-      console.log("msgSend is not an button element:", msgSend);
+      slog.info("msgSend is not an button element");
       throw new Error(`postView: Could not find the message send button`);
     }
 
