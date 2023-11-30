@@ -3,7 +3,7 @@ import { slog } from "../slog";
 export type RefreshWorkspacesAndChannelsEvent = {};
 
 declare global {
-// Map containing the events that will be sent between view and main.
+    // Map containing the events that will be sent between view and main.
     interface DocumentEventMap {
         refreshWorkspacesAndChannelsEvent: CustomEvent<RefreshWorkspacesAndChannelsEvent>;
     }
@@ -11,50 +11,55 @@ declare global {
 
 export class PageView {
     constructor() {
-        // console.log("IN constructor of VIEW");
-        // const tmpl = document.querySelector("#main-page-template");
-        // if (!(tmpl instanceof HTMLTemplateElement)) {
-        //     console.log("!(tmpl is instanceof HTMLTemplateElement)");
-        //     console.log("tmpl=", tmpl);
-        //     console.log("typeof(tmpl)=", typeof tmpl);
-        //     // handle error...
-        // } else {
-        //     // Clone template for use (pass true for deep clone)
-        //     const clone = tmpl.content.cloneNode(true);
-        //     console.log("BEFORE appending clone to document.body");
-        
-        //     document.body.append(clone);
-        
-        //     const newChannelInput = document.querySelector("#newChannel");
-        //     const createChannelButton = document.querySelector(
-        //         "#createChannelButton",
-        //     );
-        //     console.log("newChannelInput=", newChannelInput);
-        //     console.log("createChannelButton=", createChannelButton);
-        
-        //     // Confirm the new channel elements are the expected types.
-        //     if (!(newChannelInput instanceof HTMLInputElement)) {
-        //         console.log("newChannelInput is not an input:", newChannelInput);
-        //     }
-        
-        //     if (!(createChannelButton instanceof HTMLButtonElement)) {
-        //         console.log(
-        //         "Create Channel Button is not a button:",
-        //         createChannelButton,
-        //         );
-        //     }
-        // }
-
-        // Get the refresh button
+        // Get the buttons.
         const refreshButton = document.getElementById("refreshWorkspacesAndChannels");
+        const boldButton = document.getElementById("input-box-bold-button");
+        const italicButton = document.getElementById("input-box-italic-button");
+        const linkButton = document.getElementById("input-box-link-button");
+        const smileButton = document.getElementById("input-box-smile-button");
+        const frownButton = document.getElementById("input-box-frown-button");
+        const likeButton = document.getElementById("input-box-like-button");
+        const celebrateButton = document.getElementById("input-box-celebrate-button");
 
-        // Confirm its type
+        // Confirm their types.
         if (!(refreshButton instanceof HTMLButtonElement)) {
-            console.log(
-                "WorkspacesDropdown is not a select element!",
-                refreshButton,
-            );
-            return;
+            slog.info("refreshButton is not a button");
+            throw new Error("refreshButton is not an HTMLButtonElement");
+        }
+
+        if (!(boldButton instanceof HTMLButtonElement)) {
+            slog.info("boldButton is not a button");
+            throw new Error("boldButton is not an HTMLButtonElement");
+        }
+
+        if (!(italicButton instanceof HTMLButtonElement)) {
+            slog.info("italicButton is not a button");
+            throw new Error("italicButton is not an HTMLButtonElement");
+        }
+
+        if (!(linkButton instanceof HTMLButtonElement)) {
+            slog.info("linkButton is not a button");
+            throw new Error("linkButton is not an HTMLButtonElement");
+        }
+
+        if (!(smileButton instanceof HTMLButtonElement)) {
+            slog.info("smileButton is not a button");
+            throw new Error("smileButton is not an HTMLButtonElement");
+        }
+
+        if (!(frownButton instanceof HTMLButtonElement)) {
+            slog.info("frownButton is not a button");
+            throw new Error("frownButton is not an HTMLButtonElement");
+        }
+
+        if (!(likeButton instanceof HTMLButtonElement)) {
+            slog.info("likeButton is not a button");
+            throw new Error("likeButton is not an HTMLButtonElement");
+        }
+
+        if (!(celebrateButton instanceof HTMLButtonElement)) {
+            slog.info("celebrateButton is not a button");
+            throw new Error("celebrateButton is not an HTMLButtonElement");
         }
 
         refreshButton.addEventListener("click", async (event: MouseEvent) => {
@@ -66,8 +71,55 @@ export class PageView {
             document.dispatchEvent(newRefreshEvent);
         });
 
+        // Handle clicks on input box toolbar.
+        boldButton.addEventListener("click", async (event: MouseEvent) => {
+            event.preventDefault();
+            slog.info("pageView: boldButtonListener beginning");
 
+            this.applyFormatting("bold");
+        });
 
+        italicButton.addEventListener("click", async (event: MouseEvent) => {
+            event.preventDefault();
+            slog.info("pageView: italicButtonListener beginning");
+
+            this.applyFormatting("italic");
+        });
+
+        linkButton.addEventListener("click", async (event: MouseEvent) => {
+            event.preventDefault();
+            slog.info("pageView: linkButtonListener beginning");
+
+            this.insertLink();
+        });
+
+        smileButton.addEventListener("click", async (event: MouseEvent) => {
+            event.preventDefault();
+            slog.info("pageView: smileButtonListener beginning");
+
+            this.insertEmoji("smile");
+        });
+
+        frownButton.addEventListener("click", async (event: MouseEvent) => {
+            event.preventDefault();
+            slog.info("pageView: frownButtonListener beginning");
+
+            this.insertEmoji("frown");
+        });
+
+        likeButton.addEventListener("click", async (event: MouseEvent) => {
+            event.preventDefault();
+            slog.info("pageView: likeButtonListener beginning");
+
+            this.insertEmoji("like");
+        });
+
+        celebrateButton.addEventListener("click", async (event: MouseEvent) => {
+            event.preventDefault();
+            slog.info("pageView: celebrateButtonListener beginning");
+
+            this.insertEmoji("celebrate");
+        });
 
         // Added a "click" listener to the stop reply X <iconify> icon.
         const stopReplyButton = document.getElementById("stop-reply-icon");
@@ -80,18 +132,143 @@ export class PageView {
         }
 
         stopReplyButton.addEventListener("click", async (event: MouseEvent) => {
-            
             slog.info("pageView: stopReplyButtonListener beginning");
 
             // Send an event to main to refresh the workspaces and channels
             const newRefreshEvent = new CustomEvent("stopReplyEvent", {detail: {}});
             document.dispatchEvent(newRefreshEvent);
         });
-
-
     }
 
+    // Function to apply bold or italic text formatting
+    applyFormatting(style: string) {
+        style = style.replace(/bold|italic/g, match => {
+            switch (match) {
+                case "bold":
+                    return "strong";
+                case "italic":
+                    return "em";
+                default:
+                    return match;
+            }
+        });
+    
+        let textElem = document.getElementById("message");
+    
+        if (!(textElem instanceof HTMLInputElement)) {
+            slog.info("textElem is not an HTML input element");
+            throw new Error(`textElem is not an HTMLInputElement`);
+        }
+    
+        const text = textElem.value;
+        let start = 0;
+        let end = 0;
 
+        if (text) {
+            const selectionStart = textElem.selectionStart;
+            const selectionEnd = textElem.selectionEnd;
+
+            if (selectionStart != null && selectionEnd != null) {
+                start = selectionStart;
+                end = selectionEnd;
+            }
+        }
+
+        const selectedText = text.substring(start, end);
+        const newText = `<${style}>${selectedText}</${style}>`;
+        const updatedText = text.substring(0, start) + newText + text.substring(end);
+        textElem.value = updatedText;
+
+        let cursorPosition = start;
+        if (start === end) {
+            // Set the cursor position between the opening and closing tags
+            cursorPosition += 2 + style.length;
+        } else {
+            // Set the cursor position after the closing tag
+            cursorPosition += newText.length;
+        }
+
+        textElem.setSelectionRange(cursorPosition, cursorPosition);
+        textElem.focus();
+    }
+
+    // Function to insert a link
+    insertLink() {
+        let textElem = document.getElementById("message");
+
+        if (!(textElem instanceof HTMLInputElement)) {
+            slog.info("textElem is not an HTML input element");
+            throw new Error(`textElem is not an HTMLInputElement`);
+        }
+    
+        const text = textElem.value;
+        let start = 0;
+        let end = 0;
+
+        if (text) {
+            const selectionStart = textElem.selectionStart;
+            const selectionEnd = textElem.selectionEnd;
+
+            if (selectionStart != null && selectionEnd != null) {
+                start = selectionStart;
+                end = selectionEnd;
+            }
+        }
+
+        const url = prompt('Enter URL:');
+
+        if (url) {
+            const selectedText = text.substring(start, end);
+            const newText = `<a href="${url}" target="_blank">${selectedText}</a>`;
+            const updatedText = text.substring(0, start) + newText + text.substring(end);
+            textElem.value = updatedText;
+
+            let cursorPosition = start;
+            if (start === end) {
+                cursorPosition += '<a href="'.length + url.length + '" target="_blank">'.length;
+            } else {
+                cursorPosition += newText.length;
+            }
+
+            textElem.setSelectionRange(cursorPosition, cursorPosition);
+            textElem.focus(); 
+        } else {
+            console.log("insertLink: no URL was provided");
+            throw new Error(`URL is empty`);
+        }
+    }
+
+    // Function to insert an emoji
+    insertEmoji(style: string) {
+        let textElem = document.getElementById("message");
+
+        if (!(textElem instanceof HTMLInputElement)) {
+            slog.info("textElem is not an HTML input element");
+            throw new Error(`textElem is not an HTMLInputElement`);
+        }
+    
+        const text = textElem.value;
+        let start = 0;
+        let end = 0;
+
+        if (text) {
+            const selectionStart = textElem.selectionStart;
+            const selectionEnd = textElem.selectionEnd;
+
+            if (selectionStart != null && selectionEnd != null) {
+                start = selectionStart;
+                end = selectionEnd;
+            }
+        }
+
+        // const selectedText = text.substring(start, end);
+        const newText = `:${style}:`;
+        const updatedText = text.substring(0, start) + newText + text.substring(end);
+        textElem.value = updatedText;
+        const cursorPosition = start + newText.length;
+        textElem.setSelectionRange(cursorPosition, cursorPosition);
+        textElem.focus();
+    }
 
     /**
      * Displays the given error message to the user.
