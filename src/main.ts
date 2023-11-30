@@ -488,9 +488,21 @@ export function main(): void {
       Post doesn't exist yet, the update was for a new post.
       If there is no parent, create a new top-level post. 
       */
-      let reactionsOfPostToLoad = data.doc.reactions;
-      if ((!reactionsOfPostToLoad) || (reactionsOfPostToLoad == undefined) || (reactionsOfPostToLoad==null)) {
-        reactionsOfPostToLoad = new Map<string, string[]>([["smile", []], ["frown", []], ["like", []], ["celebrate", []]]);
+     
+      // Pull and create appropriate reactions
+      let setReactions = ["smile", "frown", "like", "celebrate"];
+      let reactionsOfPostToLoad: Map<string, string[]>;
+      // Check if the post has the reactions attribute
+      if (data.doc.hasOwnProperty('reactions')) {
+        // Parse the reaction map from the JSON
+        reactionsOfPostToLoad = new Map(Object.entries(data.doc.reactions));
+      } else {
+        reactionsOfPostToLoad = new Map<string, string[]>();
+      }
+      for (let reaction of setReactions) {
+        if (!reactionsOfPostToLoad.has(reaction)) {
+          reactionsOfPostToLoad.set(reaction, []);
+        }
       }
 
       // Create a new reply
