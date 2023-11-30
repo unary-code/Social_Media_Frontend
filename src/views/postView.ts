@@ -1,5 +1,9 @@
 import { slog } from "../slog";
 
+interface ReactionsWeirdMap {
+  [name: string]: string[]
+}
+
 // Event for a user sending a new message in a channel.
 export type SendMessageEvent = {
   parent: string,
@@ -28,6 +32,14 @@ export type DisplayNewReplyEvent = {
 export type PendingReplyEvent = {
   reply: Post;
 }
+
+
+// Event for when the user clicks the "reply icon" of a post,
+// which means that we want to select that post.
+export type SelectPostEvent = {
+  reply: Post;
+};
+
 
 declare global {
     // Map containing the events that will be sent between view and main.
@@ -174,7 +186,8 @@ class ReactionComponent extends HTMLElement {
       console.log("typeof(label)=", typeof(label));
 
       // const reactionMapAsMap = (reactionMap as Map<string, string[]>);
-      const reactionMapAsMap = new Map<string, string[]>(Object.entries(reactionMap));
+      // const reactionMapAsMap = new Map<string, string[]>(Object.entries(reactionMap));
+      const reactionMapAsMap = reactionMap as Map<string, string[]>;
       console.log("reactionMapAsMap=", reactionMapAsMap);
       console.log("typeof(reactionMapAsMap)=", typeof(reactionMapAsMap));
 
@@ -438,7 +451,8 @@ class ReactionsDisplay extends HTMLElement {
     if (this.shadowRoot) {
       console.log("OUTER if (this.shadowRoot) is TRUE");
       // const reactionMapAsMap = new Map<string, string[]>(Object.entries(reactionMap));
-      // console.log("reactionMapAsMap=", reactionMapAsMap);
+      const reactionMapAsMap = reactionMap as Map<string, string[]>;
+      console.log("reactionMapAsMap=", reactionMapAsMap);
 
       // I want to change reactionMap from a key of "smile"
       // to a key of the exact iconify icon string "lucide:smile"
@@ -447,7 +461,15 @@ class ReactionsDisplay extends HTMLElement {
       // have made that reaction.
 
       // reactionMapAsMap.forEach
-      reactionMap.forEach((value: string[], key: string) => {
+      // for (let entry of Array.from(reactionMap.entries())) {
+      // for (const key in reactionMap) {
+        // let value = reactionMap.get(key);
+      for (let [key, value] of reactionMapAsMap) {
+        if (value == undefined) {
+          continue;
+        }
+
+
         // IMPORTANT: Add the reaction name ("smile") to the reactionNames
         this.reactionNames.add(key);
 
@@ -475,7 +497,10 @@ class ReactionsDisplay extends HTMLElement {
 
         }
 
-      });
+      }
+
+      
+ 
 
     }
   }
@@ -486,9 +511,34 @@ class ReactionsDisplay extends HTMLElement {
   }
 
   updateReactionsDisplay(newReactions: Map<string, string[]>, updateReactionsIsByLoggedInUser: boolean) {
-    const newReactionsAsMap =  new Map<string, string[]>(Object.entries(newReactions));
+    // const newReactionsAsMap =  new Map<string, string[]>(Object.entries(newReactions));
    
-    (newReactionsAsMap).forEach((value: string[], key: string) => {
+    // let newReactionsAsMap =  new Map<string, string[]>();
+    let newReactionsAsMap = newReactions as Map<string, string[]>;
+
+    // const newReactionsAsObject = (newReactions) as Object;
+    
+    // for (let entry of Array.from(newReactions.entries())) {
+      // let key = entry[0];
+      // let value = entry[1];
+    // for (let [key, value] of newReactionsAsMap) {
+
+    // const newReactionsKeysArray = Object.keys(newReactions);
+    // for (let i = 0; i < newReactionsKeysArray.length; i++) {
+      // console.log(newReactionsKeysArray[i]);
+    // }
+    /*
+    for (let key in newReactionsAsObject) {
+
+      newReactionsAsMap.set(key, newReactionsAsObject[key]);
+    }
+    */
+
+    for (let [key, value] of newReactionsAsMap) {
+      if (value == undefined) {
+        continue;
+      }
+    // (newReactionsAsMap).forEach((value: string[], key: string) => {
       // IMPORTANT: Add the reaction name ("smile") to the reactionNames
       this.reactionNames.add(key);
 
@@ -507,7 +557,9 @@ class ReactionsDisplay extends HTMLElement {
         }
 
       }
-    });
+    // });
+    }
+
   }
 
   // reactionNames
@@ -527,9 +579,12 @@ export class PostComponent extends HTMLElement {
   // Represents the post's reply HTML element
   private replyElem!: HTMLElement;
 
+  // private isSelected: boolean;
+
   constructor() {
     super();
     this.attachShadow({mode: "open"});
+    // this.isSelected = false;
 
     /*
     // Get the post list and template for a post component
@@ -617,20 +672,8 @@ export class PostComponent extends HTMLElement {
     // Get the reply icon for this post.
     let replyToPostIconContainer = this.replyElem;
     
-    // Add effects when the user's mouse hovers over it.
-    this.postElem.addEventListener("mouseenter", function (event: MouseEvent) {
-      console.log("MOUSEENTER ON postElem element.");
-      this.style.backgroundColor = "#d0c9bf";
-      // replyToPostIconContainerEle.removeAttribute("hidden");
-      // replyToPostIconContainer.style.visibility = "visible";
-    });
-
-    this.postElem.addEventListener("mouseleave", function (event: MouseEvent) {
-      console.log("MOUSELEAVE OUT OF postElem element.");
-      this.style.backgroundColor = "#a0998f";
-      // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
-      // replyToPostIconContainer.style.visibility = "hidden";
-    });
+    // I moved this.postElem event listeners for "mouseenter" and "mouseleave" from
+    // here to a method of PostComponent.
 
     // Handle new reactions and update this reaction counter
     this.postElem.addEventListener(
@@ -703,6 +746,12 @@ export class PostComponent extends HTMLElement {
     getPostElem() {
       return this.postElem;
     }
+
+    /*
+    setIsSelected(newIsSelected: boolean) {
+      this.isSelected = newIsSelected;
+    }
+    */
 }
 
 customElements.define("reaction-component", ReactionComponent);
@@ -711,6 +760,9 @@ customElements.define("post-component", PostComponent);
 export class PostView {
   // The post that the next message will reply to. Empty implies a top-level post.
   private postToReplyToPath: string = "";
+
+  private postToReplyToId: string = "";
+
   // The info text above the sending message UI which indicates the reply target.
   private replyToInfo!: HTMLParagraphElement;
   // The icon to the right of the "Reply to user" information. When it is clicked,
@@ -727,7 +779,11 @@ export class PostView {
   */
   private pendingReplies: Map<string, Post[]> = new Map<string, Post[]>();
 
+  private aPostIsSelected: boolean;
+
   constructor() {
+    this.aPostIsSelected = false;
+
     // Get the input message and button
     const msgInput = document.getElementById("message");
     const msgSend = document.getElementById("send-button");
@@ -758,14 +814,8 @@ export class PostView {
       throw new Error(`postView: Could not find the button that closes a reply`);
     }
     this.closeReplyIcon = closeReplyIconEle;
-    this.closeReplyIcon.addEventListener("click", () => {      
-      this.postToReplyToPath = "";
-      this.replyToInfo.innerHTML = `Reply to `;
-      this.replyToInfo.style.visibility = "hidden";
+    this.closeReplyIcon.addEventListener("click", () => { this.updateWhenUnselectPost(); });
 
-      this.closeReplyIcon.style.visibility = "hidden";
-      // this.closeReplyIcon.style.display = "none";
-    });
 
     // Get the section with all posts.
     const postList = document.getElementById("comment-container");
@@ -789,8 +839,17 @@ export class PostView {
       });
       document.dispatchEvent(newMessageEvent);
 
+      /*
       this.postToReplyToPath = "";
+      this.postToReplyToId = "";
+      this.aPostIsSelected = false;
+
       this.replyToInfo.textContent = "";
+      */
+
+      this.updateWhenUnselectPost();
+
+
       msgInput.value = "";
     });
 
@@ -803,6 +862,44 @@ export class PostView {
         parentsReplies.push(evt.detail.reply);
       }
     });
+  }
+
+  /*
+  update both the visual display (the UI webpage)
+  and the PostView object's data fields.
+  */
+  updateWhenUnselectPost() {
+    const selectedPostLIEle = document.getElementById(this.postToReplyToId);
+    if (!(selectedPostLIEle instanceof HTMLLIElement)) {
+      console.log("selectedPostLIEle is not a HTMLLIElement:", selectedPostLIEle);
+    } else {
+      const selectedPostComponent = selectedPostLIEle.firstElementChild as PostComponent;
+      if (selectedPostComponent == null || selectedPostComponent == undefined || !(selectedPostComponent instanceof PostComponent)) {
+        console.log("selectedPostComponent is not a PostComponent:", selectedPostComponent);
+      } else {
+        selectedPostComponent.getPostElem().style.backgroundColor = "#a0998f";
+        selectedPostComponent.getPostElem().style.border = "";
+      }
+    }
+
+    
+
+    this.postToReplyToPath = "";
+    this.postToReplyToId = "";
+
+    this.replyToInfo.innerHTML = `Reply to `;
+    this.replyToInfo.style.visibility = "hidden";
+
+    this.closeReplyIcon.style.visibility = "hidden";
+    // this.closeReplyIcon.style.display = "none";
+
+    // this.setAPostIsSelected(false);
+    this.aPostIsSelected = false;
+    
+  }
+  
+  setAPostIsSelected(newAPostIsSelected: boolean) {
+    this.aPostIsSelected = newAPostIsSelected;
   }
 
   /**
@@ -820,6 +917,10 @@ export class PostView {
       slog.info("Could not create a post-component");
       throw new Error(`displayNewPost(): Could not create a PostComponent`);
     }
+
+
+
+
     // Get the new post component's shadow root
     const postShadow = newPost.shadowRoot;
     if (!(postShadow instanceof ShadowRoot)) {
@@ -854,11 +955,25 @@ export class PostView {
     // The user is wants to reply to this post: update the displayed parent
     replyIcon.addEventListener("click", () => {      
       this.postToReplyToPath = post.path;
+      this.postToReplyToId = post.path;
+
       this.replyToInfo.innerHTML = `Reply to ` + post.user;
       this.replyToInfo.style.visibility = "visible";
 
       this.closeReplyIcon.style.visibility = "visible";
       // this.closeReplyIcon.style.display = "";
+
+      this.setAPostIsSelected(true);
+
+      // XYZ
+      // newPost.setIsSelected(true);
+      newPost.getPostElem().style.backgroundColor = "#d0c9bf";
+      newPost.getPostElem().style.border = "5px solid #a33";
+
+      // this. style.backgroundColor = "#d0c9bf";
+      
+
+
     });
 
 
@@ -886,6 +1001,29 @@ export class PostView {
     }) as EventListener);
 
     newPost.setReactions(post.reactions, true);
+
+    
+    // Add effects when the user's mouse hovers over it.
+    newPost.getPostElem().addEventListener("mouseenter", (event: MouseEvent) => {
+      if (!this.aPostIsSelected) {
+        console.log("MOUSEENTER ON postElem element.");
+        newPost.getPostElem().style.backgroundColor = "#d0c9bf";
+      }
+      // replyToPostIconContainerEle.removeAttribute("hidden");
+      // replyToPostIconContainer.style.visibility = "visible";
+    });
+
+    newPost.getPostElem().addEventListener("mouseleave", (event: MouseEvent) => {
+      console.log("MOUSELEAVE OUT OF postElem element.");
+
+      if (!this.aPostIsSelected) {
+        newPost.getPostElem().style.backgroundColor = "#a0998f";
+      }
+
+      // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
+      // replyToPostIconContainer.style.visibility = "hidden";
+    });
+
 
     // for each reaction button, I need to add a listener for when you click that reaction button.
     let cardSection = newPost.getPostElem().querySelector("#post-card");
@@ -1019,7 +1157,14 @@ export class PostView {
     // Clear the post list.
     this.postList.innerHTML = "";
     this.replyToInfo.textContent = "";
+
+
     this.postToReplyToPath = "";
+    this.postToReplyToId = "";
+
+    this.aPostIsSelected = false;
+
+
     this.posts = [];
     this.pendingReplies = new Map<string, Post[]>();
   }

@@ -9,6 +9,7 @@ export type CreateChannelEvent = {
 export type GetPostsEvent = {
     workspace: string;
     channel: string;
+    // oldChannel: string;
 };
 
 interface Workspace {
@@ -239,6 +240,13 @@ export class ChannelView {
 
         // Add a listener for the button created.
         button.addEventListener("click", () => {
+
+            // if (!(this.currChannel.name === newChannel.name)) {
+                // Need to de-select any post from the old channel this.currChannel.name .
+            // }
+
+            // const oldChannelName = this.currChannel.name;
+
             // New selected channel
             this.currChannel = {name: newChannel.name, posts: newChannel.posts};
 
@@ -250,8 +258,13 @@ export class ChannelView {
             // Send a getPosts event to main, which displays the channel's posts.
             const newPostsEvent = new CustomEvent("getPostsEvent", {
                 detail: {},
+                // detail: {oldChannel: oldChannelName}
             });
+
             document.dispatchEvent(newPostsEvent);
+
+           
+            
         });
 
         // Add the new channel to the list of channels.
