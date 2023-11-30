@@ -246,7 +246,7 @@ ul#sidebar-channels-list {
   max-width: 700px;
 }
 
-.closeModalButtonContainer {
+.close-modal-button-container {
   background-color: rgb(64, 255, 0);
   justify-content: end;
   justify-items: end;
@@ -255,6 +255,10 @@ ul#sidebar-channels-list {
 
   /* justify-items: end; */
   /* align-items: end; */
+}
+
+.error-modal-content {
+  text-align: center;
 }
 
 .workspaceNameWithDeleteButtonContainer {
@@ -294,7 +298,7 @@ ul#sidebar-channels-list {
   background-color: green;
 }
 
-#workspacesSettingsCloseModalButton {
+#workspace-close-button {
   background-color: transparent;
 }
 

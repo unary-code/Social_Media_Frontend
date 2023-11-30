@@ -32,8 +32,8 @@
 
     <dialog modal id="workspacesSettingsModal">
       <section class="modal-content settings-modal-content">
-        <section class="closeModalButtonContainer">
-        <button id="workspacesSettingsCloseModalButton"><iconify-icon icon="icon-park-outline:big-x" aria-label="close"></iconify-icon></button>
+        <section class="close-modal-button-container">
+        <button id="workspace-close-button"><iconify-icon icon="lucide:x" aria-label="close"></iconify-icon></button>
         </section>
         <h2>Edit Workspaces</h2>
         <div id="workspacesSettingsListOfWorkspacesDiv"></div>
@@ -42,6 +42,16 @@
           <input id="new-workspace-input" name="new-workspace-input" />
           <button id="create-workspace-button">+</button>
         </form>
+      </section>
+    </dialog>
+
+    <dialog modal id="error-modal">
+      <section class="modal-content error-modal-content">
+        <section class="close-modal-button-container">
+        <button id="error-modal-close-button"><iconify-icon icon="lucide:x" aria-label="close"></iconify-icon></button>
+        </section>
+        <h1>ERROR</h1>
+        <p id="error-modal-message"></p>
       </section>
     </dialog>
 

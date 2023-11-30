@@ -58,8 +58,7 @@ export class LoginView {
 
         // Prevent interaction with the rest of the website.
         loginModal.showModal();
-        slog.info("Showing the login modal. User should not be able to" +
-                    "interact with anything else on the page.");
+        slog.info("Showing the login modal. User should not be able to interact with anything else on the page.");
 
         // Handle clicks on "login" button
         loginButton.addEventListener("click", async (event: MouseEvent) => {
