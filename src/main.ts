@@ -469,7 +469,6 @@ export function main(): void {
       );
     }
 
-    let postPath: string = data.path;
     let postParent: string;
 
     // Check if the post has the parent attribute
@@ -479,61 +478,53 @@ export function main(): void {
       postParent = "";
     }
 
-    console.log("postPath=", postPath);
     console.log("postParent=", postParent);
 
     // Check if the updated post already exists
-    let updatedPost: HTMLElement|null = document.getElementById(postPath);
+    let updatedPost: HTMLElement|null = document.getElementById(data.path);
 
     if (!(updatedPost instanceof HTMLLIElement)) {
       /*
       Post doesn't exist yet, the update was for a new post.
       If there is no parent, create a new top-level post. 
       */
+      let reactionsOfPostToLoad = data.doc.reactions;
+      if ((!reactionsOfPostToLoad) || (reactionsOfPostToLoad == undefined) || (reactionsOfPostToLoad==null)) {
+        reactionsOfPostToLoad = new Map<string, string[]>([["smile", []], ["frown", []], ["like", []], ["celebrate", []]]);
+      }
+
+      // Create a new reply
+      let newPost: Post = {
+        path: data.path,
+        msgContent: data.doc.msg,
+        user: data.meta.createdBy,
+        time: data.meta.createdAt,
+        parent: postParent,
+        children: [],
+        level: 0,
+        reactions: reactionsOfPostToLoad
+      };
+
       if (postParent == "") {
-
-        let reactionsOfPostToLoad = data.doc.reactions;
-        console.log("data.doc.reactions=", data.doc.reactions);
-        if ((!reactionsOfPostToLoad) || (reactionsOfPostToLoad == undefined) || (reactionsOfPostToLoad==null)) {
-          reactionsOfPostToLoad = new Map<string, string[]>([["smile", []], ["frown", []], ["like", []], ["celebrate", []]]);
-        }
-
-        console.log("reactionsOfPostToLoad=", reactionsOfPostToLoad);
-
-        
-        let newPost: Post = {
-          path: data.path,
-          msgContent: data.doc.msg,
-          user: data.meta.createdBy,
-          time: data.meta.createdAt,
-          parent: "",
-          children: [],
-          level: 0,
-          // reactions: new Map<string, string[]>(),
-          reactions: reactionsOfPostToLoad
-        };
-
-        postView.displayTopLevelPost(newPost);
+        postView.appendNewPost(newPost, undefined);
       } else {
-        // The post is a reply, so send an event to its parent.
+        // Look for the reply's parent
         let parent = document.getElementById(postParent);
         if (!(parent instanceof HTMLLIElement)) {
-          console.log("Parent of updated post is not an HTMLLIElement: ", parent);
-          throw new Error(`handleServerUpdateEvent: Could not find parent of new post`);
+          // Parent has not been displayed yet
+          console.log("handleSSEUpdates(): Parent of reply: ", data.path, " does not exist yet.");
+          // Store the reply to display once its parent is displayed
+          const newPendingReply = new CustomEvent("pendingReplyEvent", {
+            detail: {reply: newPost}
+          });
+          document.dispatchEvent(newPendingReply);
+        } else {
+          // Parent exists, display new reply under it
+          const newReplyEvent = new CustomEvent("displayNewReplyEvent", {
+            detail: {reply: newPost},
+          });
+          parent.dispatchEvent(newReplyEvent);
         }
-
-        // Create and dispatch an event.
-        const newReplyEvent = new CustomEvent("displayNewReplyEvent", {
-          detail: {
-            path: postPath,
-            msg: data.doc.msg,
-            parentPost: postParent,
-            time: data.meta.createdAt,
-            user: data.meta.createdBy
-          },
-        });
-
-        parent.dispatchEvent(newReplyEvent);
       }
     } else {
 
