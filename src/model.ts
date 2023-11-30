@@ -191,47 +191,6 @@ export class Model {
     return typedFetch<JSON>(colUrl, options);
   }
 
-  // /**
-  //  * Queries a database to retrieve all its documents by calling the given
-  //  * database's GET method.
-  //  *
-  //  * @param path   a string that represents the path to the database, including a "/" at its end.
-  //  * @param authToken a string that represents the user's authentication token to the database
-  //  * @returns      a Promise of type any that represents a JSON object that was returned
-  //  */
-  // getDatabase(path: string, authToken: string): Promise<any> {
-  //   const options = {
-  //     method: "GET",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //       Authorization: "Bearer " + authToken,
-  //     },
-  //   };
-  //   const colUrl = this.url + path;
-  //   return typedFetch<any>(colUrl, options);
-  // }
-
-  // /**
-  //  * Creates a new empty database with the name specified by the last component in "path"
-  //  * by calling the given database's PUT method.
-  //  *
-  //  * @param path   a string that represents the path to the database to be created, without a "/" at its end.
-  //  * @param authToken a string that represents the user's authentication token to the database
-  //  * @returns      a Promise of type any that represents a JSON object that was returned
-  //  */
-  // putDatabase(path: string, authToken: string): Promise<any> {
-  //   const options = {
-  //     method: "PUT",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //       Authorization: "Bearer " + authToken,
-  //     },
-  //   };
-  //   console.log("CALL OF putDatabase: this.url=", this.url, "; path=", path);
-  //   const colUrl = this.url + path;
-  //   return typedFetch<any>(colUrl, options);
-  // }
-
   /**
    * Subscribes to the given collection. Opens a connection for
    * server-sent events, and sends events back to main with the data.
@@ -256,8 +215,7 @@ export class Model {
 
       // Handle the messages
       onmessage(msg: EventSourceMessage) {
-        console.log("RUN OF onmessage;");
-        console.log("msg=", msg);
+        console.log("Fetching new incoming SSE: ", msg);
 
         // Validate the message from the query
         const valid = ajv.validate(EventSchema, msg);
@@ -275,7 +233,6 @@ export class Model {
             break;
           case "update": // Database had either a new post or a post modification
             // Convert the data to JSON and send it to main
-            console.log("BEFORE sending a newSSEUpdateEvent");
             let eventData = JSON.parse(msg.data);
             const newSSEUpdateEvent = new CustomEvent("sseUpdateEvent", {
               detail: {JSONdata: eventData}
@@ -284,8 +241,6 @@ export class Model {
             break;
           case "delete": // Database had a post deleted
             // Convert the data to JSON and send it to main
-            console.log("BEFORE sending a newSSEDeleteEvent");
-
             let eventPath = JSON.parse(msg.data);
             const newSSEDeleteEvent = new CustomEvent("sseDeleteEvent", {
               detail: {JSONpath: eventPath}
@@ -296,16 +251,10 @@ export class Model {
             console.log("SSE sent unknown event: ", msg);
         }
       },
-      // onerror() {
-      //   console.log("SSE fetch connection ran into an error!");
-      //   throw new Error(`Could not establish a connection to the database.`);
-      // },
-    
+
       // Keep connection open when the browser tab/window is hidden
       openWhenHidden: true
-      
     });
-
   }
 
   /**
@@ -361,7 +310,6 @@ export class Model {
         "Content-Type": "application/json",
       },
     };
-
 
     const docUrl = this.url + path;
 

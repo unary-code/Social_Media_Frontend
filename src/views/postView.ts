@@ -19,23 +19,15 @@ export type UpdateReactionEvent = {
   updateReactionsIsByLoggedInUser: boolean;
 };
 
-// Event to display a new user's top-level post.
-export type DisplayNewPostEvent = {
-  path: string;
-  msg: string;
-  parentPath: string;
-  time: number;
-  user: string;
-};
-
 // Event to display a new user's reply.
 export type DisplayNewReplyEvent = {
-  path: string;
-  msg: string;
-  parentPath: string;
-  time: number;
-  user: string;
+  reply: Post;
 };
+
+// Event to store a pending reply waiting for its parent
+export type PendingReplyEvent = {
+  reply: Post;
+}
 
 declare global {
     // Map containing the events that will be sent between view and main.
@@ -43,8 +35,8 @@ declare global {
       sendMessageEvent: CustomEvent<SendMessageEvent>;
       updateReactionEvent: CustomEvent<UpdateReactionEvent>;
       sendReactionEvent: CustomEvent<SendReactionEvent>;
-      displayNewPostEvent: CustomEvent<DisplayNewPostEvent>;
       displayNewReplyEvent: CustomEvent<DisplayNewReplyEvent>;
+      pendingReplyEvent: CustomEvent<PendingReplyEvent>;
     }
 }
 
@@ -697,7 +689,12 @@ export class PostView {
   // The list of all posts displayed
   private postList!: HTMLOListElement;
   // The list of current top-level posts displayed
-  // private posts: Post[] = [];
+  private posts: Post[] = [];
+  /* 
+  The Map of undisplayed replies waiting for their parents.
+  Keys are parents and their values are the replies dependent on them
+  */
+  private pendingReplies: Map<string, Post[]> = new Map<string, Post[]>();
 
   constructor() {
     // Get the input message and button
@@ -748,25 +745,16 @@ export class PostView {
       this.replyToInfo.textContent = "";
       msgInput.value = "";
     });
-  }
 
-  /**
-   * Displays the given post as a top-level post.
-   * @param post the post to display
-   */
-  displayTopLevelPost(post: Post): void {
-    const newPostLiElem = this.displayNewPost(post);
-    // Find the currect position to add the new post
-    // for (let i = 0; i < this.posts.length; i++) {
-    //   if (post.time < this.posts[i].time) {
-    //     // Found the correct position, insert into posts
-    //     this.posts.splice(i, 0, post);
-
-    //     // Append the HTML after the found post
-
-    //   }
-    // }
-    this.postList.append(newPostLiElem);
+    document.addEventListener("pendingReplyEvent", (evt: CustomEvent<PendingReplyEvent>) => {
+      // Add the reply and its parent to the pending map
+      let parentsReplies = this.pendingReplies.get(evt.detail.reply.parent);
+      if (parentsReplies == undefined) {
+        this.pendingReplies.set(evt.detail.reply.parent, [evt.detail.reply]);
+      } else {
+        parentsReplies.push(evt.detail.reply);
+      }
+    });
   }
 
   /**
@@ -834,43 +822,13 @@ export class PostView {
     newPostListElem.addEventListener("displayNewReplyEvent", ((evt: CustomEvent<DisplayNewReplyEvent>) => {
       slog.info("postView: DisplayNewReplyEvent listener beginning");
       // Create a new post to represent the incoming reply
+      let newReply: Post = evt.detail.reply;
+      newReply.level = post.level + 1;
 
-      const reactionsOfNewReply = new Map<string, string[]>([["smile", []], ["frown", []], ["like", []], ["celebrate", []]]);
-      let newReply: Post = {
-        path: evt.detail.path,
-        msgContent: evt.detail.msg,
-        user: evt.detail.user,
-        time: evt.detail.time,
-        parent: evt.detail.parentPath,
-        children: [],
-        level: post.level + 1,
-        reactions: reactionsOfNewReply
-      };
-
-      // Get the very latest reply under this post
-      let latestReply: Post = post;
-      while (latestReply.children.length != 0) {
-        latestReply = latestReply.children[latestReply.children.length - 1];
-      }
-
-      // Create the web component for the reply
-      let newReplyLIElem = this.displayNewPost(newReply);
-
-      // Append the new reply after the latest reply under this post
-      const latestReplyLIElem = document.getElementById(latestReply.path);
-      if (!(latestReplyLIElem instanceof HTMLLIElement)) {
-        console.log("latestReplyLIElem is not a instance of HTMLLIElement");
-        throw new Error(`displayNewPost(): displayNewReply listener: Could not find the post's latest reply element`);
-      }
-      latestReplyLIElem.after(newReplyLIElem);
-
-      // Add the new reply as one of this post's children
-      post.children.push(newReply);
+      this.appendNewPost(newReply, post, post.children);
     }) as EventListener);
 
     newPost.setReactions(post.reactions, true);
-
-
 
     // for each reaction button, I need to add a listener for when you click that reaction button.
     let cardSection = newPost.getPostElem().querySelector("#post-card");
@@ -880,15 +838,12 @@ export class PostView {
       return newPostListElem;
     }
 
-
-    
     // const newPostReactionsDisplay = newPost.querySelector("reactions-display") as ReactionsDisplay;
     const newPostReactionsDisplay = cardSection.querySelector("reactions-display") as ReactionsDisplay;
     if (!(newPostReactionsDisplay instanceof ReactionsDisplay)) {
       console.log("newPostReactionsDisplay is NOT a instance of ReactionsDisplay. newPostReactionsDisplay is ", newPostReactionsDisplay);
       return newPostListElem;
     }
-    
 
     console.log("IN DISPLAYNEWPOST, post.path=", post.path);
 
@@ -928,8 +883,74 @@ export class PostView {
       }
     });
 
-
     return newPostListElem;
+  }
+
+  /**
+   * Appends the given post to the HTML display at the correct position.
+   * Accounts for both replies and top-level posts, and places the new post
+   * in the appropriate time-sent order.
+   * @param post the object containing the post data to add to the display
+   * @param parent the parent of the post. Undefined if post is top-level.
+   * @param lst the list of posts at the same reply level as post
+   */
+  appendNewPost(post: Post, parent: Post | undefined, lst: Post[] = this.posts): void {
+    const newPostLiElem = this.displayNewPost(post);
+
+    let currIdx = 0;
+    // Find the currect position to add the new post amongst its parent's replies
+    while (currIdx < lst.length) {
+      if (post.time < lst[currIdx].time) {
+        break;
+      } else {
+        currIdx++;
+      }
+    }
+
+    // Post should be first
+    if (currIdx == 0) {
+      if (parent == undefined) {
+        // Post is at the top of the page
+        this.postList.prepend(newPostLiElem);
+      } else {
+        // This post is the first reply of a post
+        let parentElem = document.getElementById(parent.path);
+        if (!(parentElem instanceof HTMLLIElement)) {
+          console.log("appendNewPost(): parentElem is not an HTMLLiElement: ", parentElem);
+          throw new Error(`appendNewPost(): Could not find the parent HTML element to append to`);
+        }
+        parentElem.after(newPostLiElem);
+      }
+    } else {
+      // Find the post before the current post
+      let previousPost = lst[currIdx - 1];
+      // Get the lowest reply of the previous post
+      while (previousPost.children.length > 0) {
+        previousPost = previousPost.children[previousPost.children.length - 1];
+      }
+      
+      // Append in the correct HTML position
+      let previousHTMLLiElem = document.getElementById(previousPost.path);
+      if (!(previousHTMLLiElem instanceof HTMLLIElement)) {
+        console.log("appendNewPost(): previousHTMLLiElem is not an HTMLLiElement: ", previousHTMLLiElem);
+        throw new Error(`appendNewPost(): Could not find the previous HTML element to append to`);
+      }
+      previousHTMLLiElem.after(newPostLiElem);
+    }
+
+    // Add the new post to the list of replies/top-level posts
+    lst.splice(currIdx, 0, post);
+
+    // Notify that this post's pending replies can be displayed now
+    let pendingReplies = this.pendingReplies.get(post.path);
+    if (pendingReplies != undefined) {
+      for (let reply of pendingReplies) {
+        const newReplyEvent = new CustomEvent("displayNewReplyEvent", {
+          detail: {reply: reply},
+        });
+        newPostLiElem.dispatchEvent(newReplyEvent);
+      }
+    }
   }
 
   /**
@@ -942,6 +963,8 @@ export class PostView {
     this.postList.innerHTML = "";
     this.replyToInfo.textContent = "";
     this.postToReplyToPath = "";
+    this.posts = [];
+    this.pendingReplies = new Map<string, Post[]>();
   }
 
   /**
