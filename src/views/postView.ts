@@ -1,9 +1,5 @@
 import { slog } from "../slog";
 
-interface ReactionsWeirdMap {
-  [name: string]: string[]
-}
-
 // Event for a user sending a new message in a channel.
 export type SendMessageEvent = {
   parent: string,
@@ -100,16 +96,11 @@ class ReactionComponent extends HTMLElement {
   //   this.reactButton.id = label + "-button";
   //   this.reactButton.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon><section id=${label + "-count"} class="reaction-count-section" style="color: #0e4574; background-color: #0ff">-1</section>`;
 
-  //   const reactionMapAsMap = new Map<string, string[]>(Object.entries(reactionMap));
-
   //   const reactionCountSection = this.reactContainer.querySelector("section.reaction-count-section");
   //   if (!(reactionCountSection instanceof HTMLElement)) {
   //     console.log("reactionCountSection is not a section:", reactionCountSection);
   //     return;
   //   }
-
-  //   const reactionArray = reactionMapAsMap.get(label);
-  //   console.log("reactionArray=", reactionArray);
   
   //   if (reactionArray) {
   //     reactionCountSection.textContent = reactionArray.length.toString();
@@ -186,16 +177,7 @@ class ReactionComponent extends HTMLElement {
       console.log("label=", label);
       console.log("typeof(label)=", typeof(label));
 
-      // const reactionMapAsMap = (reactionMap as Map<string, string[]>);
-      // const reactionMapAsMap = new Map<string, string[]>(Object.entries(reactionMap));
-      const reactionMapAsMap = reactionMap as Map<string, string[]>;
-      console.log("reactionMapAsMap=", reactionMapAsMap);
-      console.log("typeof(reactionMapAsMap)=", typeof(reactionMapAsMap));
-
-      // const reactionArray = reactionMapAsMap.get(label);
-      // if (reactionArray) {
-      //   reactionCount.textContent = reactionArray.length.toString();
-      // }
+      const reactionArray = reactionMap.get(label);
 
       const reactionContainer = document.createElement("section");
 
@@ -213,9 +195,6 @@ class ReactionComponent extends HTMLElement {
         console.log("reactionCountSection is not a section:", reactionCountSection);
         return;
       }
-
-      const reactionArray = reactionMapAsMap.get(label);
-      console.log("reactionArray=", reactionArray);
      
       if (reactionArray) {
         console.log("reactionArray.length=", reactionArray.length);
@@ -325,11 +304,6 @@ class ReactionComponent extends HTMLElement {
       reactionCount.style.color = "#0e4574";
       */
 
-      // const reactionArray = reactionMapAsMap.get(label);
-      // if (reactionArray) {
-      //   reactionCount.textContent = reactionArray.length.toString();
-      // }
-
       const reactionContainer = document.createElement("section");
 
       /*
@@ -349,9 +323,6 @@ class ReactionComponent extends HTMLElement {
         console.log("reactionCountSection is not a section:", reactionCountSection);
         return;
       }
-
-      // const reactionArray = reactionMapAsMap.get(label);
-      // console.log("reactionArray=", reactionArray);
       
       if (usersArray) {
         console.log("reactionArray.length=", usersArray.length);
@@ -452,9 +423,7 @@ class ReactionsDisplay extends HTMLElement {
     console.log("reactionMap=", reactionMap);
     if (this.shadowRoot) {
       console.log("OUTER if (this.shadowRoot) is TRUE");
-      // const reactionMapAsMap = new Map<string, string[]>(Object.entries(reactionMap));
-      const reactionMapAsMap = reactionMap as Map<string, string[]>;
-      console.log("reactionMapAsMap=", reactionMapAsMap);
+      console.log("reactionMap=", reactionMap);
 
       // I want to change reactionMap from a key of "smile"
       // to a key of the exact iconify icon string "lucide:smile"
@@ -462,85 +431,35 @@ class ReactionsDisplay extends HTMLElement {
       // Iterate over the map of reactions to arrays of usernames that
       // have made that reaction.
 
-      // reactionMapAsMap.forEach
-      // for (let entry of Array.from(reactionMap.entries())) {
-      // for (const key in reactionMap) {
-        // let value = reactionMap.get(key);
-      for (let [key, value] of reactionMapAsMap) {
-        if (value == undefined) {
-          continue;
-        }
-
+      console.log("REACTIONMAP BEFORE ITERATION:", reactionMap);
+      const allReactions = ["smile", "frown", "like", "celebrate"];
+      for (let reaction of allReactions) {
+        const value = reactionMap.get(reaction);
 
         // IMPORTANT: Add the reaction name ("smile") to the reactionNames
-        this.reactionNames.add(key);
+        this.reactionNames.add(reaction);
 
-        const curIcon = this.reactionNameToIconMap.get(key);
-
-        if (curIcon !== undefined) {
+        const curIcon = this.reactionNameToIconMap.get(reaction);
+        if (curIcon && value) {
           // Creates a <reaction-component> element.
-
-
-
           const newReactionComponent = document.createElement("reaction-component") as ReactionComponent;
-          newReactionComponent.id = key + "-reaction-component";
+          newReactionComponent.id = reaction + "-reaction-component";
 
-          // key is 'label' . id is label + "-button"
-
-          newReactionComponent.updateDisplayWithUsers(curIcon, key, value, postElement);
-          newReactionComponent.updateReactionDisplay(key, value, false, true);
+          // reaction is 'label' . id is label + "-button"
+          newReactionComponent.updateDisplayWithUsers(curIcon, reaction, value, postElement);
+          newReactionComponent.updateReactionDisplay(reaction, value, false, true);
 
           if (this.shadowRoot) {
             console.log("if (this.shadowRoot) is TRUE, so appending newReactionComponent to ReactionsDisplay's shadowRoot");
             this.shadowRoot.appendChild(newReactionComponent);
           }
-        } else {
-          // curIcon is undefined
-
         }
-
       }
-
-      
- 
-
-    }
-  }
-
-  displayAllReactions() {
-    
-
+    };
   }
 
   updateReactionsDisplay(newReactions: Map<string, string[]>, updateReactionsIsByLoggedInUser: boolean) {
-    // const newReactionsAsMap =  new Map<string, string[]>(Object.entries(newReactions));
-   
-    // let newReactionsAsMap =  new Map<string, string[]>();
-    let newReactionsAsMap = newReactions as Map<string, string[]>;
-
-    // const newReactionsAsObject = (newReactions) as Object;
-    
-    // for (let entry of Array.from(newReactions.entries())) {
-      // let key = entry[0];
-      // let value = entry[1];
-    // for (let [key, value] of newReactionsAsMap) {
-
-    // const newReactionsKeysArray = Object.keys(newReactions);
-    // for (let i = 0; i < newReactionsKeysArray.length; i++) {
-      // console.log(newReactionsKeysArray[i]);
-    // }
-    /*
-    for (let key in newReactionsAsObject) {
-
-      newReactionsAsMap.set(key, newReactionsAsObject[key]);
-    }
-    */
-
-    for (let [key, value] of newReactionsAsMap) {
-      if (value == undefined) {
-        continue;
-      }
-    // (newReactionsAsMap).forEach((value: string[], key: string) => {
+    newReactions.forEach((value: string[], key: string) => {
       // IMPORTANT: Add the reaction name ("smile") to the reactionNames
       this.reactionNames.add(key);
 
@@ -557,11 +476,8 @@ class ReactionsDisplay extends HTMLElement {
           }
           curReactionComponent.updateReactionDisplay(key, value, updateReactionsIsByLoggedInUser, false);
         }
-
       }
-    // });
-    }
-
+    });
   }
 
   // reactionNames
@@ -791,12 +707,13 @@ export class PostView {
     const msgSend = document.getElementById("send-button");
 
     // Check their types
-    if (!(msgInput instanceof HTMLInputElement)) {
-      console.log("msgInput is not an input element:", msgInput);
+    if (!(msgInput instanceof HTMLTextAreaElement)) {
+      slog.info("msgInput is not a textarea element");
       throw new Error(`postView: Could not find the message input`);
     }
+
     if (!(msgSend instanceof HTMLButtonElement)) {
-      console.log("msgSend is not an button element:", msgSend);
+      slog.info("msgSend is not an button element");
       throw new Error(`postView: Could not find the message send button`);
     }
 

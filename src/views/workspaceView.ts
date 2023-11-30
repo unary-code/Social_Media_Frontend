@@ -156,20 +156,20 @@ export class WorkspaceView {
         // END OF ZACH'S added CODE
 
         // Get the add workspace button and input
-        let createWorkspaceButton = document.getElementById("createWorkspaceButton");
-        let createWorkspaceTextInput = document.getElementById("newWorkspace");
+        let createWorkspaceButton = document.getElementById("create-workspace-button");
+        let createWorkspaceTextInput = document.getElementById("new-workspace-input");
 
         // Confirm their HTML types
         if (!(createWorkspaceButton instanceof HTMLButtonElement)) {
             console.log(
-                "createWorkspaceButton is not a button element!",
+                "createWorkspaceButton is not a button element",
                 createWorkspaceButton,
             );
             return;
         }
         if (!(createWorkspaceTextInput instanceof HTMLInputElement)) {
             console.log(
-                "createChannelTextInput is not an input element!",
+                "createWorkspaceTextInput is not an input element",
                 createWorkspaceTextInput,
             );
             return;

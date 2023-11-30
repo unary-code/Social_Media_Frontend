@@ -11,7 +11,7 @@
   </head>
 
   <body>
-    <dialog modal id="loginModal">
+    <dialog modal id="login-modal">
       <section class="modal-content login-modal-content">
         <h1>Login</h1>
         <form>
@@ -38,9 +38,9 @@
         <h2>Edit Workspaces</h2>
         <div id="workspacesSettingsListOfWorkspacesDiv"></div>
         <form>
-          <label for="newWorkspaceInModal">Create Workspace:</label><br />
-          <input id="newWorkspaceInModal" name="newWorkspaceInModal" />
-          <button id="createWorkspaceButtonInModal">+</button>
+          <label for="new-workspace-input">Create Workspace:</label><br />
+          <input id="new-workspace-input" name="new-workspace-input" />
+          <button id="create-workspace-button">+</button>
         </form>
       </section>
     </dialog>
@@ -95,12 +95,10 @@
                 </section>
               </section>
 
-              <section class="msg-section-row-3">
-                
-                
-                <input class="msg-input" name="message" placeholder="Type message here..." id="message" />
-                <button class="send-button" name="send-button" id="send-button" >Send</button>
-              </section>
+            <section class="msg-section-row-3">
+              <textarea class="msg-input" name="message" placeholder="Type message here..." id="message"></textarea>
+              <button class="send-button" name="send-button" id="send-button">Post</button>
+            </section>
 
            </section>  
           <!-- End of section msg-inputs-plus-reply-div-->
@@ -125,116 +123,3 @@
     </section>
   </template>
 </html>
-
-<script>
-  // Function to apply bold or italic text formatting
-  function applyFormatting(style) {
-    style = style.replace(/bold|italic/g, match => {
-      switch (match) {
-        case "bold":
-          return "strong";
-        case "italic":
-          return "em";
-        default:
-          return match;
-      }
-    });
-
-    let textElem = document.getElementById("message");
-
-    if (!(textElem instanceof HTMLInputElement)) {
-      slog.info("textElem is not an HTML input element");
-      throw new Error(`textElem is not an HTMLInputElement`);
-    }
-    
-    const text = textElem.value;
-    let start = 0;
-    let end = 0;
-
-    if (text) {
-      start = textElem.selectionStart;
-      end = textElem.selectionEnd;
-    }
-
-    const selectedText = text.substring(start, end);
-    const newText = `<${style}>${selectedText}</${style}>`;
-    const updatedText = text.substring(0, start) + newText + text.substring(end);
-    textElem.value = updatedText;
-
-    let cursorPosition = start;
-    if (start === end) {
-      // Set the cursor position between the opening and closing tags
-      cursorPosition += 2 + style.length;
-    } else {
-      // Set the cursor position after the closing tag
-      cursorPosition += newText.length;
-    }
-
-    textElem.setSelectionRange(cursorPosition, cursorPosition);
-    textElem.focus();
-  }
-
-  // Function to insert a link
-  function insertLink() {
-    let textElem = document.getElementById("message");
-
-    if (!(textElem instanceof HTMLInputElement)) {
-      slog.info("textElem is not an HTML input element");
-      throw new Error(`textElem is not an HTMLInputElement`);
-    }
-    
-    const text = textElem.value;
-    let start = 0;
-    let end = 0;
-
-    if (text) {
-      start = textElem.selectionStart;
-      end = textElem.selectionEnd;
-    } else {
-      console.log("insertLink: there is no selected text to add a link to");
-      throw new Error(`text is empty`);
-    }
-
-    const url = prompt('Enter URL:');
-
-    if (url) {
-      const selectedText = text.substring(start, end);
-      const newText = `<a href='${url}' target='_blank'>${selectedText}</a>`;
-      const updatedText = text.substring(0, start) + newText + text.substring(end);
-      textElem.value = updatedText;
-      let cursorPosition = start + newText.length;
-      textElem.setSelectionRange(cursorPosition, cursorPosition);
-      textElem.focus();
-    } else {
-      console.log("insertLink: no URL was provided");
-      throw new Error(`URL is empty`);
-    }
-  }
-
-  // Function to insert an emoji
-  function insertEmoji(style) {
-    let textElem = document.getElementById("message");
-
-    if (!(textElem instanceof HTMLInputElement)) {
-      slog.info("textElem is not an HTML input element");
-      throw new Error(`textElem is not an HTMLInputElement`);
-    }
-    
-    const text = textElem.value;
-    let start = 0;
-    let end = 0;
-
-    if (text) {
-      start = textElem.selectionStart;
-      end = textElem.selectionEnd;
-    }
-
-    const selectedText = text.substring(start, end);
-    const newText = `:${style}:`;
-    const updatedText = text.substring(0, start) + newText + text.substring(end);
-    textElem.value = updatedText;
-    const cursorPosition = start + newText.length;
-    textElem.setSelectionRange(cursorPosition, cursorPosition);
-    textElem.focus();
-  }
-</script>

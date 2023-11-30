@@ -121,6 +121,42 @@ export class PageView {
             this.insertEmoji("celebrate");
         });
 
+        // Handles "Enter" key presses when the input box is in focus.
+        const inputBox = document.getElementById("message");
+
+        if (!(inputBox instanceof HTMLTextAreaElement)) {
+            slog.info("inputBox is not a textarea element");
+            throw new Error("inputBox is not an HTMLTextAreaElement");
+        }
+
+        inputBox.addEventListener("keydown", async (event: KeyboardEvent) => {
+            // "Shift" + "Enter" keys are pressed.
+            if (event.key === "Enter" && event.shiftKey) {
+                event.preventDefault();
+
+                // Add a new line character.
+                inputBox.value += "\n";
+            }
+
+            // "Enter" key is pressed without the "Shift" key.
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+
+                // Submit the post.
+                const submitButton = document.getElementById("send-button");
+
+                if (!(submitButton instanceof HTMLButtonElement)) {
+                    slog.info("submitButton is not a button element");
+                    throw new Error("submitButton is not an HTMLButtonElement");
+                }
+
+                submitButton.click();
+
+                // Clear the message input box.
+                inputBox.value = "";
+            }
+        });
+
         // Added a "click" listener to the stop reply X <iconify> icon.
         const stopReplyButton = document.getElementById("stop-reply-icon");
         if (!(stopReplyButton instanceof HTMLElement)) {
@@ -155,9 +191,9 @@ export class PageView {
     
         let textElem = document.getElementById("message");
     
-        if (!(textElem instanceof HTMLInputElement)) {
-            slog.info("textElem is not an HTML input element");
-            throw new Error(`textElem is not an HTMLInputElement`);
+        if (!(textElem instanceof HTMLTextAreaElement)) {
+            slog.info("textElem is not a TextArea element");
+            throw new Error(`pageView: Could not find the message input`);
         }
     
         const text = textElem.value;
@@ -196,9 +232,9 @@ export class PageView {
     insertLink() {
         let textElem = document.getElementById("message");
 
-        if (!(textElem instanceof HTMLInputElement)) {
-            slog.info("textElem is not an HTML input element");
-            throw new Error(`textElem is not an HTMLInputElement`);
+        if (!(textElem instanceof HTMLTextAreaElement)) {
+            slog.info("textElem is not a TextArea element");
+            throw new Error(`pageView: Could not find the message input`);
         }
     
         const text = textElem.value;
@@ -242,9 +278,9 @@ export class PageView {
     insertEmoji(style: string) {
         let textElem = document.getElementById("message");
 
-        if (!(textElem instanceof HTMLInputElement)) {
-            slog.info("textElem is not an HTML input element");
-            throw new Error(`textElem is not an HTMLInputElement`);
+        if (!(textElem instanceof HTMLTextAreaElement)) {
+            slog.info("textElem is not a TextArea element");
+            throw new Error(`pageView: Could not find the message input`);
         }
     
         const text = textElem.value;
