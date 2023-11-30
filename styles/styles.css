@@ -1,18 +1,43 @@
 /* This file should contain global styles */
 
+body {
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+}
+
+/*
 .full-page {
   display: flex;
   height: 100vh;
   flex-direction: column;
-}
 
+}
+*/
+
+.full-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+/*
 .app-page {
   display: flex;
-  /* height: 100%; */
-  flex-grow: 1;
-  /* does flex-grow: 1; expand the height to take up the rest of the parent container, just like flex: 1 0 auto; */
+  height: 100%;
+  flex-grow: 0;
+  // does flex-grow: 1; expand the height to take up the rest of the parent container, just like flex: 1 0 auto;
   background-color: #fffcf4;
 }
+*/
+
+.app-page {
+  flex: 1;
+  display: flex;
+  overflow: auto;
+  background-color: lightblue;
+}
+
+
 
 section.header {
   background-color: #f0e9df;
@@ -21,10 +46,14 @@ section.header {
   align-items: center;
 }
 
+
 .left-sidebar {
   width: 200px;
   background-color: #f0e9df;
 }
+
+
+
 
 .sidebar-content {
   margin: 5%;
@@ -99,14 +128,25 @@ ul#sidebar-channels-list {
 }
 */
 
+/*
 .msg-inputs-plus-reply-div {
+  /*
   position: fixed;
   bottom: 0;
+  */
+  /*
   display: flex;
   flex-wrap: wrap;
   flex-direction: row;
   /* background-color: #f00; */
-  width: 70%;
+  /*width: 70%;
+  height: 100px;
+}
+*/
+
+.msg-inputs-plus-reply-div {
+  background-color: #f0e9df;
+  height: 125px;
 }
 
 /*
@@ -153,9 +193,25 @@ ul#sidebar-channels-list {
   color: #fff;
   border: none;
 }
-
+/*
 .main-page-content {
   margin: 1%;
+  overflow: scroll;
+
+
+  // flex-grow: 1;
+  // height: 55%;
+}
+*/
+
+.main-page-content {
+  flex: 1;
+  /* overflow: auto; */
+  /* margin-right: 5%; */
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .modal {
@@ -347,12 +403,22 @@ ol li{
 }
 */
 
+.comment-container {
+  margin-left: 20px;
+}
+
 #main-page {
   width: 100%;
 }
 
 section.main-page {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: #fff;
+  /* background-color: #f00; */
+  /* height: 100%; */
 }
 
 section.msg-inputs-plus-reply-div {
@@ -361,7 +427,7 @@ section.msg-inputs-plus-reply-div {
   flex-direction: column;
   justify-items: space-between;
   justify-content: space-between;
-
+  
 }
 
 .msg-section-row-3 {
@@ -377,4 +443,14 @@ input.msg-input {
 
 button.send-button {
   width: 70px;
+}
+
+.container {
+  background-color: #fff;
+  flex-grow: 1;
+  overflow: auto;
+}
+
+.channel-banner {
+  margin-left: 20px;
 }

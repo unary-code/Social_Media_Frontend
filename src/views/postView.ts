@@ -156,8 +156,9 @@ class ReactionComponent extends HTMLElement {
       const reactionIconWithCountSection = document.createElement("button");
       // reactionIconWithCountSection.style.color = "#0e4574";
       reactionIconWithCountSection.classList.add("reactionIconWithCountSectionClass");
-      reactionIconWithCountSection.style.color = "#ff0";
-      reactionIconWithCountSection.style.backgroundColor = "#a0f";
+      // reactionIconWithCountSection.style.color = "#ff0";
+      // reactionIconWithCountSection.style.backgroundColor = "#a0f";
+      reactionIconWithCountSection.style.backgroundColor = "#fa0";
       reactionIconWithCountSection.style.borderRadius = "5px";
       reactionIconWithCountSection.style.marginLeft = "10px";
       reactionIconWithCountSection.style.marginRight = "10px";
@@ -272,8 +273,9 @@ class ReactionComponent extends HTMLElement {
       const reactionIconWithCountButton = document.createElement("button");
       // reactionIconWithCountButton.style.color = "#0e4574";
       reactionIconWithCountButton.classList.add("reactionIconWithCountSectionClass");
-      reactionIconWithCountButton.style.color = "#ff0";
-      reactionIconWithCountButton.style.backgroundColor = "#a0f";
+      // reactionIconWithCountButton.style.color = "#ff0";
+      // reactionIconWithCountButton.style.backgroundColor = "#a0f";
+      reactionIconWithCountButton.style.backgroundColor = "#fa0";
       reactionIconWithCountButton.style.borderRadius = "5px";
       reactionIconWithCountButton.style.marginLeft = "10px";
       reactionIconWithCountButton.style.marginRight = "10px";
@@ -287,7 +289,7 @@ class ReactionComponent extends HTMLElement {
 
       // visibility: hidden
       // Got rid of "marginLeft: 21px;" for <section id=${label + "-count"}> element.
-      reactionIconWithCountButton.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon><section id=${label + "-count"} class="reaction-count-section" style="color: #0e4574; background-color: #0ff">-1</section>`;
+      reactionIconWithCountButton.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon><section id=${label + "-count"} class="reaction-count-section">-1</section>`;
 
       // Add a event listener to listen for when the person
       // clicks on the button for this reaction.
@@ -984,7 +986,7 @@ export class PostView {
     newPostListElem.id = post.path;
     newPostListElem.style.marginRight = "100px";
     newPostListElem.style.marginBottom = "15px";
-    newPostListElem.style.marginTop = "45px";
+    newPostListElem.style.marginTop = "15px";
 
     newPostListElem.append(newPost);
 
