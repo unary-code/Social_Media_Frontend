@@ -241,6 +241,8 @@ export class ChannelView {
         // Add a listener for the button created.
         button.addEventListener("click", () => {
 
+            
+
             // if (!(this.currChannel.name === newChannel.name)) {
                 // Need to de-select any post from the old channel this.currChannel.name .
             // }

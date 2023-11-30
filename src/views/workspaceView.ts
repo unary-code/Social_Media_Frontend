@@ -397,6 +397,16 @@ export class WorkspaceView {
 
                     // Update displayed channels after selecting a workspace.
                     slog.info("workspaceView: workspacesSettingsModal workspaceNameAndOpenArrowContainer Click listener : updating channels and posts");
+                    
+                    const workspaceNameInfo = document.getElementById("workspace-name-info");
+                    if (!(workspaceNameInfo instanceof HTMLLabelElement)) {
+                        console.log("workspaceNameInfo is not a Label element:", workspaceNameInfo);
+                    } else {
+                        workspaceNameInfo.innerText = newWorkspace.name;
+                    }
+
+
+
                     const newUpdateChannelsEvent = new CustomEvent("updateChannelsEvent", {
                         detail: { currWorkspace: newWorkspace },
                     });

@@ -290,7 +290,7 @@ ul#sidebar-channels-list {
   font-size: 0.7em;
 }
 
-#create-workspace-button {
+#createWorkspaceButtonInModal {
   background-color: green;
 }
 
@@ -437,8 +437,12 @@ section.msg-inputs-plus-reply-div {
   width: 80%;
 }
 
-input.msg-input {
+.msg-input {
   flex-grow: 1;
+}
+
+textarea.msg-input {
+  resize: none;
 }
 
 button.send-button {
