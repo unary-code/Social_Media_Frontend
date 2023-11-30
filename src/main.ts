@@ -19,7 +19,8 @@ import {
   ChannelView, 
   Channel, 
   CreateChannelEvent,
-  GetPostsEvent
+  GetPostsEvent,
+  DeleteChannelEvent
 } from "./views/channelView";
 import {
   PostView,
@@ -239,6 +240,62 @@ export function main(): void {
               console.log(error.message);
               pageView.displayError(error.message);
             });
+        })
+        .catch((error: Error) => {
+          console.log(error.message);
+          pageView.displayError(error.message);
+        });
+    },
+  );
+
+  // Add a listener for DeleteChannelEvents
+  document.addEventListener(
+    "deleteChannelEvent",
+    function (evt: CustomEvent<DeleteChannelEvent>) {
+      console.log("deleteChannelEvent", evt);
+
+      // Create the appropriate path to the channel
+      let currWorkspace = workspaceView.getSelectedWorkspace();
+      if (currWorkspace.name == "") {
+        pageView.displayError(`No workspace is selected. Please select a workspace before deleting a channel`);
+        return;
+      }
+      let path = process.env.DATABASE_PATH + "/" + currWorkspace.name + "/channels/" + evt.detail.channelName;
+
+      // Call PUT on model to create a channel
+      model
+        .deleteDoc(path, authToken)
+        .then((responseCode: number) => {
+          // A new workspace/channel was successfully created
+          if (responseCode == 204) {
+            slog.info("main(): DeleteChannelListener: channel successfully deleted.");
+          } else if (responseCode == 404) {
+            // The workspace/channel already existed
+            throw new Error(`Channel for a DELETE request did not exist.`);
+          } else if (responseCode == 401) {
+            throw new Error(`DELETE on this channel is unauthorized, because the user is logged out.`);
+          } else {
+            // Another error occurred from the database
+            throw new Error (
+              `Internal Server Error: Channel could not be deleted.`,
+            );
+          }
+        })
+        .then(() => {
+          // responseCode must be successful here because
+          // if responseCode was not successful, then
+          // it would call the 'catch' clause and not this 'then' clause
+
+          let currWorkspace = workspaceView.getSelectedWorkspace();
+          if (currWorkspace.name == "") {
+            pageView.displayError(`No workspace is selected. Please select a workspace before deleting a channel`);
+            return;
+          }
+
+          let existingChannel: Channel = {name: evt.detail.channelName, posts: []};
+          channelView.deleteExistingChannel(currWorkspace, existingChannel, true);
+
+
         })
         .catch((error: Error) => {
           console.log(error.message);
@@ -515,8 +572,9 @@ export function main(): void {
         reactions: msgReactions
       };
 
+      const loggedInUser = loginView.getUsername();
       if (postParent == "") {
-        postView.appendNewPost(newPost, undefined);
+        postView.appendNewPost(newPost, undefined, undefined, loggedInUser);
       } else {
         // Look for the reply's parent
         let parent = document.getElementById(postParent);
@@ -555,7 +613,8 @@ export function main(): void {
       const newReactionEvent = new CustomEvent("updateReactionEvent", {
         detail: {
           reactions: dataDocReactions,
-          updateReactionsIsByLoggedInUser: updateReactionsIsByLoggedInUser
+          updateReactionsIsByLoggedInUser: updateReactionsIsByLoggedInUser,
+          userWhoClicked: loggedInUser
         },
       });
 
@@ -612,6 +671,11 @@ export function main(): void {
     console.log("RUN of sendNewReaction");
 
     console.log("evt.detail.path=", evt.detail.path);
+
+    let opToUse = "ArrayAdd";
+
+    
+    // if (loginView.getUsername() === )
 
     // The website logged
     // JSONpath:  /doc/reactions/smile

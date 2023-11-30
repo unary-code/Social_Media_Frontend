@@ -1,6 +1,6 @@
 import { slog } from "../slog";
 
-// Event for attempting to create a workspace.
+// Event for attempting to create a channel.
 export type CreateChannelEvent = {
     channelName: string;
 };
@@ -10,6 +10,11 @@ export type GetPostsEvent = {
     workspace: string;
     channel: string;
     // oldChannel: string;
+};
+
+// Event for attempting to delete a channel.
+export type DeleteChannelEvent = {
+    channelName: string;
 };
 
 interface Workspace {
@@ -39,6 +44,7 @@ declare global {
     interface DocumentEventMap {
         createChannelEvent: CustomEvent<CreateChannelEvent>;
         getPostsEvent: CustomEvent<GetPostsEvent>;
+        deleteChannelEvent: CustomEvent<DeleteChannelEvent>;
     }
 }
 
@@ -64,6 +70,16 @@ class ChannelComponent extends HTMLElement {
         this.chanDeleteButton = document.createElement("button");
         this.chanDeleteButton.id = "channel-list-delete-button";
         this.chanDeleteButton.innerHTML = `<iconify-icon icon="icon-park-outline:big-x" aria-label="close"></iconify-icon>`;
+
+        this.chanDeleteButton.addEventListener("click", async (event: MouseEvent) => {
+            let existingChannelName = this.chanButton.textContent;
+            // Send event to main to delete an existing channel from the database
+            slog.info("ChannelComponent: deleteChannelButtonListener: deleting an existing channel");
+            const newDeleteChannelEvent = new CustomEvent("deleteChannelEvent", {
+                detail: { channelName: existingChannelName },
+            });
+            document.dispatchEvent(newDeleteChannelEvent);
+        });
 
         this.listItem.appendChild(this.chanButton);
         this.listItem.appendChild(this.chanDeleteButton);
@@ -162,41 +178,48 @@ export class ChannelView {
         const wsChannels = selectedWorkspace.channels;
         console.log("workspace channels:", wsChannels);
 
+
+         // Create a button for the user to create a channel
+         const chanLabel = document.createElement("label");
+         const chanInput = document.createElement("input");
+         const chanButton = document.createElement("button");
+ 
+         // Add appropriate properties to these HTML elements
+         chanLabel.textContent = "Create Channel:";
+         chanLabel.id = "labelElementForCreateChannel";
+ 
+         chanInput.id = "newChannel";
+         chanInput.name = "newChannel";
+         chanButton.id = "createChannelButton";
+         chanButton.textContent = "+";
+ 
+         // Handle clicks on the create channel button
+         chanButton.addEventListener("click", async (event: MouseEvent) => {
+             // Prevent default
+             event.preventDefault();
+ 
+             let newChannelName = chanInput.value
+             // Send event to main to create a new channel in the database
+             slog.info("ChannelView: createChannelButtonListener: creating new channel");
+             const newCreateChannelEvent = new CustomEvent("createChannelEvent", {
+                 detail: { channelName: newChannelName },
+             });
+             document.dispatchEvent(newCreateChannelEvent);
+         }); 
+
+        // Add to the bottom of the channels list
+
+        // YOU MUST ADD THE chanLabel <label> ELEMENT BEFORE YOU CALL addNewChannel
+        this.channelsList.appendChild(chanLabel);
+        this.channelsList.appendChild(chanInput);
+        this.channelsList.appendChild(chanButton);
+
         // Create and append list items for each channel.
         wsChannels.forEach((channel) => {
             this.addNewChannel(selectedWorkspace, channel, false);
         });
 
-        // Create a button for the user to create a channel
-        const chanLabel = document.createElement("label");
-        const chanInput = document.createElement("input");
-        const chanButton = document.createElement("button");
-
-        // Add appropriate properties to these HTML elements
-        chanLabel.textContent = "Create Channel:";
-        chanInput.id = "newChannel";
-        chanInput.name = "newChannel";
-        chanButton.id = "createChannelButton";
-        chanButton.textContent = "+";
-
-        // Handle clicks on the create channel button
-        chanButton.addEventListener("click", async (event: MouseEvent) => {
-            // Prevent default
-            event.preventDefault();
-
-            let newChannelName = chanInput.value
-            // Send event to main to create a new channel in the database
-            slog.info("ChannelView: createChannelButtonListener: creating new channel");
-            const newCreateChannelEvent = new CustomEvent("createChannelEvent", {
-                detail: { channelName: newChannelName },
-            });
-            document.dispatchEvent(newCreateChannelEvent);
-        });
-
-        // Add to the bottom of the channels list
-        this.channelsList.appendChild(chanLabel);
-        this.channelsList.appendChild(chanInput);
-        this.channelsList.appendChild(chanButton);
+       // END OF updateChannels
     }
 
     /**
@@ -220,6 +243,8 @@ export class ChannelView {
             slog.info("Could not create a channel-component");
             throw new Error(`Could not create a ChannelComponent`);
         }
+
+        wsChannel.id = "channel-component-" + encodeURIComponent(newChannel.name);
 
         wsChannel.buttonName = newChannel.name;
 
@@ -270,7 +295,52 @@ export class ChannelView {
         });
 
         // Add the new channel to the list of channels.
-        this.channelsList.appendChild(wsChannel);
+        // this.channelsList.appendChild(wsChannel);
+
+        const labelForCreateChannel = this.channelsList.querySelector("#labelElementForCreateChannel");
+        if (labelForCreateChannel==undefined || labelForCreateChannel==null || !(labelForCreateChannel instanceof HTMLLabelElement)) {
+            console.log("labelForCreateChannel is undefined or null or not a HTMLLabelElement:", labelForCreateChannel);
+        } else {
+            this.channelsList.insertBefore(wsChannel, labelForCreateChannel);
+        }
+    }
+
+
+    /**
+     * Adds the given channel to the UI's displayed list of channels.
+     * The channel then acts as a button to allow the user to select the channel.
+     * 
+     * @param selectedWorkspace     the workspace that the channel belongs to
+     * @param newChannel            the channel to be added to the UI
+     * @param addChannelToWorkspace a boolean indicating if the given channel should be added to
+     *                              the given workspace's list of channels
+     */
+    deleteExistingChannel(selectedWorkspace: Workspace, channelToDelete: Channel, deleteChannelFromWorkspace: boolean): void {
+        console.log("RUN deleteExistingChannel");
+
+        // Check if we should add the channel to the given workspace's channels
+        if (deleteChannelFromWorkspace) {
+            for (let i=0; i<selectedWorkspace.channels.length; i++) {
+                if (selectedWorkspace.channels[i].name === channelToDelete.name) {
+                    selectedWorkspace.channels.splice(i, 1);
+                }
+            }
+            
+        }
+
+        const idOfChannelToDelete = "channel-component-" + encodeURIComponent(channelToDelete.name);
+        const channelComponentEle = this.channelsList.querySelector("#" + idOfChannelToDelete) as ChannelComponent;
+        if (!(channelComponentEle instanceof ChannelComponent)) {
+            console.log("channelComponentEle is not a ChannelComponent:", channelComponentEle);
+        } else {
+            console.log("Calling remove() on channelComponentEle");
+            channelComponentEle.remove();
+        }
+
+
+
+
+
     }
 
     /**
