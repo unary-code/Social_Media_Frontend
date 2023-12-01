@@ -182,9 +182,9 @@ export class PageView {
         style = style.replace(/bold|italic/g, match => {
             switch (match) {
                 case "bold":
-                    return "strong";
+                    return "**";
                 case "italic":
-                    return "em";
+                    return "*";
                 default:
                     return match;
             }
@@ -212,14 +212,14 @@ export class PageView {
         }
 
         const selectedText = text.substring(start, end);
-        const newText = `<${style}>${selectedText}</${style}>`;
+        const newText = `${style}${selectedText}${style}`;
         const updatedText = text.substring(0, start) + newText + text.substring(end);
         textElem.value = updatedText;
 
         let cursorPosition = start;
         if (start === end) {
             // Set the cursor position between the opening and closing tags
-            cursorPosition += 2 + style.length;
+            cursorPosition += style.length;
         } else {
             // Set the cursor position after the closing tag
             cursorPosition += newText.length;
@@ -252,17 +252,21 @@ export class PageView {
             }
         }
 
-        const url = prompt('Enter URL:');
+        let url = prompt('Enter URL:');
 
         if (url) {
+            if (!url.startsWith("https://")) {
+                url = "https://" + url;
+            }
+            
             const selectedText = text.substring(start, end);
-            const newText = `<a href="${url}" target="_blank">${selectedText}</a>`;
+            const newText = `[${selectedText}](${url})`;
             const updatedText = text.substring(0, start) + newText + text.substring(end);
             textElem.value = updatedText;
 
             let cursorPosition = start;
             if (start === end) {
-                cursorPosition += '<a href="'.length + url.length + '" target="_blank">'.length;
+                cursorPosition += 1;
             } else {
                 cursorPosition += newText.length;
             }
