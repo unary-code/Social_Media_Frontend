@@ -157,10 +157,20 @@ export function main(): void {
   document.addEventListener(
     "updateChannelsEvent",
     function (evt: CustomEvent<UpdateChannelsEvent>) {
-      console.log("updateChannelsEvent", evt);
-
-      // Call the updateChannels function in channelView
-      channelView.updateChannels(evt.detail.currWorkspace);
+      const path = process.env.DATABASE_PATH + "/" + workspaceView.getSelectedWorkspace().name;
+      model
+        .getCol(path, authToken)
+        .then(() => {
+          console.log("updateChannelsEvent", evt);
+          // Call the updateChannels function in channelView
+          channelView.updateChannels(evt.detail.currWorkspace);
+        })
+        .catch((error: Error) => {
+          const newRefreshEvent = new CustomEvent("refreshWorkspacesAndChannelsEvent", {detail: {}});
+          getCurrentWorkspacesAndChannels(newRefreshEvent);
+          console.log(error.message);
+          pageView.displayError(error.message);
+        });
     },
   );
 
@@ -187,7 +197,7 @@ export function main(): void {
           getCurrentWorkspacesAndChannels(newRefreshEvent);
           console.log(error.message);
           pageView.displayError(error.message);
-        })
+        });
     },
   );
 

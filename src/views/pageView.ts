@@ -258,7 +258,7 @@ export class PageView {
             if (!url.startsWith("https://")) {
                 url = "https://" + url;
             }
-            
+
             const selectedText = text.substring(start, end);
             const newText = `[${selectedText}](${url})`;
             const updatedText = text.substring(0, start) + newText + text.substring(end);
@@ -275,7 +275,7 @@ export class PageView {
             textElem.focus(); 
         } else {
             console.log("insertLink: no URL was provided");
-            throw new Error(`URL is empty`);
+            this.displayError(`URL is empty`);
         }
     }
 

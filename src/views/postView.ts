@@ -1127,15 +1127,9 @@ export class PostView {
    * @returns     the formatted version of the text
    */
   renderMarkdown(text: string): string {
-    console.log("RUN of renderMarkdown. text=");
-
     if (text == undefined) {
       return "";
     }
-
-    console.log(text);
-    console.log(text.length);
-    
 
     // Format bold text.
     text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
@@ -1168,9 +1162,6 @@ export class PostView {
           return match;
       }
     });
-
-    console.log("AT very end of renderMarkdown, text=");
-    console.log(text);
     
     return text;
   }
