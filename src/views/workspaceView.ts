@@ -294,7 +294,7 @@ export class WorkspaceView {
         // Therefore I am choosing to encode the name, AKA I am converting each whitespace in newWorkspace.name to %20F.
         const encodedNewWorkspaceName = encodeURIComponent(newWorkspace.name);
 
-        newWorkspaceNameDiv.innerHTML = `<span class="workspaceNameAndOpenArrowContainer"><span>`+newWorkspace.name+`</span><span class="openAndOpenArrowContainer">Open<iconify-icon icon="emojione:right-arrow" aria-label="close" class="rightArrowIcon"></iconify-icon></span></span><button id="` + encodedNewWorkspaceName + `Button"><iconify-icon icon="healthicons:x-negative" aria-label="close"></iconify-icon></button>`;
+        newWorkspaceNameDiv.innerHTML = `<span class="workspaceNameAndOpenArrowContainer"><span>`+newWorkspace.name+`</span><span class="openAndOpenArrowContainer">Open<iconify-icon icon="emojione:right-arrow" aria-label="close" class="rightArrowIcon"></iconify-icon></span></span><button id="` + encodedNewWorkspaceName + `Button"><iconify-icon icon="lucide:x" aria-label="close"></iconify-icon></button>`;
         
         const workspaceNameAndOpenArrowContainerElem = newWorkspaceNameDiv.querySelector(".workspaceNameAndOpenArrowContainer");
         if (!(workspaceNameAndOpenArrowContainerElem instanceof HTMLSpanElement)) {

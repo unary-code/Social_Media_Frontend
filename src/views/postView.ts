@@ -1005,20 +1005,12 @@ export class PostView {
           console.log("CLICK ON reactionIconWithCountButton");
           let operation: string;
 
-          // loggedInUser
-  
-          // NEED TO FIND A WAY TO DETERMINE IF THE USER HAS ALREADY CLICKED
-          // ON THE "SMILE" ICON OR NOT.
-          // if (loggedInUser)
-          /*
+          // Check whether the user has already reacted.
           if (curReactionComponent.getIsClicked()) {
             operation = "ArrayRemove";
           } else {
             operation = "ArrayAdd";
           }
-          */
-
-          operation = "ArrayAdd";
   
           // Send an event to main to request a PATCH for this reaction
           const newReactionEvent = new CustomEvent("sendReactionEvent", {

@@ -70,7 +70,7 @@ class ChannelComponent extends HTMLElement {
         console.log("RIGHT BEFORE I CREATE A chanDeleteButton");
         this.chanDeleteButton = document.createElement("button");
         this.chanDeleteButton.id = "channel-list-delete-button";
-        this.chanDeleteButton.innerHTML = `<iconify-icon icon="icon-park-outline:big-x" aria-label="close"></iconify-icon>`;
+        this.chanDeleteButton.innerHTML = `<iconify-icon icon="lucide:x" aria-label="close"></iconify-icon>`;
 
         this.chanDeleteButton.addEventListener("click", async (event: MouseEvent) => {
             let existingChannelName = this.chanButton.textContent;
