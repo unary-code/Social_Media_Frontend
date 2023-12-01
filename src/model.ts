@@ -84,6 +84,7 @@ function checkResponseFetch(
  */
 export class Model {
   private url: string;
+  private abortController: AbortController = new AbortController();
 
   constructor(databaseUrl: string) {
     this.url = databaseUrl;
@@ -211,10 +212,12 @@ export class Model {
     fetchEventSource(path, {
       // Pass in the headers
       method: "GET",
+      signal: this.abortController.signal,
       headers: {
         accept: "application/json",
         Authorization: "Bearer " + authToken,
       },
+      
 
       // Handle the messages
       onmessage(msg: EventSourceMessage) {
@@ -254,6 +257,14 @@ export class Model {
       // Keep connection open when the browser tab/window is hidden
       openWhenHidden: true,
     });
+  }
+
+  /**
+   * Closes the current SSE connection.
+   */
+  closeConnection(): void {
+    this.abortController.abort();
+    this.abortController = new AbortController();
   }
 
   /**
