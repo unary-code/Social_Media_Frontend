@@ -722,11 +722,9 @@ export class PostView {
   */
   private pendingReplies: Map<string, Post[]> = new Map<string, Post[]>();
 
-  private aPostIsSelected: boolean;
+  private aPostIsSelected: boolean = false;
 
   constructor() {
-    this.aPostIsSelected = false;
-
     // Get the input message and button
     const msgInput = document.getElementById("message");
     const msgSend = document.getElementById("send-button");

@@ -215,8 +215,6 @@ export class Model {
 
       // Handle the messages
       onmessage(msg: EventSourceMessage) {
-        console.log("Fetching new incoming SSE: ", msg);
-
         // Validate the message from the query
         const valid = ajv.validate(EventSchema, msg);
         if (!valid) {

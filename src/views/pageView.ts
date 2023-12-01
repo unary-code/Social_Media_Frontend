@@ -135,7 +135,7 @@ export class PageView {
                 event.preventDefault();
 
                 // Add a new line character.
-                inputBox.value += "\n";
+                inputBox.value += "\\n";
             }
 
             // "Enter" key is pressed without the "Shift" key.

@@ -188,9 +188,6 @@ export class WorkspaceView {
             });
             document.dispatchEvent(newCreateWorkspaceEvent);
         });
-        
-
-
     }
 
     /**
