@@ -925,6 +925,7 @@ export class PostView {
   and the PostView object's data fields.
   */
   updateWhenUnselectPost() {
+    console.log("this.postToReplyToId=", this.postToReplyToId);
     const selectedPostLIEle = document.getElementById(this.postToReplyToId);
     if (!(selectedPostLIEle instanceof HTMLLIElement)) {
       console.log(

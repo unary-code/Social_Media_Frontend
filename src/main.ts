@@ -609,7 +609,7 @@ export function main(): void {
           workspaceView.updateWorkspaces(allWorkspaces);
           channelView.clearChannels();
           postView.clearPosts();
-        }
+        } // END OF for (let workspace of result) {
       })
       .catch((error: Error) => {
         console.log(error.message);
@@ -685,9 +685,22 @@ export function main(): void {
         reactions: msgReactions,
       };
 
+      const dataPathAsStr = (data.path as string);
+      const dataPathComponents = (dataPathAsStr).split("/");
+
+      // http://localhost:4318/v1/group03/animalsWorkspace/channels/cats/posts/firstPost
+      const channelOfNewPost = dataPathComponents[dataPathComponents.length-3];
+
       const loggedInUser = loginView.getUsername();
       if (postParent == "") {
-        postView.appendNewPost(newPost, undefined, undefined, loggedInUser);
+        // ONLY if the currently open channel is the same as the channel that the post
+        // was posted in,
+        const doAppendNewPost = channelOfNewPost === channelView.getCurrentChannel().name;
+        console.log("doAppendNewPost=", doAppendNewPost);
+        if (doAppendNewPost) {
+          postView.appendNewPost(newPost, undefined, undefined, loggedInUser);
+        }
+
       } else {
         // Look for the reply's parent
         let parent = document.getElementById(postParent);

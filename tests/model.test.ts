@@ -2,7 +2,7 @@ import { jest, beforeEach, test, expect } from '@jest/globals';
 import { Model } from '../src/model'
 import { Workspace } from '../src/views/workspaceView'
 
-class WorkspaceViewDummy {
+export class WorkspaceViewDummy {
     // List of the currently loaded workspaces
     private currWorkspaces: Workspace[] = [];
     // The currently selected workspace
@@ -15,6 +15,18 @@ class WorkspaceViewDummy {
     addNewWorkspace(newWorkspace: Workspace): void {
         // Create a new workspace object and add it to the current workspaces
         this.currWorkspaces.push(newWorkspace);
+    }
+
+    updateWorkspaces(allWorkspaces: Workspace[]): void {
+        // Empty out the workspace dropdown list
+        this.currWorkspaces = [];
+        this.selectedWorkspace = { name: "", channels: [] };
+
+
+        // Update the workspace dropdown list UI
+        allWorkspaces.forEach((workspace) => {
+            this.addNewWorkspace(workspace);
+        });
     }
 
     deleteWorkspace(nameOfWorkspaceToDelete: string): void {
@@ -75,6 +87,10 @@ beforeEach(() => {
         const initAsRequestInit = init as RequestInit;
         const hdrs = new Headers();
         let status: number = 0;
+
+
+        const URL = inputAsStr.split('/');
+        const numComponentsInURL = URL.length;
     
         if (initAsRequestInit.method === "POST" && inputAsStr === env_DATABASE_HOST + "/" + env_AUTH_PATH) {
             body = `{"token": "test"}`;
@@ -84,17 +100,32 @@ beforeEach(() => {
             hdrs.set("Content-Type", "application/json");
             status = 204;
         } else if (initAsRequestInit.method === "PUT" && inputAsStr === env_DATABASE_HOST + env_DATABASE_PATH) {
+            // Create the specific database.
             hdrs.set(`Accept`, "application/json");
             hdrs.append(`Authorization`, `Bearer ${authToken}`);
             hdrs.append("Content-Type", "application/json");
             body = `{}`;
             status = 201;
-        } else if (initAsRequestInit.method === "GET" && inputAsStr === env_DATABASE_HOST + env_DATABASE_PATH) {
+        } else if (initAsRequestInit.method === "GET" && inputAsStr === env_DATABASE_HOST + env_DATABASE_PATH + "/") {
+            // Get all top-level documents (aka: all the WORKSPACES) in the specific database.
             hdrs.set("Content-Type", "application/json");
             hdrs.append(`Authorization`, `Bearer ${authToken}`);
             body = `{}`;
             status = 200;
-        } else if (initAsRequestInit.method === "POST" && inputAsStr === env_DATABASE_HOST + env_DATABASE_PATH) {
+        } else if (initAsRequestInit.method === "POST" && inputAsStr === env_DATABASE_HOST + env_DATABASE_PATH + "/") {
+            // Post a workspace to the specific database.
+            hdrs.set(`Accept`, "application/json");
+            hdrs.append(`Authorization`, `Bearer ${authToken}`);
+            hdrs.append("Content-Type", "application/json");
+            body = `{}`;
+            status = 201;
+        } else if (inputAsStr.search(env_DATABASE_HOST + env_DATABASE_PATH + "/([^\\/]+[\/]?)") == 0) {
+            const workspaceName = URL[numComponentsInURL-1];
+            
+        } else (initAsRequestInit.method === "PUT" && inputAsStr === env_DATABASE_HOST + env_DATABASE_PATH + "/") {
+            // Put a workspace with a specific name to the specific database.
+
+
             hdrs.set(`Accept`, "application/json");
             hdrs.append(`Authorization`, `Bearer ${authToken}`);
             hdrs.append("Content-Type", "application/json");

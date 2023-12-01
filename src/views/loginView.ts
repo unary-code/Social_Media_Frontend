@@ -159,6 +159,13 @@ export class LoginView {
     workspacesSettingsButton.addEventListener("click", async () => {
       slog.info("workspacesSettingsButtonListener: beginning");
 
+      // Send an event to main to refresh the workspaces and channels
+      const newRefreshEvent = new CustomEvent(
+        "refreshWorkspacesAndChannelsEvent",
+        { detail: {} },
+      );
+      document.dispatchEvent(newRefreshEvent);
+      
       workspacesSettingsModal.showModal();
     });
   }

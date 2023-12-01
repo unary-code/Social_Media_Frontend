@@ -1,6 +1,10 @@
 import {beforeAll, test, expect} from '@jest/globals';
 import {jest} from '@jest/globals';
 import {Post} from '../src/views/postView'
+import {WorkspaceViewDummy} from './model.test'
+import { Model } from '../src/model'
+// import {main} from '../src/main'
+
 // import {PostComponent} from '../src/views/postView'
 // import {Model} from '../src/model'
 // import {typedFetch, mockFetch} from './model.test'
@@ -93,22 +97,87 @@ class PostViewDummy {
 
 }
 
+class ChannelViewDummy {
+  // Current channel
+  private currChannel: Channel = { name: "", posts: [] };
+
+
+  /**
+   * Clears the UI's list of channels.
+   */
+  clearChannels(): void {
+    this.currChannel = { name: "", posts: [] };
+  }
+}
+
+const env_DATABASE_HOST = "http://localhost:4318";
+const env_AUTH_PATH = "auth";
+const env_DATABASE_PATH = "/v1/hihowareyou";
+const model = new Model(env_DATABASE_HOST);
+
+let authToken : string;
+
 const postView = new PostViewDummy();
+
+const workspaceView = new WorkspaceViewDummy();
+
+const channelView = new ChannelViewDummy();
+
 
 beforeAll(async () => {
   
 });
 
+/*
+test('create a new message', () => {
+  model
+  .postDoc(path, authToken, evt.detail.msg, evt.detail.parent)
+  .catch((error: Error) => {
+    console.log(error.message);
+    pageView.displayError(error.message);
+  });
+
+});
+*/
+
+/*
+test('create a workspace using the main function', () => {
+  // I commented this test case out,
+  // because I think (?) that I should not call main() from 'main.ts' .
+
+  main();
+
+  console.log("creating and sending loginEvent");
+  const newLoginEvent = new CustomEvent("loginEvent", {
+      detail: { username: "rixnerProfessor" },
+  });
+  document.dispatchEvent(newLoginEvent);
+
+  const newCreateWorkspaceEvent = new CustomEvent("createWorkspaceEvent", {
+    detail: { workspaceName: "zach's workspace" },
+  });
+  document.dispatchEvent(newCreateWorkspaceEvent);
+
+
+
+})
+*/
+
+/*
 test('getCurrentWorkspacesAndChannels', () => {
   let allWorkspaces: Workspace[] = [];
   const newWorkspace = <Workspace>{
     name: "cats",
     channels: [],};
+  allWorkspaces.push(newWorkspace);
+
+  // Pretend that allWorkspaces already had the "cats" workspace
   
-  // workspaceView.updateWorkspaces(allWorkspaces);
-  // channelView.clearChannels();
-  // postView.clearPosts();
+  workspaceView.updateWorkspaces(allWorkspaces);
+  channelView.clearChannels();
+  postView.clearPosts();
 });
+*/
 
 test('loginEvent emitter', () => {
     // Setup
