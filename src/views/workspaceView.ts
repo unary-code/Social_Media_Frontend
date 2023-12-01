@@ -23,13 +23,13 @@ export type ClearChannelBannerEvent = {};
 export type ClearPostsEvent = {};
 
 // Interface to represent channels of workspaces.
-interface Channel {
+export interface Channel {
     name: string;
     posts: Post[];
 }
 
 // Interface to represent posts of channels.
-interface Post {
+export interface Post {
     name: string;
     msgContent: string;
     user: string;
