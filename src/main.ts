@@ -338,7 +338,7 @@ export function main(): void {
           } else if (responseCode == 404) {
             // 404 Containing Collection Not Found "Collection does not exist"
             // Source: from http://localhost:8318/swagger/#/Documents/putDocument
-            throw new Error(`Path up to but not including the workspace name, did not exist, so it was impossible to create the workspace`);
+            throw new Error(`Database does not exist!`);
           } else {
             // 400 Bad Request "string"
             // Another error occurred from the database

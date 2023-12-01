@@ -1,4 +1,5 @@
 import { slog } from "../slog";
+import { ButtonSound } from "../buttonSound";
 
 // Event for attempting to create a channel.
 export type CreateChannelEvent = {
@@ -79,6 +80,9 @@ class ChannelComponent extends HTMLElement {
                 detail: { channelName: existingChannelName },
             });
             document.dispatchEvent(newDeleteChannelEvent);
+
+            const buttonSound = new ButtonSound();
+            buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/2897.mp3");
         });
 
         this.listItem.appendChild(this.chanButton);
@@ -205,6 +209,9 @@ export class ChannelView {
                  detail: { channelName: newChannelName },
              });
              document.dispatchEvent(newCreateChannelEvent);
+
+            const buttonSound = new ButtonSound();
+            buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1735.mp3");
          }); 
 
         // Add to the bottom of the channels list
@@ -289,9 +296,6 @@ export class ChannelView {
             });
 
             document.dispatchEvent(newPostsEvent);
-
-           
-            
         });
 
         // Add the new channel to the list of channels.

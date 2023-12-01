@@ -1,4 +1,5 @@
 import { slog } from "../slog";
+import { ButtonSound } from "../buttonSound";
 
 export type RefreshWorkspacesAndChannelsEvent = {};
 
@@ -342,5 +343,8 @@ export class PageView {
             slog.info("closeButtonListener: beginning");
             errorModal.close();
         });
+
+        const buttonSound = new ButtonSound();
+        buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1616.mp3");
     }
 }

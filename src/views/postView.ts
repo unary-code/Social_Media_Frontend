@@ -1,4 +1,5 @@
 import { slog } from "../slog";
+import { ButtonSound } from "../buttonSound";
 
 // Event for a user sending a new message in a channel.
 export type SendMessageEvent = {
@@ -781,6 +782,9 @@ export class PostView {
       });
       document.dispatchEvent(newMessageEvent);
 
+      const buttonSound = new ButtonSound();
+      buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1313.mp3");
+
       /*
       this.postToReplyToPath = "";
       this.postToReplyToId = "";
@@ -1025,6 +1029,9 @@ export class PostView {
             },
           });
           document.dispatchEvent(newReactionEvent);
+
+          const buttonSound = new ButtonSound();
+          buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/2278.mp3");
         });
       }
     });

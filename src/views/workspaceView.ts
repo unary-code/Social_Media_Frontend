@@ -1,4 +1,5 @@
 import { slog } from "../slog";
+import { ButtonSound } from "../buttonSound";
 
 // Event for attempting to create a workspace.
 export type CreateWorkspaceEvent = {
@@ -187,6 +188,9 @@ export class WorkspaceView {
                 detail: { workspaceName: createWorkspaceName.value },
             });
             document.dispatchEvent(newCreateWorkspaceEvent);
+
+            const buttonSound = new ButtonSound();
+            buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1735.mp3");
         });
     }
 
@@ -453,6 +457,9 @@ export class WorkspaceView {
                 detail: { workspaceName: newWorkspace.name },
             });
             document.dispatchEvent(newDeleteWorkspaceEvent);
+
+            const buttonSound = new ButtonSound();
+            buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/2897.mp3");
         });
 
 
