@@ -1,5 +1,8 @@
 import { slog } from "./slog";
-import { EventSourceMessage, fetchEventSource } from "@microsoft/fetch-event-source";
+import {
+  EventSourceMessage,
+  fetchEventSource,
+} from "@microsoft/fetch-event-source";
 import EventSchema from "../schemas/event.json";
 
 /**
@@ -21,8 +24,8 @@ export type SSEUpdateEvent = {
 declare global {
   // Map containing the events that will be sent between view and main.
   interface DocumentEventMap {
-      sseDeleteEvent: CustomEvent<SSEDeleteEvent>;
-      sseUpdateEvent: CustomEvent<SSEUpdateEvent>;
+    sseDeleteEvent: CustomEvent<SSEDeleteEvent>;
+    sseUpdateEvent: CustomEvent<SSEUpdateEvent>;
   }
 }
 
@@ -106,10 +109,10 @@ export class Model {
     const authUrl = this.url + "/" + authPath;
     return typedFetch<JSON>(authUrl, options);
   }
-  
+
   /**
    * Logs out a user from the model's given database. Destroys their respective authentication token.
-   * 
+   *
    * @param authPath  a string representing the path to the database's authenticator
    * @returns         a Promise of type any representing a JSON object that was
    *                  returned by the database after requesting a user authentication
@@ -119,7 +122,7 @@ export class Model {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
-        "accept": "*/*",
+        accept: "*/*",
         Authorization: "Bearer " + authToken,
       },
     };
@@ -139,7 +142,7 @@ export class Model {
       method: "PUT",
       body: `{}`,
       headers: {
-        "Accept": "application/json",
+        Accept: "application/json",
         Authorization: "Bearer " + authToken,
         "Content-Type": "application/json",
       },
@@ -163,7 +166,7 @@ export class Model {
     const options = {
       method: "PUT",
       headers: {
-        "Accept": "application/json",
+        Accept: "application/json",
         Authorization: "Bearer " + authToken,
       },
     };
@@ -209,8 +212,8 @@ export class Model {
       // Pass in the headers
       method: "GET",
       headers: {
-        "accept": "application/json",
-        Authorization: "Bearer " + authToken
+        accept: "application/json",
+        Authorization: "Bearer " + authToken,
       },
 
       // Handle the messages
@@ -220,20 +223,18 @@ export class Model {
         if (!valid) {
           slog.info("subscribeCol: Failed to validate response.");
           console.log(ajv.errors);
-          throw new Error(
-            `Internal Server Error: Could not validate message`,
-          );
+          throw new Error(`Internal Server Error: Could not validate message`);
         }
 
-        switch(msg.event) {
+        switch (msg.event) {
           case "": // Database sent an empty message for keeping connection open
-            console.log("SSE sent message: \"", msg.data, "\"");
+            console.log('SSE sent message: "', msg.data, '"');
             break;
           case "update": // Database had either a new post or a post modification
             // Convert the data to JSON and send it to main
             let eventData = JSON.parse(msg.data);
             const newSSEUpdateEvent = new CustomEvent("sseUpdateEvent", {
-              detail: {JSONdata: eventData}
+              detail: { JSONdata: eventData },
             });
             document.dispatchEvent(newSSEUpdateEvent);
             break;
@@ -241,7 +242,7 @@ export class Model {
             // Convert the data to JSON and send it to main
             let eventPath = JSON.parse(msg.data);
             const newSSEDeleteEvent = new CustomEvent("sseDeleteEvent", {
-              detail: {JSONpath: eventPath}
+              detail: { JSONpath: eventPath },
             });
             document.dispatchEvent(newSSEDeleteEvent);
             break;
@@ -251,7 +252,7 @@ export class Model {
       },
 
       // Keep connection open when the browser tab/window is hidden
-      openWhenHidden: true
+      openWhenHidden: true,
     });
   }
 
@@ -283,9 +284,9 @@ export class Model {
                 "celebrate": []
               }}`,
       headers: {
-        "Accept": "application/json",
+        Accept: "application/json",
         Authorization: "Bearer " + authToken,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
     };
     const docUrl = this.url + path;
@@ -307,7 +308,7 @@ export class Model {
     const options = {
       method: "DELETE",
       headers: {
-        "Accept": "application/json",
+        Accept: "application/json",
         Authorization: "Bearer " + authToken,
         "Content-Type": "application/json",
       },
@@ -321,7 +322,7 @@ export class Model {
 
   /**
    * Calls PATCH on the document at the given path.
-   * 
+   *
    * @param path      the path of the document in the database
    * @param authToken a string that represents the user's authentication token to the database
    * @param op        the type of operation to use for the PATCH
@@ -330,14 +331,20 @@ export class Model {
    * @returns         Promise of type any representing a JSON object returned by the database.
    *                  Confirms whether the patch was successful or not.
    */
-  patchDoc(path: string, authToken: string, op: string, jsonPath: string, jsonValue: string): Promise<any> {
+  patchDoc(
+    path: string,
+    authToken: string,
+    op: string,
+    jsonPath: string,
+    jsonValue: string,
+  ): Promise<any> {
     const options = {
       method: "PATCH",
       body: `[{"op": "${op}",
               "path": "${jsonPath}",
               "value": "${jsonValue}"}]`,
       headers: {
-        "Accept": "application/json",
+        Accept: "application/json",
         Authorization: "Bearer " + authToken,
         "Content-Type": "application/json",
       },
@@ -349,7 +356,6 @@ export class Model {
 
     console.log("this.url=", this.url);
     console.log("path=", path);
-
 
     console.log("docUrl=", docUrl);
 

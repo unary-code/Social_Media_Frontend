@@ -33,7 +33,9 @@
     <dialog modal id="workspacesSettingsModal">
       <section class="modal-content settings-modal-content">
         <section class="close-modal-button-container">
-        <button id="workspace-close-button"><iconify-icon icon="lucide:x" aria-label="close"></iconify-icon></button>
+          <button id="workspace-close-button">
+            <iconify-icon icon="lucide:x" aria-label="close"></iconify-icon>
+          </button>
         </section>
         <h2>Edit Workspaces</h2>
         <div id="workspacesSettingsListOfWorkspacesDiv"></div>
@@ -48,7 +50,9 @@
     <dialog modal id="error-modal">
       <section class="modal-content error-modal-content">
         <section class="close-modal-button-container">
-        <button id="error-modal-close-button"><iconify-icon icon="lucide:x" aria-label="close"></iconify-icon></button>
+          <button id="error-modal-close-button">
+            <iconify-icon icon="lucide:x" aria-label="close"></iconify-icon>
+          </button>
         </section>
         <h1>ERROR</h1>
         <p id="error-modal-message"></p>
@@ -59,77 +63,130 @@
       <section id="main-page-header" class="header">
         <section id="logo-section" class="logo-section">
           <img
-          src="./Owl_Logo_for_Messaging_Project_No_Background.png"
-          alt="Owl Logo"
-          id="owl-logo-image"
-          width="95"
-          height="95"
-        />
-        <p id="header-project-title">M3ssag1n8</p>
+            src="./Owl_Logo_for_Messaging_Project_No_Background.png"
+            alt="Owl Logo"
+            id="owl-logo-image"
+            width="95"
+            height="95"
+          />
+          <p id="header-project-title">M3ssag1n8</p>
         </section>
         <section id="logout-section" class="logout-section">
           <section id="displayed-username" class="displayed-username"></section>
           <button id="logout-button" hidden></button>
           <button id="workspaces-settings-button" hidden>Workspaces</button>
         </section>
-        
       </section>
+
       <section id="main-page" class="app-page">
-          <section id="main-page-sidebar" class="left-sidebar">
-            <section class="sidebar-content">
-              <button id="refreshWorkspacesAndChannels">Refresh Workspaces and Channels</button>
-              <label for="workspaces" id="workspace-name-info"></label>
-              <ul class="channel-sidebar" id="sidebar-channels-list"></ul>
+        <section id="main-page-sidebar" class="left-sidebar">
+          <section class="sidebar-content">
+            <button id="refreshWorkspacesAndChannels">
+              Refresh Workspaces and Channels
+            </button>
+            <label for="workspaces" id="workspace-name-info"></label>
+            <ul class="channel-sidebar" id="sidebar-channels-list"></ul>
+          </section>
+        </section>
+
+        <section class="main-page-content">
+          <section class="container" id="container">
+            <section class="channel-banner" id="channel-banner"></section>
+            <ol class="comment-container" id="comment-container"></ol>
+          </section>
+
+          <section class="msg-inputs-plus-reply-div">
+            <section
+              class="msg-section-row-1"
+              style="display: flex; align-items: center"
+            >
+              <p
+                class="reply-to-info"
+                id="reply-to-info"
+                style="visibility: hidden"
+              >
+                REPLY TO
+              </p>
+              <iconify-icon
+                icon="ph:x-circle-bold"
+                aria-label="close"
+                id="stop-reply-icon"
+                class="stop-reply-icon"
+                style="font-size: 46px; visibility: hidden"
+              ></iconify-icon>
+            </section>
+
+            <section class="msg-section-row-2">
+              <section class="msg-input-box-toolbar">
+                <button id="input-box-bold-button">
+                  <iconify-icon
+                    icon="lucide:bold"
+                    aria-label="bold"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-italic-button">
+                  <iconify-icon
+                    icon="lucide:italic"
+                    aria-label="italic"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-link-button">
+                  <iconify-icon
+                    icon="lucide:link-2"
+                    aria-label="link"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-smile-button">
+                  <iconify-icon
+                    icon="lucide:smile"
+                    aria-label="smile"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-frown-button">
+                  <iconify-icon
+                    icon="lucide:frown"
+                    aria-label="frown"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-like-button">
+                  <iconify-icon
+                    icon="lucide:thumbs-up"
+                    aria-label="thumbs-up"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-celebrate-button">
+                  <iconify-icon
+                    icon="lucide:party-popper"
+                    aria-label="party-popper"
+                  ></iconify-icon>
+                </button>
+              </section>
             </section>
           </section>
-          <section class="main-page-content">
-            <section class="container" id="container">
-              <section class="channel-banner" id="channel-banner"></section>
-              <ol class="comment-container" id="comment-container">
-            </section>
 
-            <section class="msg-inputs-plus-reply-div">
-              <section class="msg-section-row-1" style="display: flex; align-items: center">
-                <p class="reply-to-info" id="reply-to-info" style="visibility: hidden;">REPLY TO</p>
-                <iconify-icon icon="ph:x-circle-bold" aria-label="close" id="stop-reply-icon" class="stop-reply-icon" style="font-size: 46px; visibility: hidden"></iconify-icon>
-              </section>
-              <section class="msg-section-row-2">
-                <section class="msg-input-box-toolbar">
-                  <button id="input-box-bold-button"><iconify-icon icon="lucide:bold" aria-label="bold"></iconify-icon></button>
-                  <button id="input-box-italic-button"><iconify-icon icon="lucide:italic" aria-label="italic"></iconify-icon></button>
-                  <button id="input-box-link-button"><iconify-icon icon="lucide:link-2" aria-label="link"></iconify-icon></button>
-                  <button id="input-box-smile-button"><iconify-icon icon="lucide:smile" aria-label="smile"></iconify-icon></button>
-                  <button id="input-box-frown-button"><iconify-icon icon="lucide:frown" aria-label="frown"></iconify-icon></button>
-                  <button id="input-box-like-button"><iconify-icon icon="lucide:thumbs-up" aria-label="thumbs-up"></iconify-icon></button>
-                  <button id="input-box-celebrate-button"><iconify-icon icon="lucide:party-popper" aria-label="party-popper"></iconify-icon></button>
-                </section>
-              </section>
-
-            <section class="msg-section-row-3">
-              <textarea class="msg-input" name="message" placeholder="Type message here..." id="message"></textarea>
-              <button class="send-button" name="send-button" id="send-button">Post</button>
-            </section>
-
-           </section>  
-          <!-- End of section msg-inputs-plus-reply-div-->
-
+          <section class="msg-section-row-3">
+            <textarea
+              class="msg-input"
+              name="message"
+              placeholder="Type message here..."
+              id="message"
+            ></textarea>
+            <button class="send-button" name="send-button" id="send-button">
+              Post
+            </button>
           </section>
+        </section>
       </section>
-        
-          
-          
-        
     </section>
   </body>
 
   <template id="post-template">
-    <section class="post", id="post-card">
-      <section class="replyToPostIconContainer"><iconify-icon icon="fa-solid:reply" aria-label="close"></iconify-icon>
+    <section class="post" , id="post-card">
+      <section class="replyToPostIconContainer">
+        <iconify-icon icon="fa-solid:reply" aria-label="close"></iconify-icon>
       </section>
-      <section class="message", id="message-info">
-        User - Time
-      </section>
-      <section class="message", id="message-content"></section>
+      <section class="message" , id="message-info">User - Time</section>
+      <section class="message" , id="message-content"></section>
     </section>
   </template>
 </html>

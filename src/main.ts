@@ -1,44 +1,34 @@
 import { slog } from "./slog";
+import { PageView } from "./views/pageView";
+import { LoginView, LoginEvent, LogoutEvent } from "./views/loginView";
 import {
-  PageView,
-} from "./views/pageView"
-import { 
-  LoginView, 
-  LoginEvent, 
-  LogoutEvent
-} from "./views/loginView";
-import { 
   WorkspaceView,
   Workspace,
   CreateWorkspaceEvent,
   UpdateChannelsEvent,
   ClearPostsEvent,
-  DeleteWorkspaceEvent
+  DeleteWorkspaceEvent,
 } from "./views/workspaceView";
-import { 
-  ChannelView, 
-  Channel, 
+import {
+  ChannelView,
+  Channel,
   CreateChannelEvent,
   GetPostsEvent,
-  DeleteChannelEvent
+  DeleteChannelEvent,
 } from "./views/channelView";
 import {
   PostView,
   Post,
   SendMessageEvent,
   SendReactionEvent,
-} from "./views/postView"
-import { 
-  Model,
-  SSEDeleteEvent,
-  SSEUpdateEvent
-} from "./model";
+} from "./views/postView";
+import { Model, SSEDeleteEvent, SSEUpdateEvent } from "./model";
 import TokenSchema from "../schemas/token.json";
 import PostSchema from "../schemas/post.json";
 import WorkspaceChannelSchema from "../schemas/workspacechannel.json";
 import PatchResponseSchema from "../schemas/patchResponse.json";
 
-import {PostComponent} from './views/postView'
+import { PostComponent } from "./views/postView";
 
 /**
  * Declare names and types of environment variables.
@@ -138,8 +128,8 @@ export function main(): void {
 
           // Confirm the logout element is the expected type.
           if (!(logoutButton instanceof HTMLButtonElement)) {
-              console.log("logoutButton is not a button:", logoutButton);
-              return;
+            console.log("logoutButton is not a button:", logoutButton);
+            return;
           }
         })
         .catch((error: Error) => {
@@ -148,16 +138,25 @@ export function main(): void {
         });
     },
   );
-  
+
   // Add a listeners for getting/refreshing workspace and channel events
-  document.addEventListener("getWorkspacesAndChannelsEvent", getCurrentWorkspacesAndChannels);
-  document.addEventListener("refreshWorkspacesAndChannelsEvent", getCurrentWorkspacesAndChannels);
+  document.addEventListener(
+    "getWorkspacesAndChannelsEvent",
+    getCurrentWorkspacesAndChannels,
+  );
+  document.addEventListener(
+    "refreshWorkspacesAndChannelsEvent",
+    getCurrentWorkspacesAndChannels,
+  );
 
   // Add a listener for WorkspaceUpdateChannelsEvents
   document.addEventListener(
     "updateChannelsEvent",
     function (evt: CustomEvent<UpdateChannelsEvent>) {
-      const path = process.env.DATABASE_PATH + "/" + workspaceView.getSelectedWorkspace().name;
+      const path =
+        process.env.DATABASE_PATH +
+        "/" +
+        workspaceView.getSelectedWorkspace().name;
       model
         .getCol(path, authToken)
         .then(() => {
@@ -166,7 +165,10 @@ export function main(): void {
           channelView.updateChannels(evt.detail.currWorkspace);
         })
         .catch((error: Error) => {
-          const newRefreshEvent = new CustomEvent("refreshWorkspacesAndChannelsEvent", {detail: {}});
+          const newRefreshEvent = new CustomEvent(
+            "refreshWorkspacesAndChannelsEvent",
+            { detail: {} },
+          );
           getCurrentWorkspacesAndChannels(newRefreshEvent);
           console.log(error.message);
           pageView.displayError(error.message);
@@ -193,7 +195,10 @@ export function main(): void {
           model.subscribeCol(path, authToken);
         })
         .catch((error: Error) => {
-          const newRefreshEvent = new CustomEvent("refreshWorkspacesAndChannelsEvent", {detail: {}});
+          const newRefreshEvent = new CustomEvent(
+            "refreshWorkspacesAndChannelsEvent",
+            { detail: {} },
+          );
           getCurrentWorkspacesAndChannels(newRefreshEvent);
           console.log(error.message);
           pageView.displayError(error.message);
@@ -203,7 +208,7 @@ export function main(): void {
 
   // Add a listener for ClearPostsEvents
   document.addEventListener(
-    "clearPostsEvent", 
+    "clearPostsEvent",
     function (evt: CustomEvent<ClearPostsEvent>) {
       console.log("clearPostsEvent", evt);
       postView.clearPosts();
@@ -219,10 +224,17 @@ export function main(): void {
       // Create the appropriate path to the channel
       let currWorkspace = workspaceView.getSelectedWorkspace();
       if (currWorkspace.name == "") {
-        pageView.displayError(`No workspace is selected. Please select a workspace before creating a channel`);
+        pageView.displayError(
+          `No workspace is selected. Please select a workspace before creating a channel`,
+        );
         return;
       }
-      let path = process.env.DATABASE_PATH + "/" + currWorkspace.name + "/channels/" + evt.detail.channelName;
+      let path =
+        process.env.DATABASE_PATH +
+        "/" +
+        currWorkspace.name +
+        "/channels/" +
+        evt.detail.channelName;
 
       // Call PUT on model to create a channel
       model
@@ -230,13 +242,15 @@ export function main(): void {
         .then((responseCode: number) => {
           // A new workspace/channel was successfully created
           if (responseCode == 201) {
-            slog.info("main(): CreateChannelListener: channel successfully created.");
+            slog.info(
+              "main(): CreateChannelListener: channel successfully created.",
+            );
           } else if (responseCode == 200) {
             // The workspace/channel already existed
             throw new Error(`Channel already exists.`);
           } else {
             // Another error occurred from the database
-            throw new Error (
+            throw new Error(
               `Internal Server Error: Channel could not be created.`,
             );
           }
@@ -250,10 +264,15 @@ export function main(): void {
               // A new collection was not successfully created
               if (responseCode == 201) {
                 // Create a new Channel object
-                let newChannel: Channel = {name: evt.detail.channelName, posts: []};
+                let newChannel: Channel = {
+                  name: evt.detail.channelName,
+                  posts: [],
+                };
                 channelView.addNewChannel(currWorkspace, newChannel, true);
               } else {
-                throw new Error(`Internal Server Error: Collection "posts" could not be created for new channel.`);
+                throw new Error(
+                  `Internal Server Error: Collection "posts" could not be created for new channel.`,
+                );
               }
             })
             .catch((error: Error) => {
@@ -277,10 +296,17 @@ export function main(): void {
       // Create the appropriate path to the channel
       let currWorkspace = workspaceView.getSelectedWorkspace();
       if (currWorkspace.name == "") {
-        pageView.displayError(`No workspace is selected. Please select a workspace before deleting a channel`);
+        pageView.displayError(
+          `No workspace is selected. Please select a workspace before deleting a channel`,
+        );
         return;
       }
-      let path = process.env.DATABASE_PATH + "/" + currWorkspace.name + "/channels/" + evt.detail.channelName;
+      let path =
+        process.env.DATABASE_PATH +
+        "/" +
+        currWorkspace.name +
+        "/channels/" +
+        evt.detail.channelName;
 
       // Call PUT on model to create a channel
       model
@@ -288,15 +314,19 @@ export function main(): void {
         .then((responseCode: number) => {
           // A new workspace/channel was successfully created
           if (responseCode == 204) {
-            slog.info("main(): DeleteChannelListener: channel successfully deleted.");
+            slog.info(
+              "main(): DeleteChannelListener: channel successfully deleted.",
+            );
           } else if (responseCode == 404) {
             // The workspace/channel already existed
             throw new Error(`Channel for a DELETE request did not exist.`);
           } else if (responseCode == 401) {
-            throw new Error(`DELETE on this channel is unauthorized, because the user is logged out.`);
+            throw new Error(
+              `DELETE on this channel is unauthorized, because the user is logged out.`,
+            );
           } else {
             // Another error occurred from the database
-            throw new Error (
+            throw new Error(
               `Internal Server Error: Channel could not be deleted.`,
             );
           }
@@ -308,12 +338,21 @@ export function main(): void {
 
           let currWorkspace = workspaceView.getSelectedWorkspace();
           if (currWorkspace.name == "") {
-            pageView.displayError(`No workspace is selected. Please select a workspace before deleting a channel`);
+            pageView.displayError(
+              `No workspace is selected. Please select a workspace before deleting a channel`,
+            );
             return;
           }
 
-          let existingChannel: Channel = {name: evt.detail.channelName, posts: []};
-          channelView.deleteExistingChannel(currWorkspace, existingChannel, true);
+          let existingChannel: Channel = {
+            name: evt.detail.channelName,
+            posts: [],
+          };
+          channelView.deleteExistingChannel(
+            currWorkspace,
+            existingChannel,
+            true,
+          );
           postView.clearPosts();
 
           const channelBanner = document.getElementById("channel-banner");
@@ -347,14 +386,18 @@ export function main(): void {
         .then((responseCode: number) => {
           // A new workspace/channel was successfully created
           if (responseCode == 201) {
-            slog.info("main(): CreateWorkspaceListener: workspace successfully created.");
+            slog.info(
+              "main(): CreateWorkspaceListener: workspace successfully created.",
+            );
           } else if (responseCode == 200) {
             // The workspace/channel already existed
             throw new Error(`Workspace already exists.`);
           } else if (responseCode == 401) {
             // 401 Unauthorized "Missing or invalid bearer token"
             // Source: from http://localhost:8318/swagger/#/Documents/putDocument
-            throw new Error(`An issue with authorization occurred, so it was impossible to create the workspace`);
+            throw new Error(
+              `An issue with authorization occurred, so it was impossible to create the workspace`,
+            );
           } else if (responseCode == 404) {
             // 404 Containing Collection Not Found "Collection does not exist"
             // Source: from http://localhost:8318/swagger/#/Documents/putDocument
@@ -376,11 +419,16 @@ export function main(): void {
               // A new collection was not successfully created
               if (responseCode == 201) {
                 // Create a new workspace object
-                let newWorkspace: Workspace = {name: evt.detail.workspaceName, channels: []};
+                let newWorkspace: Workspace = {
+                  name: evt.detail.workspaceName,
+                  channels: [],
+                };
                 workspaceView.addNewWorkspace(newWorkspace);
                 workspaceView.addNewWorkspaceToModal(newWorkspace);
               } else {
-                throw new Error(`Internal Server Error: Collection "channels" could not be created for new workspace.`);
+                throw new Error(
+                  `Internal Server Error: Collection "channels" could not be created for new workspace.`,
+                );
               }
             })
             .catch((error: Error) => {
@@ -411,14 +459,26 @@ export function main(): void {
         .then((responseCode: number) => {
           // A new workspace/channel was successfully created
           if (responseCode == 204) {
-            slog.info("main(): DeleteWorkspaceListener: workspace with the name " + evt.detail.workspaceName + " successfully deleted.");
+            slog.info(
+              "main(): DeleteWorkspaceListener: workspace with the name " +
+                evt.detail.workspaceName +
+                " successfully deleted.",
+            );
           } else if (responseCode == 401) {
             // 401 Unauthorized "Missing or invalid bearer token"
             // Source: from http://localhost:8318/swagger/#/Documents/putDocument
-            throw new Error(`An issue with authorization occurred, so it was impossible to delete the workspace with name ` + evt.detail.workspaceName + `.`);
+            throw new Error(
+              `An issue with authorization occurred, so it was impossible to delete the workspace with name ` +
+                evt.detail.workspaceName +
+                `.`,
+            );
           } else if (responseCode == 404) {
             // The workspace/channel did NOT already exist
-            throw new Error(`Workspace with the name ` + evt.detail.workspaceName + ` did not exist when you made an attempt to delete it.`);
+            throw new Error(
+              `Workspace with the name ` +
+                evt.detail.workspaceName +
+                ` did not exist when you made an attempt to delete it.`,
+            );
           } else {
             // 400 Bad Request "string"
             // Another error occurred from the database
@@ -447,7 +507,6 @@ export function main(): void {
 
           wsBanner.textContent = "";
           channelBanner.textContent = "";
-          
         })
         .catch((error: Error) => {
           console.log(error.message);
@@ -470,12 +529,15 @@ export function main(): void {
    * Gets the current and updated workspaces and channels in the given database.
    * Also tells the View to update the displayed UI with the updated data.
    * @param evt the custom event that needs the updated data
-  */
+   */
   function getCurrentWorkspacesAndChannels(evt: CustomEvent): void {
     slog.info("main: getCurrentWorkspacesAndChannels beginning");
     // Query all workspaces in database
     let wsPath = process.env.DATABASE_PATH + "/";
-    console.log("Path that is being fetched: ", process.env.DATABASE_HOST + wsPath);
+    console.log(
+      "Path that is being fetched: ",
+      process.env.DATABASE_HOST + wsPath,
+    );
     model
       .getCol(wsPath, authToken)
       .then(async (result) => {
@@ -484,7 +546,9 @@ export function main(): void {
           // Validate the workspace from the query
           const valid = ajv.validate(WorkspaceChannelSchema, workspace);
           if (!valid) {
-            slog.info("getCurrentWorkspacesAndChannels: Failed to validate response.");
+            slog.info(
+              "getCurrentWorkspacesAndChannels: Failed to validate response.",
+            );
             console.log(ajv.errors);
             throw new Error(
               `Internal Server Error: Could not validate workspace`,
@@ -498,7 +562,7 @@ export function main(): void {
             name: workspaceName,
             channels: [],
           };
-      
+
           // Get the workspace's channels
           let chanPath =
             process.env.DATABASE_PATH + "/" + workspaceName + "/channels/";
@@ -510,17 +574,22 @@ export function main(): void {
                 // Validate the channel from the query
                 const valid = ajv.validate(WorkspaceChannelSchema, channel);
                 if (!valid) {
-                  slog.info("getCurrentWorkspacesAndChannels: Failed to validate response.");
+                  slog.info(
+                    "getCurrentWorkspacesAndChannels: Failed to validate response.",
+                  );
                   console.log(ajv.errors);
                   throw new Error(
                     `Internal Server Error: Could not validate channel`,
                   );
                 }
-                
+
                 // Add channel to workspace
                 const splitPath = channel.path.split("/");
                 const channelName = splitPath[splitPath.length - 1];
-                console.log("getCol: returned workspace channel name:", channelName);
+                console.log(
+                  "getCol: returned workspace channel name:",
+                  channelName,
+                );
                 const newChannel = <Channel>{
                   name: channelName,
                   posts: [],
@@ -534,7 +603,9 @@ export function main(): void {
             });
           await promiseChans;
           allWorkspaces.push(newWorkspace);
-          slog.info("main: getCurrentWorkspacesAndChannels(): updating workspaces and clearing channels/posts.");
+          slog.info(
+            "main: getCurrentWorkspacesAndChannels(): updating workspaces and clearing channels/posts.",
+          );
           workspaceView.updateWorkspaces(allWorkspaces);
           channelView.clearChannels();
           postView.clearPosts();
@@ -549,7 +620,7 @@ export function main(): void {
   /**
    * Handles SSE Update Events from the database. Processes the type of update,
    * and calls the appropriate update to the View.
-   * 
+   *
    * @param evt the custom event for SSE updates
    */
   function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>): void {
@@ -565,15 +636,13 @@ export function main(): void {
     if (!valid) {
       slog.info("handleServerUpdateEvent: Failed to validate response.");
       console.log(ajv.errors);
-      throw new Error(
-        `Internal Server Error: Could not validate event data`,
-      );
+      throw new Error(`Internal Server Error: Could not validate event data`);
     }
 
     let postParent: string;
 
     // Check if the post has the parent attribute
-    if (data.doc.hasOwnProperty('parent')) {
+    if (data.doc.hasOwnProperty("parent")) {
       postParent = data.doc.parent; // The post is a reply
     } else {
       postParent = "";
@@ -582,20 +651,20 @@ export function main(): void {
     console.log("postParent=", postParent);
 
     // Check if the updated post already exists
-    let updatedPost: HTMLElement|null = document.getElementById(data.path);
+    let updatedPost: HTMLElement | null = document.getElementById(data.path);
 
     if (!(updatedPost instanceof HTMLLIElement)) {
       /*
       Post doesn't exist yet, the update was for a new post.
       If there is no parent, create a new top-level post. 
       */
-     
+
       // Convert reactions object to a Map.
       let msgReactions = new Map<string, string[]>();
       if (data.doc.reactions) {
         msgReactions = new Map(Object.entries(data.doc.reactions));
       }
-      
+
       // Pre-process undefined reactions to empty arrays.
       let allReactions = ["smile", "frown", "like", "celebrate"];
       for (let reaction of allReactions) {
@@ -613,7 +682,7 @@ export function main(): void {
         parent: postParent,
         children: [],
         level: 0,
-        reactions: msgReactions
+        reactions: msgReactions,
       };
 
       const loggedInUser = loginView.getUsername();
@@ -624,30 +693,35 @@ export function main(): void {
         let parent = document.getElementById(postParent);
         if (!(parent instanceof HTMLLIElement)) {
           // Parent has not been displayed yet
-          console.log("handleSSEUpdates(): Parent of reply: ", data.path, " does not exist yet.");
+          console.log(
+            "handleSSEUpdates(): Parent of reply: ",
+            data.path,
+            " does not exist yet.",
+          );
           // Store the reply to display once its parent is displayed
           const newPendingReply = new CustomEvent("pendingReplyEvent", {
-            detail: {reply: newPost}
+            detail: { reply: newPost },
           });
           document.dispatchEvent(newPendingReply);
         } else {
           // Parent exists, display new reply under it
           const newReplyEvent = new CustomEvent("displayNewReplyEvent", {
-            detail: {reply: newPost},
+            detail: { reply: newPost },
           });
           parent.dispatchEvent(newReplyEvent);
         }
       }
     } else {
-
-      const dataDocReactions:Map<string, string[]> = (data.doc.reactions) as Map<string, string[]>;
+      const dataDocReactions: Map<string, string[]> = data.doc.reactions as Map<
+        string,
+        string[]
+      >;
       // // Post already exists, the update was for a reaction
 
       const loggedInUser = loginView.getUsername();
-      
-      const postLastChangedBy = (data.meta.lastModifiedBy) as string;
+
+      const postLastChangedBy = data.meta.lastModifiedBy as string;
       console.log("postLastChangedBy", postLastChangedBy);
-      
 
       let updateReactionsIsByLoggedInUser = false;
       if (loggedInUser === postLastChangedBy) {
@@ -658,22 +732,27 @@ export function main(): void {
         detail: {
           reactions: dataDocReactions,
           updateReactionsIsByLoggedInUser: updateReactionsIsByLoggedInUser,
-          userWhoClicked: loggedInUser
+          userWhoClicked: loggedInUser,
         },
       });
 
       const updatedPostChild = updatedPost.children[0];
-      console.log("typeof(updatedPostChild)=", typeof(updatedPostChild));
+      console.log("typeof(updatedPostChild)=", typeof updatedPostChild);
 
-      const updatedPostPostElem = (updatedPostChild as PostComponent).getPostElem();
+      const updatedPostPostElem = (
+        updatedPostChild as PostComponent
+      ).getPostElem();
 
-      console.log("typeof(updatedPostPostElem)=", typeof(updatedPostPostElem));
+      console.log("typeof(updatedPostPostElem)=", typeof updatedPostPostElem);
       if (!(updatedPostPostElem instanceof HTMLElement)) {
         console.log("updatedPostPostElem is NOT a HTMLElement");
         return;
       }
 
-      console.log("typeof(newReactionEvent.detail.reactions)=", typeof(newReactionEvent.detail.reactions));
+      console.log(
+        "typeof(newReactionEvent.detail.reactions)=",
+        typeof newReactionEvent.detail.reactions,
+      );
       // // updatedPost.dispatchEvent(newReactionEvent);
       updatedPostPostElem.dispatchEvent(newReactionEvent);
     }
@@ -686,14 +765,20 @@ export function main(): void {
 
   /**
    * Creates a new post message in the database, and updates the view.
-   * 
+   *
    * @param evt the custom event containing data to POST the user's sent message
    */
   function sendNewMessage(evt: CustomEvent<SendMessageEvent>): void {
     // Create the path to the post
     let workspaceName = workspaceView.getSelectedWorkspace().name;
     let channelName = channelView.getCurrentChannel().name;
-    let path = process.env.DATABASE_PATH + "/" + workspaceName + "/channels/" + channelName + "/posts/";
+    let path =
+      process.env.DATABASE_PATH +
+      "/" +
+      workspaceName +
+      "/channels/" +
+      channelName +
+      "/posts/";
 
     // Request model to send a new post to the database
     model
@@ -706,7 +791,7 @@ export function main(): void {
 
   /**
    * Sends the user's reaction. Modifies the reacted post.
-   * 
+   *
    * @param evt the custom event containing data to PATCH the user's reaction
    */
   function sendNewReaction(evt: CustomEvent<SendReactionEvent>): void {
@@ -718,7 +803,6 @@ export function main(): void {
 
     let opToUse = "ArrayAdd";
 
-    
     // if (loginView.getUsername() === )
 
     // The website logged
@@ -731,7 +815,7 @@ export function main(): void {
 
     // JSONpath is the 4th argument of patchDoc
     // inside the post document's "doc" field. /reactions/frown
-    //        
+    //
     model
       .patchDoc(docPath, authToken, evt.detail.op, jsonPath, username)
       .then((result: any) => {
@@ -740,9 +824,7 @@ export function main(): void {
         if (!valid) {
           slog.info("sendNewReaction: Failed to validate response.");
           console.log(ajv.errors);
-          throw new Error(
-            `Internal Server Error: Could not validate result`,
-          );
+          throw new Error(`Internal Server Error: Could not validate result`);
         }
 
         console.log("result of PATCH request");

@@ -1,9 +1,8 @@
-import {beforeAll, test, expect} from '@jest/globals';
-import {jest} from '@jest/globals';
+import { beforeAll, test, expect } from "@jest/globals";
+import { jest } from "@jest/globals";
 // import {PostComponent} from '../src/views/postView'
 // import {Model} from '../src/model'
 // import {main} from '../src/main'
-
 
 /**
  * Wrapper around fetch to return a Promise that resolves to the desired
@@ -17,19 +16,19 @@ import {jest} from '@jest/globals';
  *                 or the response is not valid JSON
  */
 function typedFetch<T>(url: string, options?: RequestInit): Promise<T> {
-    return fetch(url, options).then((response: Response) => {  
-      if (!response.ok) {
-        throw new Error(response.statusText);
-      }
-  
-      // Return decoded JSON
-      try {
-        return response.json() as Promise<T>;
-      } catch (error) {
-        throw new Error(`Could not convert database response to JSON`);
-      }
-    });
-  }
+  return fetch(url, options).then((response: Response) => {
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+
+    // Return decoded JSON
+    try {
+      return response.json() as Promise<T>;
+    } catch (error) {
+      throw new Error(`Could not convert database response to JSON`);
+    }
+  });
+}
 
 /**
  * Fetches the appropriate database response using the given url and options.
@@ -38,41 +37,38 @@ function typedFetch<T>(url: string, options?: RequestInit): Promise<T> {
  * @param options represents the options needed for the database API
  * @returns a number representing the response code
  */
-function mockFetch(
-    url: string,
-    options?: RequestInit,
-): Promise<number> {
-    return fetch(url, options).then((response: Response) => {
-        return response.status;
-    });
+function mockFetch(url: string, options?: RequestInit): Promise<number> {
+  return fetch(url, options).then((response: Response) => {
+    return response.status;
+  });
 }
 
 // Changed "global.fetch" to "let fetch"
 
-let fetch = jest.fn((input: RequestInfo | URL,
-    init?: RequestInit): Promise<Response> => {
-        let body: string = "";
-        switch (input) {
-        // case `${baseUrl}/${authSuffix}`:
-        case process.env.DATABASE_HOST + "/" + process.env.AUTH_PATH:
+let fetch = jest.fn(
+  (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    let body: string = "";
+    switch (input) {
+      // case `${baseUrl}/${authSuffix}`:
+      case process.env.DATABASE_HOST + "/" + process.env.AUTH_PATH:
         body = `{"token": "test"}`;
         break;
-        // More cases...
-        case process.env.DATABASE_HOST + "/v1/group03_test_db":
-            body = `{"uri": "${process.env.DATABASE_HOST}/v1/group03_test_db"}`
-        }
-        const hdrs = new Headers();
-        hdrs.set("Content-Length", `${body.length}`);
-        const response: Response = {
-        ok: true,
-        status: 200,
-        statusText: "OK",
-        headers: hdrs,
-        json: () => Promise.resolve(JSON.parse(body)),
-        } as Response;
+      // More cases...
+      case process.env.DATABASE_HOST + "/v1/group03_test_db":
+        body = `{"uri": "${process.env.DATABASE_HOST}/v1/group03_test_db"}`;
+    }
+    const hdrs = new Headers();
+    hdrs.set("Content-Length", `${body.length}`);
+    const response: Response = {
+      ok: true,
+      status: 200,
+      statusText: "OK",
+      headers: hdrs,
+      json: () => Promise.resolve(JSON.parse(body)),
+    } as Response;
     return Promise.resolve(response);
-});
-
+  },
+);
 
 /**
 //  * Declare names and types of environment variables.
@@ -86,64 +82,62 @@ let fetch = jest.fn((input: RequestInfo | URL,
 // };
 
 beforeAll(async () => {
-    // Create a new database path
-    let TEST_DB_PATH = "/v1/group03_test_db";
-    let url = process.env.DATABASE_HOST + TEST_DB_PATH;
+  // Create a new database path
+  let TEST_DB_PATH = "/v1/group03_test_db";
+  let url = process.env.DATABASE_HOST + TEST_DB_PATH;
 
-    // Log into the database
-    const loginOptions = {
-        method: "POST",
-        body: `{"username": "testUser"}`,
-        headers: {
-            "Content-Type": "application/json",
-        },
-    };
+  // Log into the database
+  const loginOptions = {
+    method: "POST",
+    body: `{"username": "testUser"}`,
+    headers: {
+      "Content-Type": "application/json",
+    },
+  };
 
-    // authUrl should be similar to http://localhost:4318/auth
-    const authUrl = process.env.DATABASE_HOST + "/" + process.env.AUTH_PATH;
-    let auth_token = await typedFetch<string>(authUrl, loginOptions);
+  // authUrl should be similar to http://localhost:4318/auth
+  const authUrl = process.env.DATABASE_HOST + "/" + process.env.AUTH_PATH;
+  let auth_token = await typedFetch<string>(authUrl, loginOptions);
 
-    // Set up options for fetch
-    const putOptions = {
-        method: "PUT",
-        body: `{""}`,
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + auth_token,
-        },
-    };
+  // Set up options for fetch
+  const putOptions = {
+    method: "PUT",
+    body: `{""}`,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + auth_token,
+    },
+  };
 
-    // Set up a new database with existing workspaces, channels, and posts.
-    await mockFetch(url, putOptions); // Create group03_test_db database
+  // Set up a new database with existing workspaces, channels, and posts.
+  await mockFetch(url, putOptions); // Create group03_test_db database
 
+  // Create workspaces
+  // Purpose: So that test cases have workspaces to do operations on.
+  // Another purpose of creating workspaces: To test doing operations
+  // on a workspace whose name has a ' or space character.
+  await mockFetch(url + "/tommy's workspace", putOptions);
+  await mockFetch(url + "/amy's workspace", putOptions);
+  await mockFetch(url + "/zach's workspace", putOptions);
+  await mockFetch(url + "/testWorkspace", putOptions);
 
-    // Create workspaces
-    // Purpose: So that test cases have workspaces to do operations on.
-    // Another purpose of creating workspaces: To test doing operations
-    // on a workspace whose name has a ' or space character.
-    await mockFetch(url + "/tommy's workspace", putOptions);
-    await mockFetch(url + "/amy's workspace", putOptions);
-    await mockFetch(url + "/zach's workspace", putOptions);
-    await mockFetch(url + "/testWorkspace", putOptions);
+  // Create channel collections
+  await mockFetch(url + "/tommy's workspace/channels/", putOptions);
+  await mockFetch(url + "/amy's workspace/channels/", putOptions);
+  await mockFetch(url + "/zach's workspace/channels/", putOptions);
+  await mockFetch(url + "/testWorkspace/channels/", putOptions);
 
-
-    // Create channel collections
-    await mockFetch(url + "/tommy's workspace/channels/", putOptions);
-    await mockFetch(url + "/amy's workspace/channels/", putOptions);
-    await mockFetch(url + "/zach's workspace/channels/", putOptions);
-    await mockFetch(url + "/testWorkspace/channels/", putOptions);
-
-    // Create channels
-    await mockFetch(url + "/tommy's workspace/channels/channel1", putOptions);
-    await mockFetch(url + "/amy's workspace/channels/channel1", putOptions);
-    await mockFetch(url + "/zach's workspace/channels/math classes", putOptions);
-    await mockFetch(url + "/testWorkspace/channels/sadness", putOptions);
-    await mockFetch(url + "/testWorkspace/channels/empty", putOptions);
-    await mockFetch(url + "/testWorkspace/channels/crying", putOptions);
+  // Create channels
+  await mockFetch(url + "/tommy's workspace/channels/channel1", putOptions);
+  await mockFetch(url + "/amy's workspace/channels/channel1", putOptions);
+  await mockFetch(url + "/zach's workspace/channels/math classes", putOptions);
+  await mockFetch(url + "/testWorkspace/channels/sadness", putOptions);
+  await mockFetch(url + "/testWorkspace/channels/empty", putOptions);
+  await mockFetch(url + "/testWorkspace/channels/crying", putOptions);
 });
 
-test('Does test database set up work?', () => {
-    expect(true);
+test("Does test database set up work?", () => {
+  expect(true);
 });
 
 /*

@@ -1,16 +1,16 @@
 {
-    "type": "object",
-    "properties": {
-        "uri": {
-            "type": "string"
-        },
-        "patchFailed": {
-            "type": "boolean"
-        },
-        "message": {
-            "type": "string"
-        }
+  "type": "object",
+  "properties": {
+    "uri": {
+      "type": "string"
     },
-    "required": ["uri", "patchFailed", "message"],
-    "additionalProperties": false
+    "patchFailed": {
+      "type": "boolean"
+    },
+    "message": {
+      "type": "string"
+    }
+  },
+  "required": ["uri", "patchFailed", "message"],
+  "additionalProperties": false
 }
