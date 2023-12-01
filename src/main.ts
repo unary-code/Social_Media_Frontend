@@ -175,9 +175,19 @@ export function main(): void {
         "/channels/" +
         channelView.getCurrentChannel().name +
         "/posts/";
-      console.log("subscribeCol(): ", path);
-      postView.clearPosts();
-      model.subscribeCol(path, authToken);
+      model
+        .getCol(path, authToken)
+        .then(() => {
+          console.log("subscribeCol(): ", path);
+          postView.clearPosts();
+          model.subscribeCol(path, authToken);
+        })
+        .catch((error: Error) => {
+          const newRefreshEvent = new CustomEvent("refreshWorkspacesAndChannelsEvent", {detail: {}});
+          getCurrentWorkspacesAndChannels(newRefreshEvent);
+          console.log(error.message);
+          pageView.displayError(error.message);
+        })
     },
   );
 
