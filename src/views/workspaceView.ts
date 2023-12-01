@@ -24,20 +24,20 @@ export type ClearPostsEvent = {};
 
 // Interface to represent channels of workspaces.
 export interface Channel {
-    name: string;
-    posts: Post[];
+  name: string;
+  posts: Post[];
 }
 
 // Interface to represent posts of channels.
 export interface Post {
-    name: string;
-    msgContent: string;
-    user: string;
-    time: number;
-    parent: string;
-    children: Post[];
-    level: number;
-    reactions: Map<string, string[]>;
+  name: string;
+  msgContent: string;
+  user: string;
+  time: number;
+  parent: string;
+  children: Post[];
+  level: number;
+  reactions: Map<string, string[]>;
 }
 
 // A custom type that represents a workspace in the app.

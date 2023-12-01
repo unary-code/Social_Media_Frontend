@@ -1,8 +1,8 @@
-import {beforeAll, test, expect} from '@jest/globals';
-import {jest} from '@jest/globals';
-import {Post} from '../src/views/postView'
-import {WorkspaceViewDummy} from './model.test'
-import { Model } from '../src/model'
+import { beforeAll, test, expect } from "@jest/globals";
+import { jest } from "@jest/globals";
+import { Post } from "../src/views/postView";
+// import {WorkspaceViewDummy} from './model.test'
+// import { Model } from '../src/model'
 // import {main} from '../src/main'
 
 // import {PostComponent} from '../src/views/postView'
@@ -36,8 +36,6 @@ let fetch = jest.fn((input: RequestInfo | URL,
 });
 */
 
-
-
 /**
 //  * Declare names and types of environment variables.
 //  */
@@ -69,9 +67,7 @@ class PostViewDummy {
 
   private aPostIsSelected: boolean = false;
 
-  constructor() {
-
-  }
+  constructor() {}
 
   updateWhenUnselectPost() {
     this.postToReplyToId = "";
@@ -87,20 +83,16 @@ class PostViewDummy {
 
     this.aPostIsSelected = false;
 
-
     this.posts = [];
     this.pendingReplies = new Map<string, Post[]>();
   }
 
-
   // this.posts.append(post)
-
 }
 
 class ChannelViewDummy {
   // Current channel
   private currChannel: Channel = { name: "", posts: [] };
-
 
   /**
    * Clears the UI's list of channels.
@@ -113,20 +105,17 @@ class ChannelViewDummy {
 const env_DATABASE_HOST = "http://localhost:4318";
 const env_AUTH_PATH = "auth";
 const env_DATABASE_PATH = "/v1/hihowareyou";
-const model = new Model(env_DATABASE_HOST);
+// const model = new Model(env_DATABASE_HOST);
 
-let authToken : string;
+let authToken: string;
 
 const postView = new PostViewDummy();
 
-const workspaceView = new WorkspaceViewDummy();
+// const workspaceView = new WorkspaceViewDummy();
 
 const channelView = new ChannelViewDummy();
 
-
-beforeAll(async () => {
-  
-});
+beforeAll(async () => {});
 
 /*
 test('create a new message', () => {
@@ -179,86 +168,92 @@ test('getCurrentWorkspacesAndChannels', () => {
 });
 */
 
-test('loginEvent emitter', () => {
-    // Setup
-    const loginEventHandler = jest.fn<EventListener>();
-    document.addEventListener("loginEvent", loginEventHandler);
+test("loginEvent emitter", () => {
+  // Setup
+  const loginEventHandler = jest.fn<EventListener>();
+  document.addEventListener("loginEvent", loginEventHandler);
 
-    console.log("creating and sending loginEvent");
-    const newLoginEvent = new CustomEvent("loginEvent", {
-        detail: { username: "rixnerProfessor" },
-    });
-    document.dispatchEvent(newLoginEvent);
+  console.log("creating and sending loginEvent");
+  const newLoginEvent = new CustomEvent("loginEvent", {
+    detail: { username: "rixnerProfessor" },
+  });
+  document.dispatchEvent(newLoginEvent);
 
-    // Assertions
-    expect(loginEventHandler).toHaveBeenCalledTimes(1);
-
+  // Assertions
+  expect(loginEventHandler).toHaveBeenCalledTimes(1);
 });
 
-test('logoutEvent emitter', () => {
+test("logoutEvent emitter", () => {
   // Setup
   const logoutEventHandler = jest.fn<EventListener>();
   document.addEventListener("logoutEvent", logoutEventHandler);
 
   console.log("creating and sending logoutEvent");
   const newLogoutEvent = new CustomEvent("logoutEvent", {
-      detail: {},
+    detail: {},
   });
   document.dispatchEvent(newLogoutEvent);
 
   // Assertions
   expect(logoutEventHandler).toHaveBeenCalledTimes(1);
-
 });
 
-test('getWorkspacesAndChannelsEvent emitter', () => {
+test("getWorkspacesAndChannelsEvent emitter", () => {
   // Setup
   const getWorkspacesAndChannelsEventHandler = jest.fn<EventListener>();
-  document.addEventListener("getWorkspacesAndChannelsEvent", getWorkspacesAndChannelsEventHandler);
+  document.addEventListener(
+    "getWorkspacesAndChannelsEvent",
+    getWorkspacesAndChannelsEventHandler,
+  );
 
   console.log("creating and sending getWorkspacesAndChannelsEvent");
-  const newGetWorkspacesAndChannelsEvent = new CustomEvent("getWorkspacesAndChannelsEvent", {
+  const newGetWorkspacesAndChannelsEvent = new CustomEvent(
+    "getWorkspacesAndChannelsEvent",
+    {
       detail: {},
-  });
+    },
+  );
   document.dispatchEvent(newGetWorkspacesAndChannelsEvent);
 
   // Assertions
   expect(getWorkspacesAndChannelsEventHandler).toHaveBeenCalledTimes(1);
-
 });
 
-test('refreshWorkspacesAndChannelsEvent emitter', () => {
+test("refreshWorkspacesAndChannelsEvent emitter", () => {
   // Setup
   const refreshWorkspacesAndChannelsEventHandler = jest.fn<EventListener>();
-  document.addEventListener("refreshWorkspacesAndChannelsEvent", refreshWorkspacesAndChannelsEventHandler);
+  document.addEventListener(
+    "refreshWorkspacesAndChannelsEvent",
+    refreshWorkspacesAndChannelsEventHandler,
+  );
 
   console.log("creating and sending refreshWorkspacesAndChannelsEvent");
-  const newRefreshWorkspacesAndChannelsEvent = new CustomEvent("refreshWorkspacesAndChannelsEvent", {
+  const newRefreshWorkspacesAndChannelsEvent = new CustomEvent(
+    "refreshWorkspacesAndChannelsEvent",
+    {
       detail: {},
-  });
+    },
+  );
   document.dispatchEvent(newRefreshWorkspacesAndChannelsEvent);
 
   // Assertions
   expect(refreshWorkspacesAndChannelsEventHandler).toHaveBeenCalledTimes(1);
-
 });
 
-test('getPostsEvent emitter', () => {
+test("getPostsEvent emitter", () => {
   // Setup
   const getPostsEventHandler = jest.fn<EventListener>();
   document.addEventListener("getPostsEvent", getPostsEventHandler);
 
   console.log("creating and sending getPostsEvent");
   const newGetPostsEvent = new CustomEvent("getPostsEvent", {
-      detail: {workspace: "cats", channel: "tabby"},
+    detail: { workspace: "cats", channel: "tabby" },
   });
   document.dispatchEvent(newGetPostsEvent);
 
   // Assertions
   expect(getPostsEventHandler).toHaveBeenCalledTimes(1);
-
 });
-
 
 /*
 test('Click on the Workspaces button', () => {

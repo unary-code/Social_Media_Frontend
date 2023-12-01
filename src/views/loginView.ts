@@ -165,7 +165,7 @@ export class LoginView {
         { detail: {} },
       );
       document.dispatchEvent(newRefreshEvent);
-      
+
       workspacesSettingsModal.showModal();
     });
   }

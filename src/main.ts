@@ -686,22 +686,23 @@ export function main(): void {
         reactions: msgReactions,
       };
 
-      const dataPathAsStr = (data.path as string);
-      const dataPathComponents = (dataPathAsStr).split("/");
+      const dataPathAsStr = data.path as string;
+      const dataPathComponents = dataPathAsStr.split("/");
 
       // http://localhost:4318/v1/group03/animalsWorkspace/channels/cats/posts/firstPost
-      const channelOfNewPost = dataPathComponents[dataPathComponents.length-3];
+      const channelOfNewPost =
+        dataPathComponents[dataPathComponents.length - 3];
 
       const loggedInUser = loginView.getUsername();
       if (postParent == "") {
         // ONLY if the currently open channel is the same as the channel that the post
         // was posted in,
-        const doAppendNewPost = channelOfNewPost === channelView.getCurrentChannel().name;
+        const doAppendNewPost =
+          channelOfNewPost === channelView.getCurrentChannel().name;
         console.log("doAppendNewPost=", doAppendNewPost);
         if (doAppendNewPost) {
           postView.appendNewPost(newPost, undefined, undefined, loggedInUser);
         }
-
       } else {
         // Look for the reply's parent
         let parent = document.getElementById(postParent);
@@ -814,8 +815,6 @@ export function main(): void {
     console.log("RUN of sendNewReaction");
 
     console.log("evt.detail.path=", evt.detail.path);
-
-    let opToUse = "ArrayAdd";
 
     // if (loginView.getUsername() === )
 

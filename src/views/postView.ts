@@ -65,13 +65,13 @@ export type Post = {
 /* A web component to display one post reaction */
 class ReactionComponent extends HTMLElement {
   private isClicked: boolean;
-  private clickedBy: string | null;
+  // private clickedBy: string | null;
 
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
     this.isClicked = false;
-    this.clickedBy = null;
+    // this.clickedBy = null;
 
     // const reactionIconWithCountSection = document.createElement("button");
     // this.reactButton = reactionIconWithCountSection;
@@ -457,11 +457,11 @@ class ReactionComponent extends HTMLElement {
 
         if (reactCountDidIncrease && !reactCountDidDecrease) {
           this.isClicked = true;
-          this.clickedBy = userWhoClicked;
+          // this.clickedBy = userWhoClicked;
           reactButton.style.backgroundColor = "#b80";
         } else if (reactCountDidDecrease && !reactCountDidIncrease) {
           this.isClicked = false;
-          this.clickedBy = null;
+          // this.clickedBy = null;
           reactButton.style.backgroundColor = "#fa0";
         }
       } // END OF if (!isInitialization && updateReactionsIsByLoggedInUser)

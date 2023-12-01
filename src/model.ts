@@ -217,7 +217,6 @@ export class Model {
         accept: "application/json",
         Authorization: "Bearer " + authToken,
       },
-      
 
       // Handle the messages
       onmessage(msg: EventSourceMessage) {
