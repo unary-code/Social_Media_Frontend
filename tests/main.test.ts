@@ -15,19 +15,19 @@ let fetch = jest.fn((input: RequestInfo | URL,
         case process.env.DATABASE_HOST + "/" + process.env.AUTH_PATH:
         body = `{"token": "test"}`;
         break;
-        // More cases...
-        case process.env.DATABASE_HOST + "/v1/group03_test_db":
-            body = `{"uri": "${process.env.DATABASE_HOST}/v1/group03_test_db"}`
-        }
-        const hdrs = new Headers();
-        hdrs.set("Content-Length", `${body.length}`);
-        const response: Response = {
-        ok: true,
-        status: 200,
-        statusText: "OK",
-        headers: hdrs,
-        json: () => Promise.resolve(JSON.parse(body)),
-        } as Response;
+      // More cases...
+      case process.env.DATABASE_HOST + "/v1/group03_test_db":
+        body = `{"uri": "${process.env.DATABASE_HOST}/v1/group03_test_db"}`;
+    }
+    const hdrs = new Headers();
+    hdrs.set("Content-Length", `${body.length}`);
+    const response: Response = {
+      ok: true,
+      status: 200,
+      statusText: "OK",
+      headers: hdrs,
+      json: () => Promise.resolve(JSON.parse(body)),
+    } as Response;
     return Promise.resolve(response);
 });
 */
