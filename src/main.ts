@@ -294,8 +294,16 @@ export function main(): void {
 
           let existingChannel: Channel = {name: evt.detail.channelName, posts: []};
           channelView.deleteExistingChannel(currWorkspace, existingChannel, true);
+          postView.clearPosts();
 
+          const channelBanner = document.getElementById("channel-banner");
 
+          if (!(channelBanner instanceof HTMLElement)) {
+            slog.info("channelBanner is not an HTML element");
+            throw new Error("channelBanner is not an HTMLElement");
+          }
+
+          channelBanner.textContent = "";
         })
         .catch((error: Error) => {
           console.log(error.message);
@@ -402,7 +410,23 @@ export function main(): void {
         .then(() => {
           // Need to update the workspaceView object's list of workspaces
           workspaceView.deleteWorkspace(evt.detail.workspaceName);
+          postView.clearPosts();
 
+          const wsBanner = document.getElementById("workspace-name-info");
+          const channelBanner = document.getElementById("channel-banner");
+
+          if (!(wsBanner instanceof HTMLLabelElement)) {
+            slog.info("wsBanner is not a label element");
+            throw new Error("wsBanner is not an HTMLLabelElement");
+          }
+
+          if (!(channelBanner instanceof HTMLElement)) {
+            slog.info("channelBanner is not an HTML element");
+            throw new Error("channelBanner is not an HTMLElement");
+          }
+
+          wsBanner.textContent = "";
+          channelBanner.textContent = "";
           
         })
         .catch((error: Error) => {
