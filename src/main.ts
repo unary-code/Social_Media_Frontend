@@ -191,6 +191,7 @@ export function main(): void {
         .getCol(path, authToken)
         .then(() => {
           console.log("subscribeCol(): ", path);
+          model.closeConnection();
           postView.clearPosts();
           model.subscribeCol(path, authToken);
         })
