@@ -1,58 +1,11 @@
-import { jest, beforeEach, test, expect } from "@jest/globals";
+import { jest, test, expect } from "@jest/globals";
 import { Model } from "../src/model";
-import { Workspace } from "../src/views/workspaceView";
-
-class WorkspaceViewDummy {
-  // List of the currently loaded workspaces
-  private currWorkspaces: Workspace[] = [];
-  // The currently selected workspace
-  private selectedWorkspace: Workspace = { name: "", channels: [] };
-
-  constructor() {}
-
-  addNewWorkspace(newWorkspace: Workspace): void {
-    // Create a new workspace object and add it to the current workspaces
-    this.currWorkspaces.push(newWorkspace);
-  }
-
-  deleteWorkspace(nameOfWorkspaceToDelete: string): void {
-    console.log(
-      "workspaceView: deleteWorkspace() is deleting a workspace with the name '" +
-        nameOfWorkspaceToDelete +
-        "'.",
-    );
-
-    // Delete any workspace object that has the right name from this.currWorkspaces
-    for (let i = this.currWorkspaces.length - 1; i >= 0; i--) {
-      if (this.currWorkspaces[i].name === nameOfWorkspaceToDelete) {
-        // Remove the current workspace (index i in the array)
-        // from the this.currWorkspaces array.
-        this.currWorkspaces.splice(i, 1);
-      }
-    }
-
-    this.selectedWorkspace = { name: "", channels: [] };
-  } // END of deleteWorkspace method.
-
-  /**
-   * Getter method for the current user-selected workspace.
-   * @returns The workspace object that is currently displayed.
-   */
-  getSelectedWorkspace(): Workspace {
-    return this.selectedWorkspace;
-  }
-
-  getCurrWorkspaces(): Workspace[] {
-    return this.currWorkspaces;
-  }
-}
 
 const env_DATABASE_HOST = "http://localhost:4318";
 const env_AUTH_PATH = "auth";
-const env_DATABASE_PATH = "/v1/hihowareyou";
+const env_DATABASE_PATH = "/v1/hi-how-are-you";
 const model = new Model(env_DATABASE_HOST);
 let authToken: string;
-let workspaceView: WorkspaceViewDummy = new WorkspaceViewDummy();
 
 /**
  * Fetches the appropriate database response using the given url and options.
@@ -61,98 +14,87 @@ let workspaceView: WorkspaceViewDummy = new WorkspaceViewDummy();
  * @param options represents the options needed for the database API
  * @returns a number representing the response code
  */
-export function mockFetch(url: string, options?: RequestInit): Promise<number> {
-  return fetch(url, options).then((response: Response) => {
-    return response.status;
-  });
-}
+global.fetch = jest.fn((input: any,
+  init?: RequestInit): Promise<Response> => {
+  let body: string = "";
+  const inputAsStr = input as string;
+  const initAsRequestInit = init as RequestInit;
+  const headers = new Headers();
+  let ok = true;
+  let status: number = 0;
+  let statusText = "OK";
 
-beforeEach(() => {
-  global.fetch = jest
-    .fn()
-    .mockImplementationOnce((input, init?): Promise<Response> => {
-      let body: string = "";
-      const inputAsStr = input as string;
-      const initAsRequestInit = init as RequestInit;
-      const hdrs = new Headers();
-      let status: number = 0;
-
-      if (
-        initAsRequestInit.method === "POST" &&
-        inputAsStr === env_DATABASE_HOST + "/" + env_AUTH_PATH
-      ) {
+  if (inputAsStr === env_DATABASE_HOST + "/" + env_AUTH_PATH) {
+    switch (initAsRequestInit.method) {
+      case "POST":
         body = `{"token": "test"}`;
-        hdrs.set("Content-Length", `${body.length}`);
+        headers.set("Content-Length", `${body.length}`);
         status = 200;
-      } else if (
-        initAsRequestInit.method === "DELETE" &&
-        inputAsStr === env_DATABASE_HOST + "/" + env_AUTH_PATH
-      ) {
-        hdrs.set("Content-Type", "application/json");
+        if (initAsRequestInit.body === '{"username": "Scott Rixner"}') {
+          ok = false;
+          status = 400;
+          statusText = `Bad request: error`;
+        } else if (initAsRequestInit.body === '{"username": "Dave Johnson"}') {
+          body = "";
+          status = 400;
+          statusText = `Bad request: error`;
+        }
+        break;
+      case "DELETE":
+        headers.set("Content-Type", "application/json");
         status = 204;
-      } else if (
-        initAsRequestInit.method === "PUT" &&
-        inputAsStr === env_DATABASE_HOST + env_DATABASE_PATH
-      ) {
-        hdrs.set(`Accept`, "application/json");
-        hdrs.append(`Authorization`, `Bearer ${authToken}`);
-        hdrs.append("Content-Type", "application/json");
+        break;
+    }
+  } else if (inputAsStr === env_DATABASE_HOST + env_DATABASE_PATH) {
+    switch (initAsRequestInit.method) {
+      case "PUT":
+        headers.set(`Accept`, "application/json");
+        headers.append(`Authorization`, `Bearer ${authToken}`);
+        headers.append("Content-Type", "application/json");
         body = `{}`;
         status = 201;
-      } else if (
-        initAsRequestInit.method === "GET" &&
-        inputAsStr === env_DATABASE_HOST + env_DATABASE_PATH
-      ) {
-        hdrs.set("Content-Type", "application/json");
-        hdrs.append(`Authorization`, `Bearer ${authToken}`);
+        break;
+      case "GET":
+        headers.set("Content-Type", "application/json");
+        headers.append(`Authorization`, `Bearer ${authToken}`);
         body = `{}`;
         status = 200;
-      } else if (
-        initAsRequestInit.method === "POST" &&
-        inputAsStr === env_DATABASE_HOST + env_DATABASE_PATH
-      ) {
-        hdrs.set(`Accept`, "application/json");
-        hdrs.append(`Authorization`, `Bearer ${authToken}`);
-        hdrs.append("Content-Type", "application/json");
+        break;
+      case "POST":
+        headers.set(`Accept`, "application/json");
+        headers.append(`Authorization`, `Bearer ${authToken}`);
+        headers.append("Content-Type", "application/json");
         body = `{}`;
         status = 201;
-      } else if (
-        initAsRequestInit.method === "DELETE" &&
-        inputAsStr === env_DATABASE_HOST + env_DATABASE_PATH
-      ) {
-        hdrs.set(`Accept`, "application/json");
-        hdrs.append(`Authorization`, `Bearer ${authToken}`);
-        hdrs.append("Content-Type", "application/json");
+        break;
+      case "DELETE":
+        headers.set(`Accept`, "application/json");
+        headers.append(`Authorization`, `Bearer ${authToken}`);
+        headers.append("Content-Type", "application/json");
         status = 204;
-      } else if (
-        initAsRequestInit.method === "PATCH" &&
-        inputAsStr === env_DATABASE_HOST + env_DATABASE_PATH
-      ) {
-        hdrs.set(`Accept`, "application/json");
-        hdrs.append(`Authorization`, `Bearer ${authToken}`);
-        hdrs.append("Content-Type", "application/json");
+        break;
+      case "PATCH":
+        headers.set(`Accept`, "application/json");
+        headers.append(`Authorization`, `Bearer ${authToken}`);
+        headers.append("Content-Type", "application/json");
         body = `[{}]`;
         status = 200;
-      }
+        break;
+    }
+  }
 
-      const response: Response = {
-        ok: true,
-        status: status,
-        statusText: "OK",
-        headers: hdrs,
-        json: () => Promise.resolve(JSON.parse(body)),
-      } as Response;
-      return Promise.resolve(response);
-    }) as jest.MockedFunction<typeof global.fetch>;
+  const response: Response = {
+    ok: ok,
+    status: status,
+    statusText: statusText,
+    headers: headers,
+    json: () => Promise.resolve(JSON.parse(body)),
+  } as Response;
+  
+  return Promise.resolve(response);
 });
 
 test("1. loginNewUser", async () => {
-  console.log(
-    env_DATABASE_PATH,
-    authToken,
-    workspaceView.getSelectedWorkspace().name,
-  );
-
   model.loginNewUser("Mack Joyner", env_AUTH_PATH).then((response) => {
     console.log("response:", response);
     expect(`{"token": "test"}`);
@@ -160,12 +102,6 @@ test("1. loginNewUser", async () => {
 });
 
 test("2. logoutUser", async () => {
-  console.log(
-    env_DATABASE_PATH,
-    authToken,
-    workspaceView.getSelectedWorkspace().name,
-  );
-
   model.logoutUser(env_AUTH_PATH, authToken).then((response) => {
     console.log("response:", response);
     expect(response).toBe(204);
@@ -224,6 +160,24 @@ test("9. patchDoc", async () => {
       console.log("response:", response);
       expect(`[{}]`);
     });
+});
+
+test("10. typedFetch: !response.ok", async () => {
+  model.loginNewUser("Scott Rixner", env_AUTH_PATH)
+  .then((response) => {
+    throw new Error(response.statusText);
+  }).catch((error) => {
+    expect(error);
+  });
+});
+
+test("11. typedFetch: failed to convert database response to JSON", async () => {
+  model.loginNewUser("Dave Johnson", env_AUTH_PATH)
+  .then((response) => {
+    throw new Error(response);
+  }).catch((error) => {
+    expect(error);
+  });
 });
 
 /*

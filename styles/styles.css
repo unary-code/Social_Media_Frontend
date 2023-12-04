@@ -140,7 +140,8 @@ ul#sidebar-channels-list {
 
 .msg-inputs-plus-reply-div {
   background-color: #f0e9df;
-  height: 125px;
+  height: 120px;
+  display: table-row;
 }
 
 /*
@@ -197,13 +198,23 @@ ul#sidebar-channels-list {
 }
 */
 
+/*
 .main-page-content {
   flex: 1;
   /* overflow: auto; */
   /* margin-right: 5%; */
+  /*
   background-color: white;
   display: flex;
   flex-direction: column;
+  height: 100%;
+}
+*/
+
+.main-page-content {
+  flex: 1;
+  background-color: white;
+  display: table;
   height: 100%;
 }
 
@@ -420,8 +431,8 @@ section.msg-inputs-plus-reply-div {
   width: 100%;
   display: flex;
   flex-direction: column;
-  justify-items: space-between;
-  justify-content: space-between;
+  /* justify-items: space-between; */
+  /* justify-content: space-between; */
 }
 
 .msg-section-row-3 {
@@ -445,10 +456,23 @@ button.send-button {
 
 .container {
   background-color: #fff;
-  flex-grow: 1;
+  /* flex-grow: 1; */
   overflow: auto;
+  height: calc(100% - 120px);
+  /*
+  table-layout:fixed;
+  background-size: contain;
+  background-repeat: no-repeat;
+  */
+  /* display: table-cell; */
+  /* display: table-row; */
+  /* height: 100%; */
 }
 
 .channel-banner {
   margin-left: 20px;
+}
+
+#channel-list-button {
+  width: 50px;
 }

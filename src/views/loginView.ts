@@ -40,6 +40,10 @@ export class LoginView {
       return;
     }
 
+    loginModal.addEventListener('cancel', (event) => {
+      event.preventDefault();
+    });
+
     if (!(username instanceof HTMLInputElement)) {
       console.log("Username is not an input:", username);
       return;
@@ -158,14 +162,6 @@ export class LoginView {
 
     workspacesSettingsButton.addEventListener("click", async () => {
       slog.info("workspacesSettingsButtonListener: beginning");
-
-      // Send an event to main to refresh the workspaces and channels
-      const newRefreshEvent = new CustomEvent(
-        "refreshWorkspacesAndChannelsEvent",
-        { detail: {} },
-      );
-      document.dispatchEvent(newRefreshEvent);
-
       workspacesSettingsModal.showModal();
     });
   }

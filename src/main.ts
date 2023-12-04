@@ -73,7 +73,7 @@ export function main(): void {
       console.log("loginEvent", evt);
       model
         .loginNewUser(evt.detail.username, process.env.AUTH_PATH)
-        .then((response) => {
+        .then((response: any) => {
           // Validate response as a token string
           const valid = ajv.validate(TokenSchema, response);
           if (!valid) {
@@ -83,7 +83,6 @@ export function main(): void {
               `Internal Server Error: Could not validate user token`,
             );
           }
-
           // Update the user's authentication token
           if (response.token != undefined) {
             authToken = response.token;
@@ -110,7 +109,7 @@ export function main(): void {
       console.log("logoutEvent", evt);
       model
         .logoutUser(process.env.AUTH_PATH, authToken)
-        .then((response) => {
+        .then((response: number) => {
           // Check that the user's authentication token was destroyed.
           if (response === 204) {
             slog.info("LogoutEvent: user is successfully logged out.");
@@ -212,6 +211,7 @@ export function main(): void {
     "clearPostsEvent",
     function (evt: CustomEvent<ClearPostsEvent>) {
       console.log("clearPostsEvent", evt);
+      model.closeConnection();
       postView.clearPosts();
     },
   );
@@ -354,6 +354,7 @@ export function main(): void {
             existingChannel,
             true,
           );
+          model.closeConnection();
           postView.clearPosts();
 
           const channelBanner = document.getElementById("channel-banner");
@@ -444,8 +445,7 @@ export function main(): void {
     },
   );
 
-  // START OF ZACH'S ADDED CODE FOR THE MAIN.TS FILE
-
+  // Add a listener for DeleteWorkspaceEvents
   document.addEventListener(
     "deleteWorkspaceEvent",
     function (evt: CustomEvent<DeleteWorkspaceEvent>) {
@@ -466,22 +466,20 @@ export function main(): void {
                 " successfully deleted.",
             );
           } else if (responseCode == 401) {
-            // 401 Unauthorized "Missing or invalid bearer token"
-            // Source: from http://localhost:8318/swagger/#/Documents/putDocument
+            // User not authorized
             throw new Error(
               `An issue with authorization occurred, so it was impossible to delete the workspace with name ` +
                 evt.detail.workspaceName +
                 `.`,
             );
           } else if (responseCode == 404) {
-            // The workspace/channel did NOT already exist
+            // The workspace/channel did NOT exist
             throw new Error(
               `Workspace with the name ` +
                 evt.detail.workspaceName +
                 ` did not exist when you made an attempt to delete it.`,
             );
           } else {
-            // 400 Bad Request "string"
             // Another error occurred from the database
             throw new Error(
               `Internal Server Error: Workspace could not be deleted.`,
@@ -490,8 +488,10 @@ export function main(): void {
         })
         .then(() => {
           // Need to update the workspaceView object's list of workspaces
+          if (workspaceView.getSelectedWorkspace().name == evt.detail.workspaceName) {
+            postView.clearPosts();
+          }
           workspaceView.deleteWorkspace(evt.detail.workspaceName);
-          postView.clearPosts();
 
           const wsBanner = document.getElementById("workspace-name-info");
           const channelBanner = document.getElementById("channel-banner");
@@ -626,11 +626,8 @@ export function main(): void {
    */
   function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>): void {
     slog.info("main: handleServerUpdateEvent beginning");
-    console.log("\n\n\n");
-
     // evt.detail.JSONdata has the "doc", "meta", "path" fields.
     let data = evt.detail.JSONdata;
-    console.log("SSE EVENT evt.detail.JSONdata.path is", data.path);
 
     // Validate the event data's JSON object.
     const valid = ajv.validate(PostSchema, data);
@@ -648,8 +645,6 @@ export function main(): void {
     } else {
       postParent = "";
     }
-
-    console.log("postParent=", postParent);
 
     // Check if the updated post already exists
     let updatedPost: HTMLElement | null = document.getElementById(data.path);
@@ -686,23 +681,23 @@ export function main(): void {
         reactions: msgReactions,
       };
 
-      const dataPathAsStr = data.path as string;
-      const dataPathComponents = dataPathAsStr.split("/");
+      // const dataPathAsStr = data.path as string;
+      // const dataPathComponents = dataPathAsStr.split("/");
 
-      // http://localhost:4318/v1/group03/animalsWorkspace/channels/cats/posts/firstPost
-      const channelOfNewPost =
-        dataPathComponents[dataPathComponents.length - 3];
+      // const channelOfNewPost =
+      //   dataPathComponents[dataPathComponents.length - 3];
 
       const loggedInUser = loginView.getUsername();
       if (postParent == "") {
         // ONLY if the currently open channel is the same as the channel that the post
         // was posted in,
-        const doAppendNewPost =
-          channelOfNewPost === channelView.getCurrentChannel().name;
-        console.log("doAppendNewPost=", doAppendNewPost);
-        if (doAppendNewPost) {
-          postView.appendNewPost(newPost, undefined, undefined, loggedInUser);
-        }
+        // const doAppendNewPost =
+        //   channelOfNewPost === channelView.getCurrentChannel().name;
+        // console.log("doAppendNewPost=", doAppendNewPost);
+        // if (doAppendNewPost) {
+        //   postView.appendNewPost(newPost, undefined, undefined, loggedInUser);
+        // }
+        postView.appendNewPost(newPost, undefined, undefined, loggedInUser);
       } else {
         // Look for the reply's parent
         let parent = document.getElementById(postParent);

@@ -65,203 +65,14 @@ export type Post = {
 /* A web component to display one post reaction */
 class ReactionComponent extends HTMLElement {
   private isClicked: boolean;
-  // private clickedBy: string | null;
 
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
     this.isClicked = false;
-    // this.clickedBy = null;
-
-    // const reactionIconWithCountSection = document.createElement("button");
-    // this.reactButton = reactionIconWithCountSection;
-    // // reactionIconWithCountSection.style.color = "#0e4574";
-    // reactionIconWithCountSection.classList.add("reactionIconWithCountSectionClass");
-    // reactionIconWithCountSection.style.color = "#ff0";
-    // reactionIconWithCountSection.style.backgroundColor = "#a0f";
-    // reactionIconWithCountSection.style.borderRadius = "5px";
-    // reactionIconWithCountSection.style.marginLeft = "10px";
-    // reactionIconWithCountSection.style.marginRight = "10px";
-
-    // // reactionIconWithCountSection.style.paddingRight = "30px";
-    // reactionIconWithCountSection.style.width = "75px";
-    // reactionIconWithCountSection.style.display = "flex";
-    // reactionIconWithCountSection.style.justifyContent = "space-between";
-
-    // this.reactContainer = document.createElement("section");
-    // this.reactContainer.appendChild(reactionIconWithCountSection);
-
-    // this.shadow.appendChild(this.reactContainer);
+    
   }
 
-  // setIcons(reactionMap: Map<string, string[]>, icon: string, label: string, post: HTMLElement): void {
-  //   this.reactButton.id = label + "-button";
-  //   this.reactButton.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon><section id=${label + "-count"} class="reaction-count-section" style="color: #0e4574; background-color: #0ff">-1</section>`;
-
-  //   const reactionCountSection = this.reactContainer.querySelector("section.reaction-count-section");
-  //   if (!(reactionCountSection instanceof HTMLElement)) {
-  //     console.log("reactionCountSection is not a section:", reactionCountSection);
-  //     return;
-  //   }
-
-  //   if (reactionArray) {
-  //     reactionCountSection.textContent = reactionArray.length.toString();
-  //     reactionCountSection.innerHTML = reactionArray.length.toString();
-  //   }
-
-  //   this.reactButton.addEventListener("click", () => {
-  //     console.log("reactionToggle change EVENT");
-  //     let operation: string;
-
-  //     // Check whether the user already reacted or not
-  //     if (this.reacted) {
-  //       operation = "ArrayRemove";
-  //     } else {
-  //       operation = "ArrayAdd";
-  //     }
-  //     this.reacted = !this.reacted;
-
-  //     // Send an event to main to request a PATCH for this reaction
-  //     const newReactionEvent = new CustomEvent("sendReactionEvent", {
-  //       detail: {
-  //         path: post.id,
-  //         op: operation,
-  //         reaction: label
-  //       },
-  //     });
-  //     document.dispatchEvent(newReactionEvent);
-  //   })
-  // }
-
-  /**
-   * Creates and displays the given reaction for a post.
-   *
-   * @param reactionMap
-   * @param icon
-   * @param label
-   * @param post
-   */
-  // displayReaction is NOT CALLED ANYMORE.
-  displayReaction(
-    reactionMap: Map<string, string[]>,
-    icon: string,
-    label: string,
-    post: HTMLElement,
-  ): void {
-    if (this.shadowRoot) {
-      console.log("RUN OF displayReaction (this.shadowRoot) is true");
-
-      const reactionIconWithCountSection = document.createElement("button");
-      // reactionIconWithCountSection.style.color = "#0e4574";
-      reactionIconWithCountSection.classList.add(
-        "reactionIconWithCountSectionClass",
-      );
-      // reactionIconWithCountSection.style.color = "#ff0";
-      // reactionIconWithCountSection.style.backgroundColor = "#a0f";
-      reactionIconWithCountSection.style.backgroundColor = "#fa0";
-      reactionIconWithCountSection.style.borderRadius = "5px";
-      reactionIconWithCountSection.style.marginLeft = "10px";
-      reactionIconWithCountSection.style.marginRight = "10px";
-
-      // reactionIconWithCountSection.style.paddingRight = "30px";
-      reactionIconWithCountSection.style.width = "75px";
-      reactionIconWithCountSection.style.display = "flex";
-      reactionIconWithCountSection.style.justifyContent = "space-between";
-
-      reactionIconWithCountSection.id = label + "-button";
-
-      // visibility: hidden
-      // Got rid of "marginLeft: 21px;" for <section id=${label + "-count"}> element.
-      reactionIconWithCountSection.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon><section id=${
-        label + "-count"
-      } class="reaction-count-section" style="color: #0e4574; background-color: #0ff">-1</section>`;
-
-      /*
-      const reactionCount = document.createElement("section");
-      reactionCount.id = label + "-count";
-      reactionCount.style.marginLeft = "21px";
-      reactionCount.style.color = "#0e4574";
-      */
-
-      console.log("reactionMap=", reactionMap);
-      console.log("typeof(reactionMap)=", typeof reactionMap);
-      console.log("label=", label);
-      console.log("typeof(label)=", typeof label);
-
-      const reactionArray = reactionMap.get(label);
-
-      const reactionContainer = document.createElement("section");
-
-      /*
-      reactionContainer.appendChild(reactionToggle);
-      reactionContainer.appendChild(reactionCount);
-      */
-      reactionContainer.appendChild(reactionIconWithCountSection);
-
-      this.shadowRoot.appendChild(reactionContainer);
-
-      const reactionCountSection = reactionContainer.querySelector(
-        "section.reaction-count-section",
-      );
-      if (!(reactionCountSection instanceof HTMLElement)) {
-        console.log(
-          "reactionCountSection is not a section:",
-          reactionCountSection,
-        );
-        return;
-      }
-
-      if (reactionArray) {
-        console.log("reactionArray.length=", reactionArray.length);
-        console.log(
-          "reactionCountSection.textContent=",
-          reactionCountSection.textContent,
-        );
-        console.log(
-          "reactionCountSection.innerHTML=",
-          reactionCountSection.innerHTML,
-        );
-        reactionCountSection.textContent = reactionArray.length.toString();
-        reactionCountSection.innerHTML = reactionArray.length.toString();
-        console.log(
-          "reactionCountSection.textContent=",
-          reactionCountSection.textContent,
-        );
-        console.log(
-          "reactionCountSection.innerHTML=",
-          reactionCountSection.innerHTML,
-        );
-      }
-
-      // Handle clicks on reactions
-
-      // reactionToggle.addEventListener("change", () => {
-
-      /*
-      reactionIconWithCountSection.addEventListener("click", () => {
-        console.log("reactionToggle change EVENT");
-        let operation: string;
-
-        // NEED TO FIND A WAY TO DETERMINE IF THE USER HAS ALREADY CLICKED
-        // ON THE "SMILE" ICON OR NOT.
-        operation = "ArrayAdd";
-        
-
-        // Send an event to main to request a PATCH for this reaction
-        const newReactionEvent = new CustomEvent("sendReactionEvent", {
-          detail: {
-            path: post.id,
-            op: operation,
-            reaction: label
-          },
-        });
-        document.dispatchEvent(newReactionEvent);
-      });
-      */
-    } else {
-      throw new Error("shadowRoot does not exist");
-    }
-  }
 
   updateDisplayWithUsers(
     icon: string,
@@ -273,13 +84,6 @@ class ReactionComponent extends HTMLElement {
     console.log("RUN updateDisplayWithUsers");
     console.log("post.id=", post.id);
     if (this.shadowRoot) {
-      // ASSUME THE label is "lucide:smile", not "smile" .
-
-      // Literally, this only needs to use the usersArray.length,
-      // but does not need to use any other info from usersArray.
-
-      // creates a <button><iconify-icon><section></button> element.
-
       let reactionHasBeenMadeByLoggedInUser = false;
       for (let i = 0; i < usersArray.length; i++) {
         if (usersArray[i] === loggedInUser) {
@@ -289,12 +93,9 @@ class ReactionComponent extends HTMLElement {
       }
 
       const reactionIconWithCountButton = document.createElement("button");
-      // reactionIconWithCountButton.style.color = "#0e4574";
       reactionIconWithCountButton.classList.add(
         "reactionIconWithCountSectionClass",
       );
-      // reactionIconWithCountButton.style.color = "#ff0";
-      // reactionIconWithCountButton.style.backgroundColor = "#a0f";
 
       if (reactionHasBeenMadeByLoggedInUser) {
         reactionIconWithCountButton.style.backgroundColor = "#b80";
@@ -306,58 +107,18 @@ class ReactionComponent extends HTMLElement {
       reactionIconWithCountButton.style.marginLeft = "10px";
       reactionIconWithCountButton.style.marginRight = "10px";
 
-      // reactionIconWithCountButton.style.paddingRight = "30px";
       reactionIconWithCountButton.style.width = "75px";
       reactionIconWithCountButton.style.display = "flex";
       reactionIconWithCountButton.style.justifyContent = "space-between";
 
       reactionIconWithCountButton.id = label + "-button";
 
-      // visibility: hidden
-      // Got rid of "marginLeft: 21px;" for <section id=${label + "-count"}> element.
       reactionIconWithCountButton.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon><section id=${
         label + "-count"
       } class="reaction-count-section">-1</section>`;
 
-      // Add a event listener to listen for when the person
-      // clicks on the button for this reaction.
-      // XYZ
-
-      /*
-      reactionIconWithCountButton.addEventListener("click", async (event: MouseEvent) => {
-        console.log("CLICK ON reactionIconWithCountButton");
-        let operation: string;
-
-        // NEED TO FIND A WAY TO DETERMINE IF THE USER HAS ALREADY CLICKED
-        // ON THE "SMILE" ICON OR NOT.
-
-        operation = "ArrayAdd";
-
-        // Send an event to main to request a PATCH for this reaction
-        const newReactionEvent = new CustomEvent("sendReactionEvent", {
-          detail: {
-            path: post.id,
-            op: operation,
-            reaction: label
-          },
-        });
-        document.dispatchEvent(newReactionEvent);
-      });
-      */
-
-      /*
-      const reactionCount = document.createElement("section");
-      reactionCount.id = label + "-count";
-      reactionCount.style.marginLeft = "21px";
-      reactionCount.style.color = "#0e4574";
-      */
-
       const reactionContainer = document.createElement("section");
 
-      /*
-      reactionContainer.appendChild(reactionToggle);
-      reactionContainer.appendChild(reactionCount);
-      */
       reactionContainer.appendChild(reactionIconWithCountButton);
 
       this.shadowRoot.appendChild(reactionContainer);
@@ -396,13 +157,6 @@ class ReactionComponent extends HTMLElement {
       }
     }
   }
-
-  /*
-  // used to take post: Post as a argument
-  updateReactionCount(label: string): void {
-    this.reactButton.textContent = (parseInt(this.reactButton.innerHTML) + 1).toString();
-  }
-  */
 
   updateReactionDisplay(
     label: string,
@@ -499,9 +253,6 @@ class ReactionsDisplay extends HTMLElement {
     if (this.shadowRoot) {
       console.log("OUTER if (this.shadowRoot) is TRUE");
       console.log("reactionMap=", reactionMap);
-
-      // I want to change reactionMap from a key of "smile"
-      // to a key of the exact iconify icon string "lucide:smile"
 
       // Iterate over the map of reactions to arrays of usernames that
       // have made that reaction.
@@ -606,28 +357,13 @@ customElements.define("reactions-display", ReactionsDisplay);
 export class PostComponent extends HTMLElement {
   // Represents the post's HTML component
   private postElem!: HTMLElement;
-  // Represents the post's reply HTML element
-  // private replyElem!: HTMLElement;
-
-  // private isSelected: boolean;
 
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    // this.isSelected = false;
 
-    /*
-    // Get the post list and template for a post component
-    let postTemplate = document.querySelector("#post-template");
-    if (!(postTemplate instanceof HTMLTemplateElement)) {
-      console.log("postTemplate is not a template:", postTemplate);
-      return;
-    }
-    // Create and add a new post from the template
-    const clonedPost = postTemplate.content.cloneNode(true);
-    */
     const newPost = document.createElement("section");
-    // newPost.append(clonedPost);
+
     newPost.innerHTML = `<section class="post", id="post-card">
     <section class="messagePlusReplyIconContainer" style="display: flex; justify-items: space-between; justify-content: space-between; width: 100%">
       <section class="message", id="message-info">
@@ -641,11 +377,11 @@ export class PostComponent extends HTMLElement {
 
     // Style the new post
     this.postElem = newPost;
-    // this.postElem.style.backgroundColor = '#141';
+    
     this.postElem.style.backgroundColor = "#a0998f";
     this.postElem.style.width = "100%";
     this.postElem.style.paddingBottom = "100px";
-    // this.postElem.style.paddingRight = '100px';
+    
     this.postElem.style.borderRadius = "25px";
     this.postElem.style.padding = "20px";
 
@@ -670,16 +406,10 @@ export class PostComponent extends HTMLElement {
       return;
     }
     // Style the reply icon
-    // replyToPostIconContainerEle.style.backgroundColor = "#00f";
+    
     replyToPostIconContainerEle.style.textAlign = "right";
-    // replyToPostIconContainerEle.style.width = "100%";
+    
 
-    // replyToPostIconContainerEle.style.visibility = "hidden";
-
-    /*
-    replyToPostIconContainerEle.style.justifyItems = "end";
-    replyToPostIconContainerEle.style.justifyContent = "end";
-    */
 
     // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
     // this.postElem.style.marginRight = '50px';
@@ -953,7 +683,7 @@ export class PostView {
     this.postToReplyToPath = "";
     this.postToReplyToId = "";
 
-    this.replyToInfo.innerHTML = `Reply to `;
+    this.replyToInfo.innerHTML = `REPLY TO`;
     this.replyToInfo.style.visibility = "hidden";
 
     this.closeReplyIcon.style.visibility = "hidden";
@@ -1256,7 +986,7 @@ export class PostView {
 
     // Clear the post list.
     this.postList.innerHTML = "";
-    this.replyToInfo.textContent = "";
+    this.replyToInfo.textContent = "REPLY TO";
 
     this.postToReplyToPath = "";
     this.postToReplyToId = "";

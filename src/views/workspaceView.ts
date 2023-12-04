@@ -61,67 +61,13 @@ export class WorkspaceView {
   private currWorkspaces: Workspace[] = [];
   // The currently selected workspace
   private selectedWorkspace: Workspace = { name: "", channels: [] };
-  // The workspace dropdown list HTML element
-  // private workspacesDropdown!: HTMLSelectElement;
 
   // The workspace settings modal HTML element
   // This modal allows the person to delete or create workspaces
   private workspacesSettingsModal!: HTMLDialogElement;
 
   constructor() {
-    /*
-        // Get the workspace dropdown list
-        let workspacesDropdownElem = document.getElementById(
-            "workspaces-dropdown",
-        );
-
-        // Confirm its type
-        if (!(workspacesDropdownElem instanceof HTMLSelectElement)) {
-            console.log(
-                "WorkspacesDropdown is not a select element!",
-                workspacesDropdownElem,
-            );
-            return;
-        }
-
-        this.workspacesDropdown = <HTMLSelectElement>workspacesDropdownElem;
-
-        // Handle changes on the workspace dropdown list
-        this.workspacesDropdown.addEventListener("change", async () => {
-            slog.info("workspaceView: workspacesDropdownListener beginning");
-            let selectedWorkspace =
-                this.workspacesDropdown.options[this.workspacesDropdown.selectedIndex];
-            // Find the selected workspace object
-            for (let workspace of this.currWorkspaces) {
-                if (workspace.name == selectedWorkspace.text) {
-                    console.log(
-                        "Found the selected workspace:",
-                        selectedWorkspace.text,
-                    );
-
-                    // Update selected workspace
-                    this.selectedWorkspace = workspace;
-
-                    // Update displayed channels after selecting a workspace.
-                    slog.info("workspaceView: workspacesDropdownListener: updating channels and posts");
-                    const newUpdateChannelsEvent = new CustomEvent("updateChannelsEvent", {
-                        detail: { currWorkspace: workspace },
-                    });
-                    document.dispatchEvent(newUpdateChannelsEvent);
-
-                    // Clear the currently displayed channel name and posts
-                    const newClearChannelBannerEvent = new CustomEvent("clearChannelBannerEvent", {});
-                    const newClearPostsEvent = new CustomEvent("clearPostsEvent", {});
-                    document.dispatchEvent(newClearChannelBannerEvent);
-                    document.dispatchEvent(newClearPostsEvent);
-                    break;
-                }
-            }
-        });
-        */
-
-    // START OF ZACH'S added CODE
-
+    
     const workspacesSettingsModalElem = document.getElementById(
       "workspacesSettingsModal",
     );
@@ -157,8 +103,6 @@ export class WorkspaceView {
 
       this.workspacesSettingsModal.close();
     });
-
-    // END OF ZACH'S added CODE
 
     // Get the add workspace button and input
 
@@ -223,7 +167,6 @@ export class WorkspaceView {
     // Empty out the workspace dropdown list
     this.currWorkspaces = [];
     this.selectedWorkspace = { name: "", channels: [] };
-    // this.workspacesDropdown.innerHTML = "";
 
     // Empty out the Workspaces Settings Modal
     // Specifically, remove all child HTML elements of the workspaces settings modal.
@@ -241,15 +184,7 @@ export class WorkspaceView {
     }
     workspacesSettingsListOfWorkspacesElem.innerHTML = "";
 
-    // Create and add a default option
-    let defaultOption = document.createElement("option");
-    defaultOption.text = "Select a Workspace";
-    defaultOption.selected = true;
-    defaultOption.disabled = true;
-    defaultOption.hidden = true;
-    // this.workspacesDropdown.add(defaultOption);
-
-    // Update the workspace dropdown list UI
+    // Update the workspace modal list UI
     allWorkspaces.forEach((workspace) => {
       this.addNewWorkspace(workspace);
       this.addNewWorkspaceToModal(workspace);
@@ -267,7 +202,6 @@ export class WorkspaceView {
     // Add the new workspace to the UI
     let newOption = document.createElement("option");
     newOption.text = newWorkspace.name;
-    // this.workspacesDropdown.add(newOption);
   }
 
   /**
@@ -350,14 +284,6 @@ export class WorkspaceView {
     workspaceNameAndOpenArrowContainerElem.addEventListener(
       "mouseenter",
       function (event: MouseEvent) {
-        /*
-            if (event.target != null) {
-                event.target.style.backgroundColor = "blue";
-            }
-            */
-
-        // this.style.backgroundColor = "blue";
-        // "#f8f8f8"
         this.style.backgroundColor = "#e0e0e0";
 
         const rightArrowIconElement = this.querySelector(
@@ -386,23 +312,12 @@ export class WorkspaceView {
           "rightArrowIconElement=",
           rightArrowIconElement.style.display,
         );
-
-        // rightArrowIconElement.removeAttribute("hidden");
-
-        // emojione:right-arrow
       },
     );
 
     workspaceNameAndOpenArrowContainerElem.addEventListener(
       "mouseleave",
       function (event: MouseEvent) {
-        /*
-            if (event.target != null) {
-                event.target.style.backgroundColor = "blue";
-            }
-            */
-
-        // this.style.backgroundColor = "red";
         this.style.backgroundColor = "transparent";
 
         const rightArrowIconElement = this.querySelector(
@@ -417,8 +332,6 @@ export class WorkspaceView {
         }
 
         rightArrowIconElement.style.display = "none";
-
-        // rightArrowIconElement.setAttribute("hidden", "hidden");
       },
     );
 
@@ -428,12 +341,6 @@ export class WorkspaceView {
         slog.info(
           "workspaceView: workspaceNameAndOpenArrowContainerElem Click Listener beginning",
         );
-
-        /*
-            let selectedWorkspace =
-                this.workspacesDropdown.options[this.workspacesDropdown.selectedIndex];
-                */
-        // Find the selected workspace object
 
         console.log("Found the selected workspace:", newWorkspace.name);
 
@@ -470,7 +377,6 @@ export class WorkspaceView {
         const newClearPostsEvent = new CustomEvent("clearPostsEvent", {});
         document.dispatchEvent(newClearChannelBannerEvent);
         document.dispatchEvent(newClearPostsEvent);
-        // break;
 
         this.workspacesSettingsModal.close();
         console.log("CALL ON close() for this.workspacesSettingsModal");

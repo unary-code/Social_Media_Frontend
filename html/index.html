@@ -11,7 +11,7 @@
   </head>
 
   <body>
-    <dialog modal id="login-modal">
+    <dialog modal id="login-modal" data-backdrop="static" data-keyboard="false" keyboard="false">
       <section class="modal-content login-modal-content">
         <h1>Login</h1>
         <form>
@@ -104,15 +104,14 @@
                 class="reply-to-info"
                 id="reply-to-info"
                 style="visibility: hidden"
-              >
-                REPLY TO
+              >REPLY TO
               </p>
               <iconify-icon
                 icon="ph:x-circle-bold"
                 aria-label="close"
                 id="stop-reply-icon"
                 class="stop-reply-icon"
-                style="font-size: 46px; visibility: hidden"
+                style="font-size: 26px; visibility: hidden; margin-left: 10px;"
               ></iconify-icon>
             </section>
 
@@ -162,19 +161,23 @@
                 </button>
               </section>
             </section>
+
+
+            <section class="msg-section-row-3">
+              <textarea
+                class="msg-input"
+                name="message"
+                placeholder="Type message here..."
+                id="message"
+              ></textarea>
+              <button class="send-button" name="send-button" id="send-button">
+                Post
+              </button>
+            </section>
+
           </section>
 
-          <section class="msg-section-row-3">
-            <textarea
-              class="msg-input"
-              name="message"
-              placeholder="Type message here..."
-              id="message"
-            ></textarea>
-            <button class="send-button" name="send-button" id="send-button">
-              Post
-            </button>
-          </section>
+          
         </section>
       </section>
     </section>

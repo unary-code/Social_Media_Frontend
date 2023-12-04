@@ -41,7 +41,17 @@ declare global {
  *                 or the response is not valid JSON
  */
 function typedFetch<T>(url: string, options?: RequestInit): Promise<T> {
-  return fetch(url, options).then((response: Response) => {
+  // 5 second time out to prevent an infinite request
+  const timeout = 5000;
+
+  // Abort the fetch after 5 seconds
+  const opts = options || {};
+  const controller = new AbortController();
+  opts.signal = controller.signal;
+  setTimeout(() => { controller.abort(); }, timeout);
+
+  return fetch(url, options)
+  .then((response: Response) => {
     slog.info("typedFetch returned. Processing response");
 
     if (!response.ok) {
@@ -49,7 +59,7 @@ function typedFetch<T>(url: string, options?: RequestInit): Promise<T> {
       throw new Error(response.statusText);
     }
 
-    // Return decoded JSON
+    // Return encoded JSON
     try {
       return response.json() as Promise<T>;
     } catch (error) {

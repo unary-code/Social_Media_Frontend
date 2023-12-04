@@ -65,6 +65,11 @@ class ChannelComponent extends HTMLElement {
     // Create a button for the channel.
     this.chanButton = document.createElement("button");
     this.chanButton.id = "channel-list-button";
+    this.chanButton.style.width = "130px";
+    this.chanButton.style.whiteSpace = "normal";
+    this.chanButton.style.wordWrap = "break-word";
+    this.chanButton.style.textOverflow = "wrap";
+
 
     // Create a button to delete the channel.
     console.log("RIGHT BEFORE I CREATE A chanDeleteButton");
@@ -95,22 +100,6 @@ class ChannelComponent extends HTMLElement {
     this.shadow.append(this.listItem);
   }
 
-  // connectedCallback(): void {
-  //     // Add a listener for the button created.
-  //     this.chanButton.addEventListener("click", () => {
-  //         // // Display the channel's name on the main page.
-  //         // this.channelBanner.textContent = newChannel.name;
-  //         // this.channelBanner.style.fontSize = "20px";
-  //         // this.channelBanner.style.fontWeight = "bold";
-
-  //         // Send a getPosts event to main, which displays the channel's posts.
-  //         const newPostsEvent = new CustomEvent("getPostsEvent", {
-  //             detail: {},
-  //         });
-  //         document.dispatchEvent(newPostsEvent);
-  //     });
-  // }
-
   /**
    * Sets the name of the channel button.
    *
@@ -119,24 +108,6 @@ class ChannelComponent extends HTMLElement {
   set buttonName(channelName: string) {
     this.chanButton.textContent = channelName;
   }
-
-  // /**
-  //  * Sets the name of the currently selected channel.
-  //  *
-  //  * @param channelName the name of the selected channel
-  //  */
-  // set currChannelName(channelName: string) {
-  //     this.currChannel.name = channelName;
-  // }
-
-  // /**
-  //  * Sets the posts of the currently selected channel.
-  //  *
-  //  * @param channelPosts the posts of the selected channel
-  //  */
-  // set currChannelPosts(channelPosts: Post[]) {
-  //     this.currChannel.posts = channelPosts;
-  // }
 }
 
 customElements.define("channel-component", ChannelComponent);
@@ -285,12 +256,6 @@ export class ChannelView {
 
     // Add a listener for the button created.
     button.addEventListener("click", () => {
-      // if (!(this.currChannel.name === newChannel.name)) {
-      // Need to de-select any post from the old channel this.currChannel.name .
-      // }
-
-      // const oldChannelName = this.currChannel.name;
-
       // New selected channel
       this.currChannel = { name: newChannel.name, posts: newChannel.posts };
 
@@ -302,14 +267,10 @@ export class ChannelView {
       // Send a getPosts event to main, which displays the channel's posts.
       const newPostsEvent = new CustomEvent("getPostsEvent", {
         detail: {},
-        // detail: {oldChannel: oldChannelName}
       });
 
       document.dispatchEvent(newPostsEvent);
     });
-
-    // Add the new channel to the list of channels.
-    // this.channelsList.appendChild(wsChannel);
 
     const labelForCreateChannel = this.channelsList.querySelector(
       "#labelElementForCreateChannel",
