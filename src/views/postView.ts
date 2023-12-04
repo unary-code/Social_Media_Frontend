@@ -26,11 +26,6 @@ export type DisplayNewReplyEvent = {
   reply: Post;
 };
 
-// Event to store a pending reply waiting for its parent
-export type PendingReplyEvent = {
-  reply: Post;
-};
-
 // Event for when the user clicks the "reply icon" of a post,
 // which means that we want to select that post.
 export type SelectPostEvent = {
@@ -44,7 +39,6 @@ declare global {
     updateReactionEvent: CustomEvent<UpdateReactionEvent>;
     sendReactionEvent: CustomEvent<SendReactionEvent>;
     displayNewReplyEvent: CustomEvent<DisplayNewReplyEvent>;
-    pendingReplyEvent: CustomEvent<PendingReplyEvent>;
   }
 }
 
@@ -64,15 +58,14 @@ export type Post = {
 
 /* A web component to display one post reaction */
 class ReactionComponent extends HTMLElement {
+  // Represents whether a reaction has been clicked by the current user.
   private isClicked: boolean;
 
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
     this.isClicked = false;
-    
   }
-
 
   updateDisplayWithUsers(
     icon: string,
@@ -163,7 +156,6 @@ class ReactionComponent extends HTMLElement {
     usersArray: string[],
     updateReactionsIsByLoggedInUser: boolean,
     isInitialization: boolean,
-    userWhoClicked: string,
   ) {
     console.log(
       "RUN updateReactionDisplay: label=",
@@ -218,7 +210,7 @@ class ReactionComponent extends HTMLElement {
           // this.clickedBy = null;
           reactButton.style.backgroundColor = "#fa0";
         }
-      } // END OF if (!isInitialization && updateReactionsIsByLoggedInUser)
+      }
     }
   }
 
@@ -251,13 +243,8 @@ class ReactionsDisplay extends HTMLElement {
     console.log("RUN updateDisplayWithReactionMap");
     console.log("reactionMap=", reactionMap);
     if (this.shadowRoot) {
-      console.log("OUTER if (this.shadowRoot) is TRUE");
-      console.log("reactionMap=", reactionMap);
-
       // Iterate over the map of reactions to arrays of usernames that
       // have made that reaction.
-
-      console.log("REACTIONMAP BEFORE ITERATION:", reactionMap);
       const reactionMapAsMap = new Map<string, string[]>(reactionMap);
       const allReactions = ["smile", "frown", "like", "celebrate"];
       for (let reaction of allReactions) {
@@ -287,7 +274,6 @@ class ReactionsDisplay extends HTMLElement {
             value,
             false,
             true,
-            loggedInUser,
           );
 
           if (this.shadowRoot) {
@@ -337,7 +323,6 @@ class ReactionsDisplay extends HTMLElement {
             value,
             updateReactionsIsByLoggedInUser,
             false,
-            userWhoClicked,
           );
         }
       }
@@ -364,17 +349,6 @@ export class PostComponent extends HTMLElement {
 
     const newPost = document.createElement("section");
 
-    newPost.innerHTML = `<section class="post", id="post-card">
-    <section class="messagePlusReplyIconContainer" style="display: flex; justify-items: space-between; justify-content: space-between; width: 100%">
-      <section class="message", id="message-info">
-        User - Time
-      </section>
-      <section class="replyToPostIconContainer"><iconify-icon icon="fa-solid:reply" aria-label="close" style="font-size: 40px;"></iconify-icon>
-      </section>
-    </section>
-    <section class="message", id="message-content"></section>
-  </section>`;
-
     // Style the new post
     this.postElem = newPost;
     
@@ -394,7 +368,6 @@ export class PostComponent extends HTMLElement {
     postSectionEle.style.width = "100%";
 
     // Get the reply icon inside the component
-    // const replyToPostIconContainerEle = newPost.querySelector(".replyToPostIconContainer");
     const replyToPostIconContainerEle = this.postElem.querySelector(
       ".replyToPostIconContainer",
     );
@@ -405,15 +378,10 @@ export class PostComponent extends HTMLElement {
       );
       return;
     }
+
     // Style the reply icon
-    
     replyToPostIconContainerEle.style.textAlign = "right";
     
-
-
-    // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
-    // this.postElem.style.marginRight = '50px';
-
     // Create the section for the post's reactions and style it.
     const msgReactions = document.createElement("reaction-component");
     msgReactions.style.display = "flex";
@@ -432,9 +400,6 @@ export class PostComponent extends HTMLElement {
   }
 
   connectedCallback(): void {
-    // Get the reply icon for this post.
-    // let replyToPostIconContainer = this.replyElem;
-
     // I moved this.postElem event listeners for "mouseenter" and "mouseleave" from
     // here to a method of PostComponent.
 
@@ -459,7 +424,7 @@ export class PostComponent extends HTMLElement {
         evt.detail.userWhoClicked,
       );
     }) as EventListener);
-  } // END of connectedCallback() method.
+  }
 
   /**
    * Sets the message's reactions.
@@ -506,15 +471,6 @@ export class PostComponent extends HTMLElement {
       return;
     }
 
-    /*
-    const smileButton = cardSection.querySelector("button#lucide:smile-button");
-    if (!(smileButton instanceof HTMLButtonElement)) {
-      console.log("smileButton is not an HTML Button element:", smileButton);
-      return;
-    }
-    smileButton.
-    */
-
     console.log("RIGHT BEFORE I append msgReactions to cardSection");
     console.log("appendReactionsToDOM=", appendReactionsToDOM);
     if (appendReactionsToDOM) {
@@ -525,12 +481,6 @@ export class PostComponent extends HTMLElement {
   getPostElem() {
     return this.postElem;
   }
-
-  /*
-    setIsSelected(newIsSelected: boolean) {
-      this.isSelected = newIsSelected;
-    }
-    */
 }
 
 customElements.define("reaction-component", ReactionComponent);
@@ -552,12 +502,14 @@ export class PostView {
   private postList!: HTMLOListElement;
   // The list of current top-level posts displayed
   private posts: Post[] = [];
+
   /* 
   The Map of undisplayed replies waiting for their parents.
   Keys are parents and their values are the replies dependent on them
   */
   private pendingReplies: Map<string, Post[]> = new Map<string, Post[]>();
 
+  // A boolean indicating if a reply post is selected.
   private aPostIsSelected: boolean = false;
 
   constructor() {
@@ -623,39 +575,18 @@ export class PostView {
       const buttonSound = new ButtonSound();
       buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1313.mp3");
 
-      /*
-      this.postToReplyToPath = "";
-      this.postToReplyToId = "";
-      this.aPostIsSelected = false;
-
-      this.replyToInfo.textContent = "";
-      */
-
       this.updateWhenUnselectPost();
 
       msgInput.value = "";
     });
-
-    document.addEventListener(
-      "pendingReplyEvent",
-      (evt: CustomEvent<PendingReplyEvent>) => {
-        // Add the reply and its parent to the pending map
-        let parentsReplies = this.pendingReplies.get(evt.detail.reply.parent);
-        if (parentsReplies == undefined) {
-          this.pendingReplies.set(evt.detail.reply.parent, [evt.detail.reply]);
-        } else {
-          parentsReplies.push(evt.detail.reply);
-        }
-      },
-    );
   }
 
-  /*
-  update both the visual display (the UI webpage)
-  and the PostView object's data fields.
-  */
-  updateWhenUnselectPost() {
-    console.log("this.postToReplyToId=", this.postToReplyToId);
+  /**
+   * Updates the UI when a post is no longer being replied to.
+   * Unhighlights the reply target and updates the "Reply to" text.
+   */
+  updateWhenUnselectPost(): void {
+    slog.info("postView: updateWhenUnselectPost() beginning");
     const selectedPostLIEle = document.getElementById(this.postToReplyToId);
     if (!(selectedPostLIEle instanceof HTMLLIElement)) {
       console.log(
@@ -687,14 +618,8 @@ export class PostView {
     this.replyToInfo.style.visibility = "hidden";
 
     this.closeReplyIcon.style.visibility = "hidden";
-    // this.closeReplyIcon.style.display = "none";
 
-    // this.setAPostIsSelected(false);
     this.aPostIsSelected = false;
-  }
-
-  setAPostIsSelected(newAPostIsSelected: boolean) {
-    this.aPostIsSelected = newAPostIsSelected;
   }
 
   /**
@@ -758,16 +683,11 @@ export class PostView {
         this.replyToInfo.style.visibility = "visible";
 
         this.closeReplyIcon.style.visibility = "visible";
-        // this.closeReplyIcon.style.display = "";
 
         this.aPostIsSelected = true;
 
-        // XYZ
-        // newPost.setIsSelected(true);
         newPost.getPostElem().style.backgroundColor = "#d0c9bf";
         newPost.getPostElem().style.border = "5px solid #a33";
-
-        // this. style.backgroundColor = "#d0c9bf";
       }
     });
 
@@ -805,8 +725,6 @@ export class PostView {
           console.log("MOUSEENTER ON postElem element.");
           newPost.getPostElem().style.backgroundColor = "#d0c9bf";
         }
-        // replyToPostIconContainerEle.removeAttribute("hidden");
-        // replyToPostIconContainer.style.visibility = "visible";
       });
 
     newPost
@@ -817,9 +735,6 @@ export class PostView {
         if (!this.aPostIsSelected) {
           newPost.getPostElem().style.backgroundColor = "#a0998f";
         }
-
-        // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
-        // replyToPostIconContainer.style.visibility = "hidden";
       });
 
     // for each reaction button, I need to add a listener for when you click that reaction button.
@@ -859,8 +774,7 @@ export class PostView {
           );
           return;
         }
-        // curReactionComponent.
-        // Question: Should I CHANGE from curReactionComponent.addEventListener to reactionButton.addEventListener ???
+
         curReactionComponent.addEventListener(
           "click",
           async (event: MouseEvent) => {
@@ -975,6 +889,20 @@ export class PostView {
         });
         newPostLiElem.dispatchEvent(newReplyEvent);
       }
+    }
+  }
+
+  /**
+   * Adds a pending reply to wait on its parent to be displayed.
+   * @param reply The current reply's data to be shown in the future.
+   */
+  addPendingReply(reply: Post): void {
+    // Add the reply and its parent to the pending map
+    let parentsReplies = this.pendingReplies.get(reply.parent);
+    if (parentsReplies == undefined) {
+      this.pendingReplies.set(reply.parent, [reply]);
+    } else {
+      parentsReplies.push(reply);
     }
   }
 

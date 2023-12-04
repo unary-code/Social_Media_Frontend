@@ -97,7 +97,12 @@ export function main(): void {
         })
         .catch((error: Error) => {
           console.log(error.message);
-          pageView.displayError(error.message);
+          // Could not fetch from the given database
+          if (error.message == "Failed to fetch") {
+            pageView.displayError("Could not connect to the database");
+          } else {
+            pageView.displayError(error.message);
+          }
         });
     },
   );
@@ -333,10 +338,6 @@ export function main(): void {
           }
         })
         .then(() => {
-          // responseCode must be successful here because
-          // if responseCode was not successful, then
-          // it would call the 'catch' clause and not this 'then' clause
-
           let currWorkspace = workspaceView.getSelectedWorkspace();
           if (currWorkspace.name == "") {
             pageView.displayError(
@@ -487,10 +488,12 @@ export function main(): void {
           }
         })
         .then(() => {
-          // Need to update the workspaceView object's list of workspaces
+          // Clear the posts and close the SSE connection if the current workspace was deleted
           if (workspaceView.getSelectedWorkspace().name == evt.detail.workspaceName) {
+            model.closeConnection();
             postView.clearPosts();
           }
+          // Need to update the workspaceView object's list of workspaces
           workspaceView.deleteWorkspace(evt.detail.workspaceName);
 
           const wsBanner = document.getElementById("workspace-name-info");
@@ -609,8 +612,9 @@ export function main(): void {
           );
           workspaceView.updateWorkspaces(allWorkspaces);
           channelView.clearChannels();
+          model.closeConnection();
           postView.clearPosts();
-        } // END OF for (let workspace of result) {
+        }
       })
       .catch((error: Error) => {
         console.log(error.message);
@@ -669,7 +673,7 @@ export function main(): void {
         }
       }
 
-      // Create a new reply
+      // Create a new post
       let newPost: Post = {
         path: data.path,
         msgContent: data.doc.msg,
@@ -681,22 +685,8 @@ export function main(): void {
         reactions: msgReactions,
       };
 
-      // const dataPathAsStr = data.path as string;
-      // const dataPathComponents = dataPathAsStr.split("/");
-
-      // const channelOfNewPost =
-      //   dataPathComponents[dataPathComponents.length - 3];
-
       const loggedInUser = loginView.getUsername();
       if (postParent == "") {
-        // ONLY if the currently open channel is the same as the channel that the post
-        // was posted in,
-        // const doAppendNewPost =
-        //   channelOfNewPost === channelView.getCurrentChannel().name;
-        // console.log("doAppendNewPost=", doAppendNewPost);
-        // if (doAppendNewPost) {
-        //   postView.appendNewPost(newPost, undefined, undefined, loggedInUser);
-        // }
         postView.appendNewPost(newPost, undefined, undefined, loggedInUser);
       } else {
         // Look for the reply's parent
@@ -709,10 +699,7 @@ export function main(): void {
             " does not exist yet.",
           );
           // Store the reply to display once its parent is displayed
-          const newPendingReply = new CustomEvent("pendingReplyEvent", {
-            detail: { reply: newPost },
-          });
-          document.dispatchEvent(newPendingReply);
+          postView.addPendingReply(newPost);
         } else {
           // Parent exists, display new reply under it
           const newReplyEvent = new CustomEvent("displayNewReplyEvent", {

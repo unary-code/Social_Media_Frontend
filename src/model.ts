@@ -32,7 +32,7 @@ declare global {
 /**
  * Wrapper around fetch to return a Promise that resolves to the desired
  * type. This function does not validate whether the response actually
- * conforms to that type.
+ * conforms to that type. Will time out after 5 seconds if the fetch does not return.
  *
  * @param url      url to fetch from
  * @param options  fetch options
@@ -59,7 +59,7 @@ function typedFetch<T>(url: string, options?: RequestInit): Promise<T> {
       throw new Error(response.statusText);
     }
 
-    // Return encoded JSON
+    // Return JSON
     try {
       return response.json() as Promise<T>;
     } catch (error) {
