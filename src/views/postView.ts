@@ -18,7 +18,6 @@ export type SendReactionEvent = {
 export type UpdateReactionEvent = {
   reactions: Map<string, string[]>;
   updateReactionsIsByLoggedInUser: boolean;
-  userWhoClicked: string;
 };
 
 // Event to display a new user's reply.
@@ -56,26 +55,23 @@ export type Post = {
   reactions: Map<string, string[]>;
 };
 
-/* A web component to display one post reaction */
+/* A web component to display a single reaction */
 class ReactionComponent extends HTMLElement {
   // Represents whether a reaction has been clicked by the current user.
-  private isClicked: boolean;
+  private isClicked: boolean = false;
 
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.isClicked = false;
   }
 
   updateDisplayWithUsers(
     icon: string,
     label: string,
     usersArray: string[],
-    post: HTMLElement,
     loggedInUser: string,
   ) {
-    console.log("RUN updateDisplayWithUsers");
-    console.log("post.id=", post.id);
+    slog.info("ReactionComponent: updateDisplayWithUsers beginning");
     if (this.shadowRoot) {
       let reactionHasBeenMadeByLoggedInUser = false;
       for (let i = 0; i < usersArray.length; i++) {
@@ -124,29 +120,12 @@ class ReactionComponent extends HTMLElement {
           "reactionCountSection is not a section:",
           reactionCountSection,
         );
-        return;
+        throw new Error(`ReactionComponent: could not find reactionCountSection!`);
       }
 
       if (usersArray) {
-        console.log("reactionArray.length=", usersArray.length);
-        console.log(
-          "reactionCountSection.textContent=",
-          reactionCountSection.textContent,
-        );
-        console.log(
-          "reactionCountSection.innerHTML=",
-          reactionCountSection.innerHTML,
-        );
         reactionCountSection.textContent = usersArray.length.toString();
         reactionCountSection.innerHTML = usersArray.length.toString();
-        console.log(
-          "reactionCountSection.textContent=",
-          reactionCountSection.textContent,
-        );
-        console.log(
-          "reactionCountSection.innerHTML=",
-          reactionCountSection.innerHTML,
-        );
       }
     }
   }
@@ -240,8 +219,7 @@ class ReactionsDisplay extends HTMLElement {
     postElement: HTMLElement,
     loggedInUser: string,
   ) {
-    console.log("RUN updateDisplayWithReactionMap");
-    console.log("reactionMap=", reactionMap);
+    slog.info("ReactionsDisplay: updateDisplayWithReactionMap beginning");
     if (this.shadowRoot) {
       // Iterate over the map of reactions to arrays of usernames that
       // have made that reaction.
@@ -266,7 +244,6 @@ class ReactionsDisplay extends HTMLElement {
             curIcon,
             reaction,
             value,
-            postElement,
             loggedInUser,
           );
           newReactionComponent.updateReactionDisplay(
@@ -277,9 +254,6 @@ class ReactionsDisplay extends HTMLElement {
           );
 
           if (this.shadowRoot) {
-            console.log(
-              "if (this.shadowRoot) is TRUE, so appending newReactionComponent to ReactionsDisplay's shadowRoot",
-            );
             this.shadowRoot.appendChild(newReactionComponent);
           }
         }
@@ -290,7 +264,6 @@ class ReactionsDisplay extends HTMLElement {
   updateReactionsDisplay(
     newReactions: Map<string, string[]>,
     updateReactionsIsByLoggedInUser: boolean,
-    userWhoClicked: string,
   ) {
     console.log("newReactions=", newReactions);
     const newReactionsAsMap = new Map<string, string[]>(
@@ -347,7 +320,16 @@ export class PostComponent extends HTMLElement {
     super();
     this.attachShadow({ mode: "open" });
 
+    // Get the post list and template for a post component
+    let postTemplate = document.querySelector("#post-template");
+    if (!(postTemplate instanceof HTMLTemplateElement)) {
+      console.log("postTemplate is not a template:", postTemplate);
+      throw new Error(`PostComponent: could not find a post's template!`);
+    }
+    // Create and add a new post from the template
+    const clonedPost = postTemplate.content.cloneNode(true);
     const newPost = document.createElement("section");
+    newPost.append(clonedPost);
 
     // Style the new post
     this.postElem = newPost;
@@ -400,20 +382,11 @@ export class PostComponent extends HTMLElement {
   }
 
   connectedCallback(): void {
-    // I moved this.postElem event listeners for "mouseenter" and "mouseleave" from
-    // here to a method of PostComponent.
-
     // Handle new reactions and update this reaction counter
     this.postElem.addEventListener("updateReactionEvent", ((
       evt: CustomEvent<UpdateReactionEvent>,
     ) => {
-      console.log("UPDATE REACTION EVENT");
-      slog.info("postView: UpdateReactionEvent Listener beginning");
-      // this.setReactions(evt.detail.reactions, false);
-
-      console.log("evt.detail.reactions=", evt.detail.reactions);
-
-      console.log("typeof(evt.detail.reactions)=", typeof evt.detail.reactions);
+      slog.info("PostComponent connectedCallback(): UpdateReactionEvent Listener beginning");
 
       const reactionsDisplayEle = this.postElem.querySelector(
         "reactions-display",
@@ -421,7 +394,6 @@ export class PostComponent extends HTMLElement {
       reactionsDisplayEle.updateReactionsDisplay(
         evt.detail.reactions,
         evt.detail.updateReactionsIsByLoggedInUser,
-        evt.detail.userWhoClicked,
       );
     }) as EventListener);
   }
@@ -435,8 +407,7 @@ export class PostComponent extends HTMLElement {
     appendReactionsToDOM: boolean,
     loggedInUser: string,
   ) {
-    console.log("RUN setReactions");
-    console.log("reactionMap=", reactionMap);
+    slog.info("PostComponent: setReactions beginning");
 
     // Create the section for the post's reactions.
     const msgReactions = document.createElement(
@@ -445,7 +416,7 @@ export class PostComponent extends HTMLElement {
     msgReactions.style.display = "flex";
     msgReactions.style.flexDirection = "row";
     msgReactions.style.alignItems = "center";
-    // if (!(msgReactions instanceof ReactionComponent)) {
+
     if (!(msgReactions instanceof ReactionsDisplay)) {
       console.log("No reactions-display element");
     } else {
@@ -454,13 +425,6 @@ export class PostComponent extends HTMLElement {
         this.postElem,
         loggedInUser,
       );
-      // msgReactions.updateReactionsDisplay(reactionMap, true);
-      /*
-      msgReactions.displayReaction(reactionMap, "lucide:smile", "smile", this.postElem);
-      msgReactions.displayReaction(reactionMap, "lucide:frown", "frown", this.postElem);
-      msgReactions.displayReaction(reactionMap, "lucide:thumbs-up", "like", this.postElem);
-      msgReactions.displayReaction(reactionMap, "lucide:party-popper", "celebrate", this.postElem);
-      */
     }
 
     // Add the reactions to the card
@@ -468,11 +432,9 @@ export class PostComponent extends HTMLElement {
 
     if (!(cardSection instanceof HTMLElement)) {
       console.log("cardSection is not an HTML element:", cardSection);
-      return;
+      throw new Error(`Post Component: could not find cardSection!`);
     }
 
-    console.log("RIGHT BEFORE I append msgReactions to cardSection");
-    console.log("appendReactionsToDOM=", appendReactionsToDOM);
     if (appendReactionsToDOM) {
       cardSection.append(msgReactions);
     }
@@ -520,19 +482,19 @@ export class PostView {
     // Check their types
     if (!(msgInput instanceof HTMLTextAreaElement)) {
       slog.info("msgInput is not a textarea element");
-      throw new Error(`postView: Could not find the message input`);
+      throw new Error(`postView: Could not find the message input!`);
     }
 
     if (!(msgSend instanceof HTMLButtonElement)) {
       slog.info("msgSend is not an button element");
-      throw new Error(`postView: Could not find the message send button`);
+      throw new Error(`postView: Could not find the message send button!`);
     }
 
     // Get the replying to info container
     const replyToInfo = document.getElementById("reply-to-info");
     if (!(replyToInfo instanceof HTMLParagraphElement)) {
       console.log("replyToInfoDiv is not a Paragraph element:", replyToInfo);
-      throw new Error(`postView: Could not find the reply to info text`);
+      throw new Error(`postView: Could not find the reply to info text!`);
     }
     this.replyToInfo = replyToInfo;
     this.replyToInfo.style.display = "inline";
@@ -542,7 +504,7 @@ export class PostView {
     if (!(closeReplyIconEle instanceof HTMLElement)) {
       console.log("closeReplyIconEle is not a element:", closeReplyIconEle);
       throw new Error(
-        `postView: Could not find the button that closes a reply`,
+        `postView: Could not find the button that closes a reply!`,
       );
     }
     this.closeReplyIcon = closeReplyIconEle;
@@ -554,7 +516,7 @@ export class PostView {
     const postList = document.getElementById("comment-container");
     if (!(postList instanceof HTMLOListElement)) {
       console.log("postList is not an HTMLOListElement:", postList);
-      throw new Error(`postView: Could not find the list of all posts`);
+      throw new Error(`postView: Could not find the list of all posts!`);
     }
     this.postList = postList;
 
@@ -635,14 +597,14 @@ export class PostView {
     const newPost = document.createElement("post-component");
     if (!(newPost instanceof PostComponent)) {
       slog.info("Could not create a post-component");
-      throw new Error(`displayNewPost(): Could not create a PostComponent`);
+      throw new Error(`displayNewPost(): Could not create a PostComponent!`);
     }
 
     // Get the new post component's shadow root
     const postShadow = newPost.shadowRoot;
     if (!(postShadow instanceof ShadowRoot)) {
       slog.info("displayNewPost(): newPost does not have a shadow root");
-      throw new Error(`displayNewPost(): newPost does not have a shadow root`);
+      throw new Error(`displayNewPost(): newPost does not have a shadow root!`);
     }
 
     /*
@@ -654,13 +616,13 @@ export class PostView {
     if (!(msgContent instanceof HTMLElement)) {
       console.log("msgContent is not an HTML element:", msgContent);
       throw new Error(
-        `displayNewPost(): Could not find the post's message content`,
+        `displayNewPost(): Could not find the post's message content!`,
       );
     }
     if (!(msgInfo instanceof HTMLElement)) {
       console.log("msgInfo is not an HTML element:", msgInfo);
       throw new Error(
-        `displayNewPost(): Could not find the post's message info`,
+        `displayNewPost(): Could not find the post's message info!`,
       );
     }
     msgContent.innerHTML = this.renderMarkdown(post.msgContent);
@@ -671,7 +633,7 @@ export class PostView {
     let replyIcon = postShadow.querySelector(".replyToPostIconContainer");
     if (!(replyIcon instanceof HTMLElement)) {
       console.log("replyIcon is not an HTML element:", replyIcon);
-      throw new Error(`displayNewPost(): Could not find the post's reply icon`);
+      throw new Error(`displayNewPost(): Could not find the post's reply icon!`);
     }
     // The user is wants to reply to this post: update the displayed parent
     replyIcon.addEventListener("click", () => {
@@ -720,32 +682,28 @@ export class PostView {
     // Add effects when the user's mouse hovers over it.
     newPost
       .getPostElem()
-      .addEventListener("mouseenter", (event: MouseEvent) => {
+      .addEventListener("mouseenter", () => {
         if (!this.aPostIsSelected) {
-          console.log("MOUSEENTER ON postElem element.");
           newPost.getPostElem().style.backgroundColor = "#d0c9bf";
         }
       });
 
     newPost
       .getPostElem()
-      .addEventListener("mouseleave", (event: MouseEvent) => {
-        console.log("MOUSELEAVE OUT OF postElem element.");
-
+      .addEventListener("mouseleave", () => {
         if (!this.aPostIsSelected) {
           newPost.getPostElem().style.backgroundColor = "#a0998f";
         }
       });
 
-    // for each reaction button, I need to add a listener for when you click that reaction button.
+    // Add a listener for when you click that reaction button.
     let cardSection = newPost.getPostElem().querySelector("#post-card");
 
     if (!(cardSection instanceof HTMLElement)) {
-      console.log("cardSection is not an HTML element:", cardSection);
-      return newPostListElem;
+      console.log("cardSection is not an HTML element: ", cardSection);
+      throw new Error(`displayNewPost(): could not find the post's card!`);
     }
 
-    // const newPostReactionsDisplay = newPost.querySelector("reactions-display") as ReactionsDisplay;
     const newPostReactionsDisplay = cardSection.querySelector(
       "reactions-display",
     ) as ReactionsDisplay;
@@ -754,10 +712,8 @@ export class PostView {
         "newPostReactionsDisplay is NOT a instance of ReactionsDisplay. newPostReactionsDisplay is ",
         newPostReactionsDisplay,
       );
-      return newPostListElem;
+      throw new Error(`displayNewPost(): could not create a ReactionsDisplay!`);
     }
-
-    console.log("IN DISPLAYNEWPOST, post.path=", post.path);
 
     const newPostReactionNames = newPostReactionsDisplay.getReactionNames();
     newPostReactionNames.forEach((label) => {
@@ -772,13 +728,12 @@ export class PostView {
             "curReactionComponent is NOT a ReactionComponent element, curReactionComponent is ",
             curReactionComponent,
           );
-          return;
+          throw new Error(`displayNewPost(): could not create a ReactionComponent!`);
         }
 
         curReactionComponent.addEventListener(
           "click",
-          async (event: MouseEvent) => {
-            console.log("CLICK ON reactionIconWithCountButton");
+          async () => {
             let operation: string;
 
             // Check whether the user has already reacted.
@@ -850,7 +805,7 @@ export class PostView {
             parentElem,
           );
           throw new Error(
-            `appendNewPost(): Could not find the parent HTML element to append to`,
+            `appendNewPost(): Could not find the parent HTML element to append to!`,
           );
         }
         parentElem.after(newPostLiElem);
@@ -871,7 +826,7 @@ export class PostView {
           previousHTMLLiElem,
         );
         throw new Error(
-          `appendNewPost(): Could not find the previous HTML element to append to`,
+          `appendNewPost(): Could not find the previous HTML element to append to!`,
         );
       }
       previousHTMLLiElem.after(newPostLiElem);

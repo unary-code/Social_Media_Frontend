@@ -729,7 +729,6 @@ export function main(): void {
         detail: {
           reactions: dataDocReactions,
           updateReactionsIsByLoggedInUser: updateReactionsIsByLoggedInUser,
-          userWhoClicked: loggedInUser,
         },
       });
 
