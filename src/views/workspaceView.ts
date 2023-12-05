@@ -151,6 +151,8 @@ export class WorkspaceView {
 
         const buttonSound = new ButtonSound();
         buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1735.mp3");
+
+        createWorkspaceName.value = "";
       },
     );
   }
@@ -164,13 +166,21 @@ export class WorkspaceView {
   updateWorkspaces(allWorkspaces: Workspace[]): void {
     slog.info("workspaceView: updateWorkspaces() beginning");
 
+    // Clear the workspace banner.
+    const wsBanner = document.getElementById("workspace-name-info");
+
+    if (!(wsBanner instanceof HTMLElement)) {
+      slog.info("wsBanner is not an HTML element");
+      throw new Error("wsBanner is not an HTMLElement");
+    }
+
+    wsBanner.textContent = "";
+
     // Empty out the workspace dropdown list
     this.currWorkspaces = [];
     this.selectedWorkspace = { name: "", channels: [] };
 
     // Empty out the Workspaces Settings Modal
-    // Specifically, remove all child HTML elements of the workspaces settings modal.
-    // this.workspacesSettingsModal.innerHTML = "";
     const workspacesSettingsListOfWorkspacesElem =
       this.workspacesSettingsModal.querySelector(
         "#workspacesSettingsListOfWorkspacesDiv",
@@ -352,16 +362,16 @@ export class WorkspaceView {
           "workspaceView: workspacesSettingsModal workspaceNameAndOpenArrowContainer Click listener : updating channels and posts",
         );
 
-        const workspaceNameInfo = document.getElementById(
+        const wsBanner = document.getElementById(
           "workspace-name-info",
         );
-        if (!(workspaceNameInfo instanceof HTMLLabelElement)) {
+        if (!(wsBanner instanceof HTMLElement)) {
           console.log(
-            "workspaceNameInfo is not a Label element:",
-            workspaceNameInfo,
+            "wsBanner is not an HTML element:",
+            wsBanner,
           );
         } else {
-          workspaceNameInfo.innerText = newWorkspace.name;
+          wsBanner.innerText = newWorkspace.name;
         }
 
         const newUpdateChannelsEvent = new CustomEvent("updateChannelsEvent", {

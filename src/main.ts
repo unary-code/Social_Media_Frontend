@@ -499,9 +499,9 @@ export function main(): void {
           const wsBanner = document.getElementById("workspace-name-info");
           const channelBanner = document.getElementById("channel-banner");
 
-          if (!(wsBanner instanceof HTMLLabelElement)) {
-            slog.info("wsBanner is not a label element");
-            throw new Error("wsBanner is not an HTMLLabelElement");
+          if (!(wsBanner instanceof HTMLElement)) {
+            slog.info("wsBanner is not an HTML element");
+            throw new Error("wsBanner is not an HTML Element");
           }
 
           if (!(channelBanner instanceof HTMLElement)) {

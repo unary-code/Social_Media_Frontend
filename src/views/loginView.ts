@@ -211,7 +211,6 @@ export class LoginView {
 
     // Display the currently logged-in user name and logout button.
     displayedUsername.textContent = this.username;
-    displayedUsername.style.marginRight = "10px";
     logoutButton.removeAttribute("hidden");
     logoutButton.innerHTML = `<iconify-icon icon="majesticons:logout-line" aria-label="logout"></iconify-icon> Logout`;
 
