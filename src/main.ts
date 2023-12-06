@@ -22,7 +22,7 @@ import {
   SendMessageEvent,
   SendReactionEvent,
 } from "./views/postView";
-import { Model, SSEDeleteEvent, SSEUpdateEvent } from "./model";
+import { Model, SSEUpdateEvent } from "./model";
 import TokenSchema from "../schemas/token.json";
 import PostSchema from "../schemas/post.json";
 import WorkspaceChannelSchema from "../schemas/workspacechannel.json";
@@ -521,7 +521,6 @@ export function main(): void {
 
   // Add listeners for SSE Events
   document.addEventListener("sseUpdateEvent", handleServerUpdateEvent);
-  document.addEventListener("sseDeleteEvent", handleServerDeleteEvent);
 
   // Add a listener for this user's newly sent messages and reactions
   document.addEventListener("sendMessageEvent", sendNewMessage);
@@ -630,6 +629,7 @@ export function main(): void {
    */
   function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>): void {
     slog.info("main: handleServerUpdateEvent beginning");
+
     // evt.detail.JSONdata has the "doc", "meta", "path" fields.
     let data = evt.detail.JSONdata;
 
@@ -650,6 +650,20 @@ export function main(): void {
       postParent = "";
     }
 
+    // Convert reactions object to a Map.
+    let msgReactions = new Map<string, string[]>();
+    if (data.doc.reactions) {
+      msgReactions = new Map(Object.entries(data.doc.reactions));
+    }
+
+    // Pre-process undefined reactions to empty arrays.
+    let allReactions = ["smile", "frown", "like", "celebrate"];
+    for (let reaction of allReactions) {
+      if (!msgReactions.has(reaction)) {
+        msgReactions.set(reaction, []);
+      }
+    }
+
     // Check if the updated post already exists
     let updatedPost: HTMLElement | null = document.getElementById(data.path);
 
@@ -658,20 +672,6 @@ export function main(): void {
       Post doesn't exist yet, the update was for a new post.
       If there is no parent, create a new top-level post. 
       */
-
-      // Convert reactions object to a Map.
-      let msgReactions = new Map<string, string[]>();
-      if (data.doc.reactions) {
-        msgReactions = new Map(Object.entries(data.doc.reactions));
-      }
-
-      // Pre-process undefined reactions to empty arrays.
-      let allReactions = ["smile", "frown", "like", "celebrate"];
-      for (let reaction of allReactions) {
-        if (!msgReactions.has(reaction)) {
-          msgReactions.set(reaction, []);
-        }
-      }
 
       // Create a new post
       let newPost: Post = {
@@ -709,17 +709,11 @@ export function main(): void {
         }
       }
     } else {
-      const dataDocReactions: Map<string, string[]> = data.doc.reactions as Map<
-        string,
-        string[]
-      >;
-      // // Post already exists, the update was for a reaction
-
+      // Post already exists, the update was for a reaction
       const loggedInUser = loginView.getUsername();
-
       const postLastChangedBy = data.meta.lastModifiedBy as string;
-      console.log("postLastChangedBy", postLastChangedBy);
 
+      // Check if the reaction was made by the current user
       let updateReactionsIsByLoggedInUser = false;
       if (loggedInUser === postLastChangedBy) {
         updateReactionsIsByLoggedInUser = true;
@@ -727,36 +721,24 @@ export function main(): void {
 
       const newReactionEvent = new CustomEvent("updateReactionEvent", {
         detail: {
-          reactions: dataDocReactions,
+          reactions: msgReactions,
           updateReactionsIsByLoggedInUser: updateReactionsIsByLoggedInUser,
         },
       });
 
+      // Find the original post element to send the reaction event to
       const updatedPostChild = updatedPost.children[0];
-      console.log("typeof(updatedPostChild)=", typeof updatedPostChild);
-
       const updatedPostPostElem = (
         updatedPostChild as PostComponent
       ).getPostElem();
 
-      console.log("typeof(updatedPostPostElem)=", typeof updatedPostPostElem);
       if (!(updatedPostPostElem instanceof HTMLElement)) {
         console.log("updatedPostPostElem is NOT a HTMLElement");
-        return;
+        throw new Error(`New reaction event: Could not find the original post element!`);
       }
 
-      console.log(
-        "typeof(newReactionEvent.detail.reactions)=",
-        typeof newReactionEvent.detail.reactions,
-      );
-      // // updatedPost.dispatchEvent(newReactionEvent);
       updatedPostPostElem.dispatchEvent(newReactionEvent);
     }
-  }
-
-  function handleServerDeleteEvent(evt: CustomEvent<SSEDeleteEvent>): void {
-    // As of now, posts cannot be deleted. Thus, this should never happen.
-    console.log("handling server delete event:", evt.detail.JSONpath);
   }
 
   /**
@@ -791,25 +773,14 @@ export function main(): void {
    * @param evt the custom event containing data to PATCH the user's reaction
    */
   function sendNewReaction(evt: CustomEvent<SendReactionEvent>): void {
+    slog.info("main: sendNewReaction() beginning");
+
     let docPath = process.env.DATABASE_PATH + evt.detail.path;
-
-    console.log("RUN of sendNewReaction");
-
-    console.log("evt.detail.path=", evt.detail.path);
-
-    // if (loginView.getUsername() === )
-
-    // The website logged
-    // JSONpath:  /doc/reactions/smile
     let jsonPath = "/reactions/" + evt.detail.reaction;
     let username = loginView.getUsername();
-    console.log("operation: ", evt.detail.op);
-    console.log("jsonPath: ", jsonPath);
-    console.log("username: ", username);
 
     // JSONpath is the 4th argument of patchDoc
     // inside the post document's "doc" field. /reactions/frown
-    //
     model
       .patchDoc(docPath, authToken, evt.detail.op, jsonPath, username)
       .then((result: any) => {
@@ -820,9 +791,6 @@ export function main(): void {
           console.log(ajv.errors);
           throw new Error(`Internal Server Error: Could not validate result`);
         }
-
-        console.log("result of PATCH request");
-        console.log("result=", result);
 
         if (result.patchFailed) {
           throw new Error(result.message);

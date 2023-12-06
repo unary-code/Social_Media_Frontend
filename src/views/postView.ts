@@ -59,136 +59,89 @@ export type Post = {
 class ReactionComponent extends HTMLElement {
   // Represents whether a reaction has been clicked by the current user.
   private isClicked: boolean = false;
+  // The HTML element of this reaction component's button
+  private reactButton!: HTMLButtonElement;
+  // The HTML element of this reaction's count
+  private reactCount!: HTMLElement;
 
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-  }
 
-  updateDisplayWithUsers(
-    icon: string,
-    label: string,
-    usersArray: string[],
-    loggedInUser: string,
-  ) {
-    slog.info("ReactionComponent: updateDisplayWithUsers beginning");
+    // Construct the reaction button
+    const reactionButton = document.createElement("button");
+    reactionButton.className = "reactionIconWithCountSectionClass";
+
+    // Style the reaction button
+    reactionButton.style.borderRadius = "5px";
+    reactionButton.style.marginLeft = "10px";
+    reactionButton.style.marginRight = "10px";
+    reactionButton.style.width = "75px";
+    reactionButton.style.display = "flex";
+    reactionButton.style.justifyContent = "space-between";
+    this.reactButton = reactionButton;
+
+    // Construct and add the reaction count element to the button
+    const reactionCount = document.createElement("section");
+    reactionCount.className = "reaction-count-section";
+    reactionCount.textContent = "0";
+    this.reactCount = reactionCount;
+    this.reactButton.appendChild(this.reactCount);
+    console.log("NEW REACTION BUTTON AND ITS REACT COUNT: ", this.reactButton);
+    console.log("ITS REACT COUNT: ", this.reactCount);
+
+    // Add the reaction elements to the reaction container
+    const reactionContainer = document.createElement("section");
+    reactionContainer.append(reactionButton);
+
+    // Append to the shadow root
     if (this.shadowRoot) {
-      let reactionHasBeenMadeByLoggedInUser = false;
-      for (let i = 0; i < usersArray.length; i++) {
-        if (usersArray[i] === loggedInUser) {
-          reactionHasBeenMadeByLoggedInUser = true;
-          break;
-        }
-      }
-
-      const reactionIconWithCountButton = document.createElement("button");
-      reactionIconWithCountButton.classList.add(
-        "reactionIconWithCountSectionClass",
-      );
-
-      if (reactionHasBeenMadeByLoggedInUser) {
-        reactionIconWithCountButton.style.backgroundColor = "#b80";
-      } else {
-        reactionIconWithCountButton.style.backgroundColor = "#fa0";
-      }
-
-      reactionIconWithCountButton.style.borderRadius = "5px";
-      reactionIconWithCountButton.style.marginLeft = "10px";
-      reactionIconWithCountButton.style.marginRight = "10px";
-
-      reactionIconWithCountButton.style.width = "75px";
-      reactionIconWithCountButton.style.display = "flex";
-      reactionIconWithCountButton.style.justifyContent = "space-between";
-
-      reactionIconWithCountButton.id = label + "-button";
-
-      reactionIconWithCountButton.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon><section id=${
-        label + "-count"
-      } class="reaction-count-section">-1</section>`;
-
-      const reactionContainer = document.createElement("section");
-
-      reactionContainer.appendChild(reactionIconWithCountButton);
-
-      this.shadowRoot.appendChild(reactionContainer);
-
-      const reactionCountSection = reactionContainer.querySelector(
-        "section.reaction-count-section",
-      );
-      if (!(reactionCountSection instanceof HTMLElement)) {
-        console.log(
-          "reactionCountSection is not a section:",
-          reactionCountSection,
-        );
-        throw new Error(`ReactionComponent: could not find reactionCountSection!`);
-      }
-
-      if (usersArray) {
-        reactionCountSection.textContent = usersArray.length.toString();
-        reactionCountSection.innerHTML = usersArray.length.toString();
-      }
+      this.shadowRoot.append(reactionContainer);
+    } else {
+      console.log("ReactionComponent: Could not create shadow root!");
+      throw new Error(`ReactionComponent could not be created!`);
     }
   }
 
-  updateReactionDisplay(
-    label: string,
+  /**
+   * Updates the current reaction component to display the current reaction counts.
+   * Also displays whether the current user has reacted.
+   * @param usersArray the array of users who reacted to this reaction.
+   * @param currUserReacting whether or not the current user is reacting to this reaction.
+   * @param isInitialization whether or not the reaction is being displayed for the first time.
+   */
+  updateReaction(
     usersArray: string[],
-    updateReactionsIsByLoggedInUser: boolean,
+    currUserReacting: boolean,
     isInitialization: boolean,
   ) {
-    console.log(
-      "RUN updateReactionDisplay: label=",
-      label,
-      " usersArray=",
-      usersArray,
-    );
-    if (this.shadowRoot) {
-      const reactCount = this.shadowRoot.getElementById(label + "-count");
-      if (!(reactCount instanceof HTMLElement)) {
-        console.log(
-          "reactCount is NOT a Button element, reactCount is ",
-          reactCount,
-        );
-        return;
-      }
+    slog.info("ReactionComponent: updateReaction() beginning");
 
-      let reactCountDidIncrease = false;
-      let reactCountDidDecrease = false;
+    // Get the current displayed number of reactions
+    let oldReactCountText = this.reactCount.textContent;
+    if (!oldReactCountText) {
+      console.log("ReactionComponent: updateReaction() could not find reactCount's text");
+      throw new Error(`Could not find the reaction's count!`);
+    }
 
-      let oldReactCountText = reactCount.textContent
-        ? reactCount.textContent
-        : "0";
+    // Find if the number of reactions increased or decreased
+    let reactionAdded = false;
+    if (usersArray.length > parseInt(oldReactCountText)) {
+      reactionAdded = true;
+    }
+    // Update the displayed count
+    console.log("CURRENT TEXT CONTENT: ", this.reactCount.textContent);
+    console.log("NEW USERS ARRAY: ", usersArray);
+    this.reactCount.textContent = usersArray.length.toString();
 
-      let oldReactCountInt = parseInt(oldReactCountText);
-      if (usersArray.length > oldReactCountInt) {
-        reactCountDidIncrease = true;
-      }
-      if (usersArray.length < oldReactCountInt) {
-        reactCountDidDecrease = true;
-      }
-
-      reactCount.textContent = usersArray.length.toString();
-
-      if (!isInitialization && updateReactionsIsByLoggedInUser) {
-        // Then we can change the background color, one direction or the other direction.
-        const reactButton = this.shadowRoot.getElementById(label + "-button");
-        if (!(reactButton instanceof HTMLButtonElement)) {
-          console.log(
-            "reactButton is NOT a Button element, reactButton is ",
-            reactButton,
-          );
-          return;
-        }
-
-        if (reactCountDidIncrease && !reactCountDidDecrease) {
-          this.isClicked = true;
-          // this.clickedBy = userWhoClicked;
-          reactButton.style.backgroundColor = "#b80";
-        } else if (reactCountDidDecrease && !reactCountDidIncrease) {
-          this.isClicked = false;
-          // this.clickedBy = null;
-          reactButton.style.backgroundColor = "#fa0";
-        }
+    if (currUserReacting) {
+      // Then we can change the background color, one direction or the other direction.
+      if (reactionAdded) {
+        this.isClicked = true;
+        this.reactButton.style.backgroundColor = "#b80";
+      } else {
+        this.isClicked = false;
+        this.reactButton.style.backgroundColor = "#fa0";
       }
     }
   }
@@ -196,67 +149,106 @@ class ReactionComponent extends HTMLElement {
   getIsClicked(): boolean {
     return this.isClicked;
   }
+
+  /**
+   * Gets this reaction component's associated button element.
+   * @returns the HTMLButtonElement for this reaction component.
+   */
+  getReactButton(): HTMLButtonElement {
+    return this.reactButton;
+  }
+
+/**
+ * Gets this reaction component's associated react count.
+ * @returns the HTMLElement containing the text for the number of reactions.
+ */
+  getReactCount(): HTMLElement {
+    return this.reactCount
+  }
 }
 
 class ReactionsDisplay extends HTMLElement {
-  private reactionNames: Set<string>;
-  private reactionNameToIconMap: Map<string, string>;
+  // The set of reactions currently used.
+  private reactionNames: Set<string> = new Set<string>();
+  // The map of reaction names to their associated icons.
+  private reactionNameToIconMap: Map<string, string> = new Map<string, string>([
+    ["smile", "lucide:smile"],
+    ["frown", "lucide:frown"],
+    ["like", "lucide:thumbs-up"],
+    ["celebrate", "lucide:party-popper"],
+  ]);
 
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.reactionNames = new Set<string>();
-    this.reactionNameToIconMap = new Map<string, string>([
-      ["smile", "lucide:smile"],
-      ["frown", "lucide:frown"],
-      ["like", "lucide:thumbs-up"],
-      ["celebrate", "lucide:party-popper"],
-    ]);
   }
 
+  /**
+   * Instantiates and displays the reactions for a post. 
+   * @param reactionMap a map of reaction names to the array of users who reacted with them.
+   * @param loggedInUser the name of the current logged in user.
+   */
   updateDisplayWithReactionMap(
     reactionMap: Map<string, string[]>,
-    postElement: HTMLElement,
     loggedInUser: string,
   ) {
     slog.info("ReactionsDisplay: updateDisplayWithReactionMap beginning");
-    if (this.shadowRoot) {
-      // Iterate over the map of reactions to arrays of usernames that
-      // have made that reaction.
-      const reactionMapAsMap = new Map<string, string[]>(reactionMap);
-      const allReactions = ["smile", "frown", "like", "celebrate"];
-      for (let reaction of allReactions) {
-        const value = reactionMapAsMap.get(reaction);
+    // Create a reaction component for each supported reaction
+    const allReactions = ["smile", "frown", "like", "celebrate"];
+    for (let reaction of allReactions) {
+      // Get the users who reacted to this post
+      const users = reactionMap.get(reaction);
+      // Get the icon representing the reaction
+      const curIcon = this.reactionNameToIconMap.get(reaction);
 
-        // IMPORTANT: Add the reaction name ("smile") to the reactionNames
-        this.reactionNames.add(reaction);
+      // IMPORTANT: Add the reaction name ("smile") to the reactionNames
+      this.reactionNames.add(reaction);
 
-        const curIcon = this.reactionNameToIconMap.get(reaction);
-        if (curIcon && value) {
-          // Creates a <reaction-component> element.
-          const newReactionComponent = document.createElement(
-            "reaction-component",
-          ) as ReactionComponent;
-          newReactionComponent.id = reaction + "-reaction-component";
+      // Creates a new reaction component.
+      const newReactionComponent = document.createElement(
+        "reaction-component",
+      ) as ReactionComponent;
+      newReactionComponent.id = reaction + "-reaction-component";
 
-          // reaction is 'label' . id is label + "-button"
-          newReactionComponent.updateDisplayWithUsers(
-            curIcon,
-            reaction,
-            value,
-            loggedInUser,
-          );
-          newReactionComponent.updateReactionDisplay(
-            reaction,
-            value,
-            false,
-            true,
-          );
+      // Update the reaction component's reaction count
+      let newReactCount = newReactionComponent.getReactCount();
+      if (users) {
+        newReactCount.textContent = users.length.toString();
+      } else {
+        console.log("ReactionsDisplay: updateDisplayWithReactionMap() could not find users array");
+        throw new Error(`Could not find the users who reacted!`);
+      }
 
-          if (this.shadowRoot) {
-            this.shadowRoot.appendChild(newReactionComponent);
-          }
-        }
+      // Add properties to the new reaction's button
+      let newReactButton = newReactionComponent.getReactButton();
+      newReactButton.id = reaction + "-button";
+      // Change color based on if the current user reacted already
+      if (users.includes(loggedInUser)) {
+        newReactButton.style.backgroundColor = "#b80";
+      } else {
+        newReactButton.style.backgroundColor = "#fa0";
+      }
+
+      // Add the icon to the button
+      if (curIcon) {
+        let newIcon = document.createElement("iconify-icon");
+        newIcon.setAttribute("icon", curIcon);
+        newIcon.ariaLabel = reaction;
+        newReactButton.prepend(newIcon);
+      } else {
+        console.log("ReactionsDisplay: updateDisplayWithReactionMap() could not find the reaction icon");
+        throw new Error(`Could not find the reaction icon!`);
+      }
+
+      newReactionComponent.updateReaction(
+        users,
+        false,
+        true,
+      )
+
+      // Add the new reaction to this reaction display
+      if (this.shadowRoot) {
+        this.shadowRoot.appendChild(newReactionComponent);
       }
     }
   }
@@ -265,15 +257,8 @@ class ReactionsDisplay extends HTMLElement {
     newReactions: Map<string, string[]>,
     updateReactionsIsByLoggedInUser: boolean,
   ) {
-    console.log("newReactions=", newReactions);
-    const newReactionsAsMap = new Map<string, string[]>(
-      Object.entries(newReactions),
-    );
-
-    newReactionsAsMap.forEach((value: string[], key: string) => {
-      // IMPORTANT: Add the reaction name ("smile") to the reactionNames
+    newReactions.forEach((value: string[], key: string) => {
       this.reactionNames.add(key);
-
       const curIcon = this.reactionNameToIconMap.get(key);
 
       if (curIcon !== undefined) {
@@ -284,15 +269,17 @@ class ReactionsDisplay extends HTMLElement {
             this.shadowRoot.getElementById(
               key + "-reaction-component",
             ) as ReactionComponent;
+
           if (!(curReactionComponent instanceof ReactionComponent)) {
             console.log(
               "curReactionComponent is NOT a ReactionComponent element, curReactionComponent is ",
               curReactionComponent,
             );
-            return;
+            throw new Error(`updateReactionsDisplay: could not find the reaction component!`);
           }
-          curReactionComponent.updateReactionDisplay(
-            key,
+
+          // Update the appropriate reaction component
+          curReactionComponent.updateReaction(
             value,
             updateReactionsIsByLoggedInUser,
             false,
@@ -378,6 +365,7 @@ export class PostComponent extends HTMLElement {
       this.shadowRoot.append(newPost);
     } else {
       console.log("PostComponent: Could not create shadow root!");
+      throw new Error(`PostComponent could not be created!`);
     }
   }
 
@@ -422,7 +410,6 @@ export class PostComponent extends HTMLElement {
     } else {
       msgReactions.updateDisplayWithReactionMap(
         reactionMap,
-        this.postElem,
         loggedInUser,
       );
     }

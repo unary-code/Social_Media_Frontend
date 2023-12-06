@@ -7,14 +7,6 @@ import EventSchema from "../schemas/event.json";
 
 /**
  * Event for sending server-sent event data to main for processing.
- * Contains a JSON object with the path to the document that has been deleted.
- */
-export type SSEDeleteEvent = {
-  JSONpath: any;
-};
-
-/**
- * Event for sending server-sent event data to main for processing.
  * Contains a JSON object with the updated document's data.
  */
 export type SSEUpdateEvent = {
@@ -24,7 +16,6 @@ export type SSEUpdateEvent = {
 declare global {
   // Map containing the events that will be sent between view and main.
   interface DocumentEventMap {
-    sseDeleteEvent: CustomEvent<SSEDeleteEvent>;
     sseUpdateEvent: CustomEvent<SSEUpdateEvent>;
   }
 }
@@ -251,12 +242,7 @@ export class Model {
             document.dispatchEvent(newSSEUpdateEvent);
             break;
           case "delete": // Database had a post deleted
-            // Convert the data to JSON and send it to main
-            let eventPath = JSON.parse(msg.data);
-            const newSSEDeleteEvent = new CustomEvent("sseDeleteEvent", {
-              detail: { JSONpath: eventPath },
-            });
-            document.dispatchEvent(newSSEDeleteEvent);
+            console.log('SSE sent delete event: "', msg.data, '"');      
             break;
           default:
             console.log("SSE sent unknown event: ", msg);
@@ -370,15 +356,7 @@ export class Model {
       },
     };
 
-    console.log("options.body=", options.body);
-
     const docUrl = this.url + path;
-
-    console.log("this.url=", this.url);
-    console.log("path=", path);
-
-    console.log("docUrl=", docUrl);
-
     return typedFetch<JSON>(docUrl, options);
   }
 }
