@@ -108,12 +108,10 @@ class ReactionComponent extends HTMLElement {
    * Also displays whether the current user has reacted.
    * @param usersArray the array of users who reacted to this reaction.
    * @param currUserReacting whether or not the current user is reacting to this reaction.
-   * @param isInitialization whether or not the reaction is being displayed for the first time.
    */
   updateReaction(
     usersArray: string[],
     currUserReacting: boolean,
-    isInitialization: boolean,
   ) {
     slog.info("ReactionComponent: updateReaction() beginning");
 
@@ -242,8 +240,7 @@ class ReactionsDisplay extends HTMLElement {
 
       newReactionComponent.updateReaction(
         users,
-        false,
-        true,
+        false
       )
 
       // Add the new reaction to this reaction display
@@ -281,8 +278,7 @@ class ReactionsDisplay extends HTMLElement {
           // Update the appropriate reaction component
           curReactionComponent.updateReaction(
             value,
-            updateReactionsIsByLoggedInUser,
-            false,
+            updateReactionsIsByLoggedInUser
           );
         }
       }
@@ -386,33 +382,33 @@ export class PostComponent extends HTMLElement {
     }) as EventListener);
   }
 
-  /**
-   * Sets the message's reactions.
-   * @param reactionMap a map of reactions to their reacting users.
-   */
+/**
+ * Creates this post's reaction display.
+ * @param reactionMap a map of reaction names to their respective reacting users.
+ * @param loggedInUser the current logged in user.
+ */
   setReactions(
     reactionMap: Map<string, string[]>,
-    appendReactionsToDOM: boolean,
     loggedInUser: string,
   ) {
     slog.info("PostComponent: setReactions beginning");
 
-    // Create the section for the post's reactions.
-    const msgReactions = document.createElement(
-      "reactions-display",
-    ) as ReactionsDisplay;
+    // Create the reactions display component
+    const msgReactions = document.createElement("reactions-display");
+    if (!(msgReactions instanceof ReactionsDisplay)) {
+      console.log("PostComponent: setReactions() msgReactions is not a ReactionsDisplay");
+      throw new Error(`Could not create the reactions to a post!`);
+    }
+    // Style the reactions display component
     msgReactions.style.display = "flex";
     msgReactions.style.flexDirection = "row";
     msgReactions.style.alignItems = "center";
 
-    if (!(msgReactions instanceof ReactionsDisplay)) {
-      console.log("No reactions-display element");
-    } else {
-      msgReactions.updateDisplayWithReactionMap(
-        reactionMap,
-        loggedInUser,
-      );
-    }
+    // Update the reactions display with the post's current reaction map
+    msgReactions.updateDisplayWithReactionMap(
+      reactionMap,
+      loggedInUser,
+    );
 
     // Add the reactions to the card
     let cardSection = this.postElem.querySelector("#post-card");
@@ -422,12 +418,14 @@ export class PostComponent extends HTMLElement {
       throw new Error(`Post Component: could not find cardSection!`);
     }
 
-    if (appendReactionsToDOM) {
-      cardSection.append(msgReactions);
-    }
+    cardSection.append(msgReactions);
   }
 
-  getPostElem() {
+  /**
+   * Gets the current post's HTML representation.
+   * @returns the HTMLElement that contains this post's information
+   */
+  getPostElem(): HTMLElement {
     return this.postElem;
   }
 }
@@ -664,7 +662,7 @@ export class PostView {
       this.appendNewPost(newReply, post, post.children, loggedInUser);
     }) as EventListener);
 
-    newPost.setReactions(post.reactions, true, loggedInUser);
+    newPost.setReactions(post.reactions, loggedInUser);
 
     // Add effects when the user's mouse hovers over it.
     newPost
