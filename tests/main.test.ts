@@ -6,6 +6,7 @@ import {
   getCurrentWorkspacesAndChannels,
   updateChannels,
   getPosts,
+  clearPosts,
   createChannel,
   deleteChannel,
   createWorkspace,
@@ -67,15 +68,15 @@ let fetch = jest.fn((input: RequestInfo | URL,
 */
 
 /**
-//  * Declare names and types of environment variables.
-//  */
-// declare const process: {
-//     env: {
-//         DATABASE_HOST: string;
-//         DATABASE_PATH: string;
-//         AUTH_PATH: string;
-//     };
-// };
+ * Declare names and types of environment variables.
+ */
+declare const process: {
+    env: {
+        DATABASE_HOST: string;
+        DATABASE_PATH: string;
+        AUTH_PATH: string;
+    };
+};
 
 
 class PostViewDummy {
@@ -89,10 +90,7 @@ class PostViewDummy {
   }
 
   clearPosts(): void {
-    this.postToReplyToId = "";
-
-    this.aPostIsSelected = false;
-
+    this.posts
     this.posts = [];
     this.pendingReplies = new Map<string, Post[]>();
   }
