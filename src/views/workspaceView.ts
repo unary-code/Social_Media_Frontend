@@ -210,8 +210,8 @@ export class WorkspaceView {
     this.currWorkspaces.push(newWorkspace);
 
     // Add the new workspace to the UI
-    let newOption = document.createElement("option");
-    newOption.text = newWorkspace.name;
+    // let newOption = document.createElement("option");
+    // newOption.text = newWorkspace.name;
   }
 
   /**

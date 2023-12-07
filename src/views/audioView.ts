@@ -211,6 +211,8 @@ export class AudioView {
                             playIcon.setAttribute("icon", "material-symbols:pause");
                             curAudioInfo.innerHTML = "Now playing:";
                             this.anAudioIsPlaying = false;
+                            this.eleOfAudioPlaying = null;
+                            this.idOfAudioPlaying = null;
                         });
 
 

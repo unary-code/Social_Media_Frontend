@@ -136,6 +136,7 @@ export function main(): void {
   // Add a listener for CreateWorkspaceEvents
   document.addEventListener(
     "createWorkspaceEvent", function (evt: CustomEvent<CreateWorkspaceEvent>) {
+      console.log("authToken=");
       createWorkspace(model, authToken, evt, pageView, workspaceView);
     }
   );
@@ -172,6 +173,8 @@ export function login(model: Model, authToken: string, evt: CustomEvent<LoginEve
   model
     .loginNewUser(evt.detail.username, process.env.AUTH_PATH)
     .then((response: any) => {
+      console.log("response is", response);
+
       // Validate response as a token string
       const valid = ajv.validate(TokenSchema, response);
       if (!valid) {
@@ -184,6 +187,7 @@ export function login(model: Model, authToken: string, evt: CustomEvent<LoginEve
       // Update the user's authentication token
       if (response.token != undefined) {
         authToken = response.token;
+        console.log("authToken=", authToken);
       } else {
         slog.info("LoginEvent: response token is undefined.");
         throw new Error(`Internal Server Error: Could not log in`);
