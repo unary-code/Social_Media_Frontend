@@ -568,38 +568,58 @@ export class PostView {
       throw new Error(`displayNewPost(): newPost does not have a shadow root!`);
     }
 
+    // Create the post header.
+    const postHeader = postShadow.getElementById("post-header");
+
+    if (!(postHeader instanceof HTMLElement)) {
+      slog.info("postHeader is not an HTML element");
+      throw new Error(
+        `displayNewPost(): Could not find the post's header`,
+      );
+    }
+
+    postHeader.style.display = "flex";
+    postHeader.style.flexDirection = "row";
+
     /*
     Get the post's message content and user-time info containers.
     Input the message and meta info into the new post.
     */
-    let msgContent = postShadow.querySelector("#message-content");
-    let msgInfo = postShadow.querySelector("#message-info");
+    const msgContent = postShadow.getElementById("message-content");
+    const msgInfo = postShadow.getElementById("message-info");
+
     if (!(msgContent instanceof HTMLElement)) {
       console.log("msgContent is not an HTML element:", msgContent);
       throw new Error(
         `Could not create a new post!`
       );
     }
+
     if (!(msgInfo instanceof HTMLElement)) {
       console.log("msgInfo is not an HTML element:", msgInfo);
       throw new Error(
         `Could not create a new post!`
       );
     }
+
     msgContent.innerHTML = this.renderMarkdown(post.msgContent);
+    msgContent.style.marginTop = "5px";
+    msgContent.style.marginBottom = "10px";
     const date = new Date(post.time).toString();
     msgInfo.textContent = post.user + " - " + date;
 
     // Get the reply icon element
-    let replyIcon = postShadow.querySelector(".replyToPostIconContainer");
-    if (!(replyIcon instanceof HTMLElement)) {
-      console.log("replyIcon is not an HTML element:", replyIcon);
-      throw new Error(
-        `Could not create a new post!`
-      );
+    const replyButton = postShadow.querySelector(".replyToPostIconContainer");
+
+    if (!(replyButton instanceof HTMLElement)) {
+      console.log("replyButton is not an HTML element:", replyButton);
+      throw new Error(`displayNewPost(): Could not find the post's reply icon!`);
     }
-    // The user is wants to reply to this post: update the displayed parent
-    replyIcon.addEventListener("click", () => {
+
+    replyButton.style.marginLeft = "auto";
+
+    // The user wants to reply to this post: update the displayed parent
+    replyButton.addEventListener("click", () => {
       if (!this.aPostIsSelected) {
         this.postToReplyToPath = post.path;
         this.postToReplyToId = post.path;

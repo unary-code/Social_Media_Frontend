@@ -180,10 +180,12 @@
 
   <template id="post-template">
     <section class="post" , id="post-card">
-      <section class="replyToPostIconContainer">
-        <iconify-icon icon="fa-solid:reply" aria-label="close"></iconify-icon>
+      <section id="post-header">
+        <section class="message" , id="message-info">User - Time</section>
+        <section class="replyToPostIconContainer">
+          <iconify-icon icon="fa-solid:reply" aria-label="reply"></iconify-icon>
+        </section>
       </section>
-      <section class="message" , id="message-info">User - Time</section>
       <section class="message" , id="message-content"></section>
     </section>
   </template>

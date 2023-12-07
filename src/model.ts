@@ -206,10 +206,6 @@ export class Model {
   subscribeCol(path: string, authToken: string): void {
     path = this.url + path + "?mode=subscribe";
 
-    // Create a JSON schema validator.
-    const Ajv = require("ajv");
-    const ajv = new Ajv();
-
     fetchEventSource(path, {
       // Pass in the headers
       method: "GET",
@@ -221,32 +217,7 @@ export class Model {
 
       // Handle the messages
       onmessage(msg: EventSourceMessage) {
-        // Validate the message from the query
-        const valid = ajv.validate(EventSchema, msg);
-        if (!valid) {
-          slog.info("subscribeCol: Failed to validate response.");
-          console.log(ajv.errors);
-          throw new Error(`Internal Server Error: Could not validate message`);
-        }
-
-        switch (msg.event) {
-          case "": // Database sent an empty message for keeping connection open
-            console.log('SSE sent message: "', msg.data, '"');
-            break;
-          case "update": // Database had either a new post or a post modification
-            // Convert the data to JSON and send it to main
-            let eventData = JSON.parse(msg.data);
-            const newSSEUpdateEvent = new CustomEvent("sseUpdateEvent", {
-              detail: { JSONdata: eventData },
-            });
-            document.dispatchEvent(newSSEUpdateEvent);
-            break;
-          case "delete": // Database had a post deleted
-            console.log('SSE sent delete event: "', msg.data, '"');      
-            break;
-          default:
-            console.log("SSE sent unknown event: ", msg);
-        }
+        processSSE(msg);
       },
 
       // Keep connection open when the browser tab/window is hidden
@@ -358,5 +329,46 @@ export class Model {
 
     const docUrl = this.url + path;
     return typedFetch<JSON>(docUrl, options);
+  }
+}
+
+/**
+ * onmessage helper function.
+ */
+export function processSSE(msg: EventSourceMessage): void {
+  // Create a JSON schema validator.
+  const Ajv = require("ajv");
+  const ajv = new Ajv();
+
+  // Validate the message from the query
+  const valid = ajv.validate(EventSchema, msg);
+  if (!valid) {
+    slog.info("subscribeCol: Failed to validate response.");
+    console.log(ajv.errors);
+    throw new Error(`Internal Server Error: Could not validate message`);
+  }
+
+  switch (msg.event) {
+    case "": // Database sent an empty message for keeping connection open
+      console.log('SSE sent message: "', msg.data, '"');
+      break;
+    case "update": // Database had either a new post or a post modification
+      // Convert the data to JSON and send it to main
+      let eventData = JSON.parse(msg.data);
+      const newSSEUpdateEvent = new CustomEvent("sseUpdateEvent", {
+        detail: { JSONdata: eventData },
+      });
+      document.dispatchEvent(newSSEUpdateEvent);
+      break;
+    case "delete": // Database had a post deleted
+      // Convert the data to JSON and send it to main
+      let eventPath = JSON.parse(msg.data);
+      const newSSEDeleteEvent = new CustomEvent("sseDeleteEvent", {
+        detail: { JSONpath: eventPath },
+      });
+      document.dispatchEvent(newSSEDeleteEvent);
+      break;
+    default:
+      console.log("SSE sent unknown event: ", msg);
   }
 }
