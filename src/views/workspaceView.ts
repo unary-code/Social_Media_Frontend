@@ -183,9 +183,9 @@ export class WorkspaceView {
     // Empty out the Workspaces Settings Modal
     const workspacesSettingsListOfWorkspacesElem =
       this.workspacesSettingsModal.querySelector(
-        "#workspacesSettingsListOfWorkspacesDiv",
+        "#workspaces-settings-list-of-workspaces-section",
       );
-    if (!(workspacesSettingsListOfWorkspacesElem instanceof HTMLDivElement)) {
+    if (!(workspacesSettingsListOfWorkspacesElem instanceof HTMLElement)) {
       console.log(
         "workspacesSettingsListOfWorkspaces is not a Div element!",
         workspacesSettingsListOfWorkspacesElem,
@@ -253,15 +253,16 @@ export class WorkspaceView {
    */
   addNewWorkspaceToModal(newWorkspace: Workspace): void {
     // const workspacesSettingsModal = document.getElementById("workspacesSettingsModal");
-    const newWorkspaceNameDiv = document.createElement("div");
+    const newWorkspaceNameDiv = document.createElement("section");
     newWorkspaceNameDiv.classList.add("workspaceNameWithDeleteButtonContainer");
+    // newWorkspaceNameDiv.setAttribute("tabindex", "0");
 
     // a ID can not have a whitespace or tab or other space character,
     // Therefore I am choosing to encode the name, AKA I am converting each whitespace in newWorkspace.name to %20F.
     const encodedNewWorkspaceName = encodeURIComponent(newWorkspace.name);
 
     newWorkspaceNameDiv.innerHTML =
-      `<span class="workspaceNameAndOpenArrowContainer"><span>` +
+      `<span class="workspaceNameAndOpenArrowContainer" tabindex="0"><span>` +
       newWorkspace.name +
       `</span><span class="openAndOpenArrowContainer">Open<iconify-icon icon="emojione:right-arrow" aria-label="close" class="rightArrowIcon"></iconify-icon></span></span><button id="` +
       encodedNewWorkspaceName +
@@ -441,9 +442,9 @@ export class WorkspaceView {
 
     const workspacesSettingsListOfWorkspacesElem =
       this.workspacesSettingsModal.querySelector(
-        "#workspacesSettingsListOfWorkspacesDiv",
+        "#workspaces-settings-list-of-workspaces-section",
       );
-    if (!(workspacesSettingsListOfWorkspacesElem instanceof HTMLDivElement)) {
+    if (!(workspacesSettingsListOfWorkspacesElem instanceof HTMLElement)) {
       console.log(
         "workspacesSettingsListOfWorkspaces is not a Div element!",
         workspacesSettingsListOfWorkspacesElem,
