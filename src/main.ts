@@ -264,8 +264,10 @@ export function getCurrentWorkspacesAndChannels(model: Model, evt: CustomEvent, 
     "Path that is being fetched: ",
     process.env.DATABASE_HOST + wsPath,
   );
+  
+  let authToken = loginView.getAuthToken();
   model
-    .getCol(wsPath, loginView.getAuthToken())
+    .getCol(wsPath, authToken)
     .then(async (result) => {
       let allWorkspaces: Workspace[] = [];
       for (let workspace of result) {
@@ -293,7 +295,7 @@ export function getCurrentWorkspacesAndChannels(model: Model, evt: CustomEvent, 
         let chanPath =
           process.env.DATABASE_PATH + "/" + workspaceName + "/channels/";
         let promiseChans = model
-          .getCol(chanPath, loginView.getAuthToken())
+          .getCol(chanPath, authToken)
           .then((result) => {
             console.log("getCol result:", result);
             for (let channel of result) {
@@ -412,7 +414,6 @@ export function getPosts(model: Model, evt: CustomEvent<GetPostsEvent>, ajv: Ajv
  */
 export function clearPosts(model: Model, evt: CustomEvent<ClearPostsEvent>, postView: PostView): void {
   console.log("clearPosts() beginning");
-
   model.closeConnection();
   postView.clearPosts();
 }
