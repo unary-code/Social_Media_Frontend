@@ -194,7 +194,6 @@ export function main(): void {
       model
         .getCol(path, authToken)
         .then(() => {
-          console.log("subscribeCol(): ", path);
           model.closeConnection();
           postView.clearPosts();
           model.subscribeCol(path, authToken);
@@ -664,6 +663,9 @@ export function main(): void {
       }
     }
 
+    // Get the current user
+    const loggedInUser = loginView.getUsername();
+
     // Check if the updated post already exists
     let updatedPost: HTMLElement | null = document.getElementById(data.path);
 
@@ -685,7 +687,6 @@ export function main(): void {
         reactions: msgReactions,
       };
 
-      const loggedInUser = loginView.getUsername();
       if (postParent == "") {
         postView.appendNewPost(newPost, undefined, undefined, loggedInUser);
       } else {
@@ -710,16 +711,10 @@ export function main(): void {
       }
     } else {
       // Post already exists, the update was for a reaction
-      const loggedInUser = loginView.getUsername();
-      const postLastChangedBy = data.meta.lastModifiedBy as string;
-
-      // Check if the reaction was made by the current user
-      let updateReactionsIsByLoggedInUser = (loggedInUser === postLastChangedBy);
-
       const newReactionEvent = new CustomEvent("updateReactionEvent", {
         detail: {
           reactions: msgReactions,
-          updateReactionsIsByLoggedInUser: updateReactionsIsByLoggedInUser,
+          currUser: loggedInUser,
         },
       });
 

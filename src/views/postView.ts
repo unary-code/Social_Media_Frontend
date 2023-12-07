@@ -17,7 +17,7 @@ export type SendReactionEvent = {
 // Event for a user reacting to a post.
 export type UpdateReactionEvent = {
   reactions: Map<string, string[]>;
-  updateReactionsIsByLoggedInUser: boolean;
+  currUser: string;
 };
 
 // Event to display a new user's reply.
@@ -120,23 +120,16 @@ class ReactionComponent extends HTMLElement {
       throw new Error(`Could not find the reaction's count!`);
     }
 
-    // Find if the number of reactions increased or decreased
-    let reactionAdded = false;
-    if (usersArray.length > parseInt(oldReactCountText)) {
-      reactionAdded = true;
-    }
     // Update the displayed count
     this.reactCount.textContent = usersArray.length.toString();
 
+    // Shade in the reaction if the current user is reacting
     if (currUserReacting) {
-      // Then we can change the background color, one direction or the other direction.
-      if (reactionAdded) {
-        this.isClicked = true;
-        this.reactButton.style.backgroundColor = "#b80";
-      } else {
-        this.isClicked = false;
-        this.reactButton.style.backgroundColor = "#fa0";
-      }
+      this.isClicked = true;
+      this.reactButton.style.backgroundColor = "#b80";
+    } else {
+      this.isClicked = false;
+      this.reactButton.style.backgroundColor = "#fa0";
     }
   }
 
@@ -243,7 +236,7 @@ class ReactionsDisplay extends HTMLElement {
       // Update the reaction component's display
       newReactionComponent.updateReaction(
         users,
-        false
+        users.includes(loggedInUser)
       )
 
       // Add the new reaction to this reaction display
@@ -256,11 +249,11 @@ class ReactionsDisplay extends HTMLElement {
   /**
    * Updates the current reactions according to new SSEs.
    * @param newReactions the updated map of reactions to their users, provided by the SSE.
-   * @param updateReactionsIsByLoggedInUser represents if the newest reaction is by the user.
+   * @param currUser the current logged in user.
    */
   updateReactionsDisplay(
     newReactions: Map<string, string[]>,
-    updateReactionsIsByLoggedInUser: boolean,
+    currUser: string,
   ) {
     // Update each support reaction's display
     for (let reaction of this.supportedReactions) {
@@ -274,13 +267,13 @@ class ReactionsDisplay extends HTMLElement {
             "curReactionComponent is NOT a ReactionComponent element, curReactionComponent is ",
             curReactionComponent,
           );
-          throw new Error(`updateReactionsDisplay: could not find the reaction component!`);
+        throw new Error(`Could not update reactions!`);
         }
 
         // Update the appropriate reaction component
         curReactionComponent.updateReaction(
           users,
-          updateReactionsIsByLoggedInUser
+          users.includes(currUser)
         );
       } else {
         // Could not find the array of users who reacted
@@ -339,6 +332,15 @@ export class PostComponent extends HTMLElement {
     }
     postSectionEle.style.width = "100%";
 
+    // Style the post header.
+    const postHeader = this.postElem.querySelector("#post-header");
+    if (!(postHeader instanceof HTMLElement)) {
+      slog.info("postHeader is not an HTML element");
+      throw new Error(`Could not create a new post!`);
+    }
+    postHeader.style.display = "flex";
+    postHeader.style.flexDirection = "row";
+
     // Get the reply icon inside the component
     const replyToPostIconContainerEle = this.postElem.querySelector(
       ".replyToPostIconContainer",
@@ -391,7 +393,7 @@ export class PostComponent extends HTMLElement {
     ) => {
       this.reactionDisplay.updateReactionsDisplay(
         evt.detail.reactions,
-        evt.detail.updateReactionsIsByLoggedInUser,
+        evt.detail.currUser,
       );
     }) as EventListener);
   }
@@ -567,19 +569,6 @@ export class PostView {
       slog.info("displayNewPost(): newPost does not have a shadow root");
       throw new Error(`displayNewPost(): newPost does not have a shadow root!`);
     }
-
-    // Create the post header.
-    const postHeader = postShadow.getElementById("post-header");
-
-    if (!(postHeader instanceof HTMLElement)) {
-      slog.info("postHeader is not an HTML element");
-      throw new Error(
-        `displayNewPost(): Could not find the post's header`,
-      );
-    }
-
-    postHeader.style.display = "flex";
-    postHeader.style.flexDirection = "row";
 
     /*
     Get the post's message content and user-time info containers.
@@ -878,9 +867,6 @@ export class PostView {
       /\[([^\]]+)\]\(([^)]+)\)/g,
       `<a href='$2' target='_blank'>$1</a>`,
     );
-
-    console.log("AFTER replacing something with <a> elements, text=");
-    console.log(text);
 
     // Format reaction emojis.
     text = text.replace(/:(\w+):/g, (match, reactionName) => {
