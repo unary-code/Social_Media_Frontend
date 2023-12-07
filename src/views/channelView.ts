@@ -61,18 +61,19 @@ class ChannelComponent extends HTMLElement {
     this.shadow = this.attachShadow({ mode: "open" });
 
     this.listItem = document.createElement("ul");
+    this.listItem.style.paddingLeft = "0";
+    this.listItem.style.textAlign = "center";
+    this.listItem.style.listStylePosition = "inside";
 
     // Create a button for the channel.
     this.chanButton = document.createElement("button");
     this.chanButton.id = "channel-list-button";
     this.chanButton.style.width = "130px";
     this.chanButton.style.whiteSpace = "normal";
-    this.chanButton.style.wordWrap = "break-word";
     this.chanButton.style.textOverflow = "wrap";
-
+    this.chanButton.style.marginRight = "5px";
 
     // Create a button to delete the channel.
-    console.log("RIGHT BEFORE I CREATE A chanDeleteButton");
     this.chanDeleteButton = document.createElement("button");
     this.chanDeleteButton.id = "channel-list-delete-button";
     this.chanDeleteButton.innerHTML = `<iconify-icon icon="lucide:x" aria-label="close"></iconify-icon>`;
@@ -174,6 +175,7 @@ export class ChannelView {
     chanInput.name = "newChannel";
     chanButton.id = "createChannelButton";
     chanButton.textContent = "+";
+    chanButton.style.marginLeft = "5px";
 
     // Handle clicks on the create channel button
     chanButton.addEventListener("click", async (event: MouseEvent) => {
@@ -192,6 +194,8 @@ export class ChannelView {
 
       const buttonSound = new ButtonSound();
       buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1735.mp3");
+
+      chanInput.value = "";
     });
 
     // Add to the bottom of the channels list

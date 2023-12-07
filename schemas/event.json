@@ -4,10 +4,14 @@
     "event": {
       "type": "string"
     },
-    "data": {},
+    "data": {
+      "type": "string"
+    },
     "id": {
       "type": "string"
-    }
+    },
+    "retry": {}
   },
-  "required": ["event", "data", "id"]
+  "required": ["event", "data", "id"],
+  "additionalProperties": false
 }

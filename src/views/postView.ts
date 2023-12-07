@@ -17,17 +17,11 @@ export type SendReactionEvent = {
 // Event for a user reacting to a post.
 export type UpdateReactionEvent = {
   reactions: Map<string, string[]>;
-  updateReactionsIsByLoggedInUser: boolean;
-  userWhoClicked: string;
+  currUser: string;
 };
 
 // Event to display a new user's reply.
 export type DisplayNewReplyEvent = {
-  reply: Post;
-};
-
-// Event to store a pending reply waiting for its parent
-export type PendingReplyEvent = {
   reply: Post;
 };
 
@@ -44,7 +38,6 @@ declare global {
     updateReactionEvent: CustomEvent<UpdateReactionEvent>;
     sendReactionEvent: CustomEvent<SendReactionEvent>;
     displayNewReplyEvent: CustomEvent<DisplayNewReplyEvent>;
-    pendingReplyEvent: CustomEvent<PendingReplyEvent>;
   }
 }
 
@@ -62,289 +55,238 @@ export type Post = {
   reactions: Map<string, string[]>;
 };
 
-/* A web component to display one post reaction */
+/* A web component to display a single reaction */
 class ReactionComponent extends HTMLElement {
-  private isClicked: boolean;
+  // Represents whether a reaction has been clicked by the current user.
+  private isClicked: boolean = false;
+  // The HTML element of this reaction component's button
+  private reactButton!: HTMLButtonElement;
+  // The HTML element of this reaction's count
+  private reactCount!: HTMLElement;
 
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.isClicked = false;
-    
-  }
 
+    // Construct the reaction button
+    const reactionButton = document.createElement("button");
+    reactionButton.className = "reactionIconWithCountSectionClass";
 
-  updateDisplayWithUsers(
-    icon: string,
-    label: string,
-    usersArray: string[],
-    post: HTMLElement,
-    loggedInUser: string,
-  ) {
-    console.log("RUN updateDisplayWithUsers");
-    console.log("post.id=", post.id);
+    // Style the reaction button
+    reactionButton.style.borderRadius = "5px";
+    reactionButton.style.marginLeft = "10px";
+    reactionButton.style.marginRight = "10px";
+    reactionButton.style.width = "75px";
+    reactionButton.style.display = "flex";
+    reactionButton.style.justifyContent = "space-between";
+    this.reactButton = reactionButton;
+
+    // Construct and add the reaction count element to the button
+    const reactionCount = document.createElement("section");
+    reactionCount.className = "reaction-count-section";
+    reactionCount.textContent = "0";
+    this.reactCount = reactionCount;
+    this.reactButton.appendChild(this.reactCount);
+
+    // Add the reaction elements to the reaction container
+    const reactionContainer = document.createElement("section");
+    reactionContainer.append(reactionButton);
+
+    // Append to the shadow root
     if (this.shadowRoot) {
-      let reactionHasBeenMadeByLoggedInUser = false;
-      for (let i = 0; i < usersArray.length; i++) {
-        if (usersArray[i] === loggedInUser) {
-          reactionHasBeenMadeByLoggedInUser = true;
-          break;
-        }
-      }
-
-      const reactionIconWithCountButton = document.createElement("button");
-      reactionIconWithCountButton.classList.add(
-        "reactionIconWithCountSectionClass",
-      );
-
-      if (reactionHasBeenMadeByLoggedInUser) {
-        reactionIconWithCountButton.style.backgroundColor = "#b80";
-      } else {
-        reactionIconWithCountButton.style.backgroundColor = "#fa0";
-      }
-
-      reactionIconWithCountButton.style.borderRadius = "5px";
-      reactionIconWithCountButton.style.marginLeft = "10px";
-      reactionIconWithCountButton.style.marginRight = "10px";
-
-      reactionIconWithCountButton.style.width = "75px";
-      reactionIconWithCountButton.style.display = "flex";
-      reactionIconWithCountButton.style.justifyContent = "space-between";
-
-      reactionIconWithCountButton.id = label + "-button";
-
-      reactionIconWithCountButton.innerHTML = `<iconify-icon icon="${icon}" aria-label="${label}"></iconify-icon><section id=${
-        label + "-count"
-      } class="reaction-count-section">-1</section>`;
-
-      const reactionContainer = document.createElement("section");
-
-      reactionContainer.appendChild(reactionIconWithCountButton);
-
-      this.shadowRoot.appendChild(reactionContainer);
-
-      const reactionCountSection = reactionContainer.querySelector(
-        "section.reaction-count-section",
-      );
-      if (!(reactionCountSection instanceof HTMLElement)) {
-        console.log(
-          "reactionCountSection is not a section:",
-          reactionCountSection,
-        );
-        return;
-      }
-
-      if (usersArray) {
-        console.log("reactionArray.length=", usersArray.length);
-        console.log(
-          "reactionCountSection.textContent=",
-          reactionCountSection.textContent,
-        );
-        console.log(
-          "reactionCountSection.innerHTML=",
-          reactionCountSection.innerHTML,
-        );
-        reactionCountSection.textContent = usersArray.length.toString();
-        reactionCountSection.innerHTML = usersArray.length.toString();
-        console.log(
-          "reactionCountSection.textContent=",
-          reactionCountSection.textContent,
-        );
-        console.log(
-          "reactionCountSection.innerHTML=",
-          reactionCountSection.innerHTML,
-        );
-      }
+      this.shadowRoot.append(reactionContainer);
+    } else {
+      console.log("ReactionComponent: Could not create shadow root!");
+      throw new Error(`ReactionComponent could not be created!`);
     }
   }
 
-  updateReactionDisplay(
-    label: string,
+  /**
+   * Updates the current reaction component to display the current reaction counts.
+   * Also displays whether the current user has reacted.
+   * @param usersArray the array of users who reacted to this reaction.
+   * @param currUserReacting whether or not the current user is reacting to this reaction.
+   */
+  updateReaction(
     usersArray: string[],
-    updateReactionsIsByLoggedInUser: boolean,
-    isInitialization: boolean,
-    userWhoClicked: string,
+    currUserReacting: boolean,
   ) {
-    console.log(
-      "RUN updateReactionDisplay: label=",
-      label,
-      " usersArray=",
-      usersArray,
-    );
-    if (this.shadowRoot) {
-      const reactCount = this.shadowRoot.getElementById(label + "-count");
-      if (!(reactCount instanceof HTMLElement)) {
-        console.log(
-          "reactCount is NOT a Button element, reactCount is ",
-          reactCount,
-        );
-        return;
-      }
+    slog.info("ReactionComponent: updateReaction() beginning");
 
-      let reactCountDidIncrease = false;
-      let reactCountDidDecrease = false;
+    // Get the current displayed number of reactions
+    let oldReactCountText = this.reactCount.textContent;
+    if (!oldReactCountText) {
+      console.log("ReactionComponent: updateReaction() could not find reactCount's text");
+      throw new Error(`Could not find the reaction's count!`);
+    }
 
-      let oldReactCountText = reactCount.textContent
-        ? reactCount.textContent
-        : "0";
+    // Update the displayed count
+    this.reactCount.textContent = usersArray.length.toString();
 
-      let oldReactCountInt = parseInt(oldReactCountText);
-      if (usersArray.length > oldReactCountInt) {
-        reactCountDidIncrease = true;
-      }
-      if (usersArray.length < oldReactCountInt) {
-        reactCountDidDecrease = true;
-      }
-
-      reactCount.textContent = usersArray.length.toString();
-
-      if (!isInitialization && updateReactionsIsByLoggedInUser) {
-        // Then we can change the background color, one direction or the other direction.
-        const reactButton = this.shadowRoot.getElementById(label + "-button");
-        if (!(reactButton instanceof HTMLButtonElement)) {
-          console.log(
-            "reactButton is NOT a Button element, reactButton is ",
-            reactButton,
-          );
-          return;
-        }
-
-        if (reactCountDidIncrease && !reactCountDidDecrease) {
-          this.isClicked = true;
-          // this.clickedBy = userWhoClicked;
-          reactButton.style.backgroundColor = "#b80";
-        } else if (reactCountDidDecrease && !reactCountDidIncrease) {
-          this.isClicked = false;
-          // this.clickedBy = null;
-          reactButton.style.backgroundColor = "#fa0";
-        }
-      } // END OF if (!isInitialization && updateReactionsIsByLoggedInUser)
+    // Shade in the reaction if the current user is reacting
+    if (currUserReacting) {
+      this.isClicked = true;
+      this.reactButton.style.backgroundColor = "#b80";
+    } else {
+      this.isClicked = false;
+      this.reactButton.style.backgroundColor = "#fa0";
     }
   }
 
+  /**
+   * Returns whether the current reaction has already been reacted to by
+   * the current user.
+   * @returns a boolean indicating if the user has reacted already.
+   */
   getIsClicked(): boolean {
     return this.isClicked;
+  }
+
+  /**
+   * Gets this reaction component's associated button element.
+   * @returns the HTMLButtonElement for this reaction component.
+   */
+  getReactButton(): HTMLButtonElement {
+    return this.reactButton;
+  }
+
+/**
+ * Gets this reaction component's associated react count.
+ * @returns the HTMLElement containing the text for the number of reactions.
+ */
+  getReactCount(): HTMLElement {
+    return this.reactCount
   }
 }
 
 class ReactionsDisplay extends HTMLElement {
-  private reactionNames: Set<string>;
-  private reactionNameToIconMap: Map<string, string>;
+  // The set of reactions currently used.
+  private reactionNames: Set<string> = new Set<string>();
+  // A list of the currently supported reactions.
+  private supportedReactions: string[] = ["smile", "frown", "like", "celebrate"];
+  // The map of reaction names to their associated icons.
+  private reactionNameToIconMap: Map<string, string> = new Map<string, string>([
+    ["smile", "lucide:smile"],
+    ["frown", "lucide:frown"],
+    ["like", "lucide:thumbs-up"],
+    ["celebrate", "lucide:party-popper"],
+  ]);
 
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.reactionNames = new Set<string>();
-    this.reactionNameToIconMap = new Map<string, string>([
-      ["smile", "lucide:smile"],
-      ["frown", "lucide:frown"],
-      ["like", "lucide:thumbs-up"],
-      ["celebrate", "lucide:party-popper"],
-    ]);
   }
 
-  updateDisplayWithReactionMap(
+  /**
+   * Initializes and displays each of the supported reactions for a post. 
+   * @param reactionMap a map of reaction names to the array of users who reacted with them.
+   * @param loggedInUser the name of the current logged in user.
+   */
+  initEachReaction(
     reactionMap: Map<string, string[]>,
-    postElement: HTMLElement,
     loggedInUser: string,
   ) {
-    console.log("RUN updateDisplayWithReactionMap");
-    console.log("reactionMap=", reactionMap);
-    if (this.shadowRoot) {
-      console.log("OUTER if (this.shadowRoot) is TRUE");
-      console.log("reactionMap=", reactionMap);
+    slog.info("ReactionsDisplay: initEachReaction beginning");
+    // Create a reaction component for each supported reaction
+    for (let reaction of this.supportedReactions) {
+      // Get the users who reacted to this post
+      const users = reactionMap.get(reaction);
+      // Get the icon representing the reaction
+      const curIcon = this.reactionNameToIconMap.get(reaction);
 
-      // Iterate over the map of reactions to arrays of usernames that
-      // have made that reaction.
+      // IMPORTANT: Add the reaction name ("smile") to the reactionNames
+      this.reactionNames.add(reaction);
 
-      console.log("REACTIONMAP BEFORE ITERATION:", reactionMap);
-      const reactionMapAsMap = new Map<string, string[]>(reactionMap);
-      const allReactions = ["smile", "frown", "like", "celebrate"];
-      for (let reaction of allReactions) {
-        const value = reactionMapAsMap.get(reaction);
+      // Creates a new reaction component.
+      const newReactionComponent = document.createElement(
+        "reaction-component",
+      ) as ReactionComponent;
+      newReactionComponent.id = reaction + "-reaction-component";
 
-        // IMPORTANT: Add the reaction name ("smile") to the reactionNames
-        this.reactionNames.add(reaction);
+      // Update the reaction component's reaction count
+      let newReactCount = newReactionComponent.getReactCount();
+      if (users) {
+        newReactCount.textContent = users.length.toString();
+      } else {
+        console.log("ReactionsDisplay: initEachReaction() could not find users array");
+        throw new Error(`Could not find the users who reacted!`);
+      }
 
-        const curIcon = this.reactionNameToIconMap.get(reaction);
-        if (curIcon && value) {
-          // Creates a <reaction-component> element.
-          const newReactionComponent = document.createElement(
-            "reaction-component",
-          ) as ReactionComponent;
-          newReactionComponent.id = reaction + "-reaction-component";
+      // Add properties to the new reaction's button
+      let newReactButton = newReactionComponent.getReactButton();
+      newReactButton.id = reaction + "-button";
+      // Change color based on if the current user reacted already
+      if (users.includes(loggedInUser)) {
+        newReactButton.style.backgroundColor = "#b80";
+      } else {
+        newReactButton.style.backgroundColor = "#fa0";
+      }
 
-          // reaction is 'label' . id is label + "-button"
-          newReactionComponent.updateDisplayWithUsers(
-            curIcon,
-            reaction,
-            value,
-            postElement,
-            loggedInUser,
-          );
-          newReactionComponent.updateReactionDisplay(
-            reaction,
-            value,
-            false,
-            true,
-            loggedInUser,
-          );
+      // Add the icon to the button
+      if (curIcon) {
+        let newIcon = document.createElement("iconify-icon");
+        newIcon.setAttribute("icon", curIcon);
+        newIcon.ariaLabel = reaction;
+        newReactButton.prepend(newIcon);
+      } else {
+        console.log("ReactionsDisplay: initEachReaction() could not find the reaction icon");
+        throw new Error(`Could not find the reaction icon!`);
+      }
 
-          if (this.shadowRoot) {
-            console.log(
-              "if (this.shadowRoot) is TRUE, so appending newReactionComponent to ReactionsDisplay's shadowRoot",
-            );
-            this.shadowRoot.appendChild(newReactionComponent);
-          }
-        }
+      // Update the reaction component's display
+      newReactionComponent.updateReaction(
+        users,
+        users.includes(loggedInUser)
+      )
+
+      // Add the new reaction to this reaction display
+      if (this.shadowRoot) {
+        this.shadowRoot.appendChild(newReactionComponent);
       }
     }
   }
 
+  /**
+   * Updates the current reactions according to new SSEs.
+   * @param newReactions the updated map of reactions to their users, provided by the SSE.
+   * @param currUser the current logged in user.
+   */
   updateReactionsDisplay(
     newReactions: Map<string, string[]>,
-    updateReactionsIsByLoggedInUser: boolean,
-    userWhoClicked: string,
+    currUser: string,
   ) {
-    console.log("newReactions=", newReactions);
-    const newReactionsAsMap = new Map<string, string[]>(
-      Object.entries(newReactions),
-    );
-
-    newReactionsAsMap.forEach((value: string[], key: string) => {
-      // IMPORTANT: Add the reaction name ("smile") to the reactionNames
-      this.reactionNames.add(key);
-
-      const curIcon = this.reactionNameToIconMap.get(key);
-
-      if (curIcon !== undefined) {
-        // Find the appropriate <reaction-component> element, which corresponds with
-        // the reaction of name "key".
-        if (this.shadowRoot) {
-          const curReactionComponent: ReactionComponent =
-            this.shadowRoot.getElementById(
-              key + "-reaction-component",
-            ) as ReactionComponent;
-          if (!(curReactionComponent instanceof ReactionComponent)) {
-            console.log(
-              "curReactionComponent is NOT a ReactionComponent element, curReactionComponent is ",
-              curReactionComponent,
-            );
-            return;
-          }
-          curReactionComponent.updateReactionDisplay(
-            key,
-            value,
-            updateReactionsIsByLoggedInUser,
-            false,
-            userWhoClicked,
+    // Update each support reaction's display
+    for (let reaction of this.supportedReactions) {
+      // Get the users who have reacted
+      let users = newReactions.get(reaction);
+      if (users && this.shadowRoot) {
+        // Get the reaction component associated with the reaction
+        const curReactionComponent = this.shadowRoot.getElementById(reaction + "-reaction-component");
+        if (!(curReactionComponent instanceof ReactionComponent)) {
+          console.log(
+            "curReactionComponent is NOT a ReactionComponent element, curReactionComponent is ",
+            curReactionComponent,
           );
+        throw new Error(`Could not update reactions!`);
         }
+
+        // Update the appropriate reaction component
+        curReactionComponent.updateReaction(
+          users,
+          users.includes(currUser)
+        );
+      } else {
+        // Could not find the array of users who reacted
+        console.log("ReactionsDisplay: updateReactionsDisplay() could not find reactions/users");
+        throw new Error(`Could not update reactions!`);
       }
-    });
+    }
   }
 
-  // reactionNames
+  /**
+   * Gets the current reaction display's supported reactions
+   * @returns a set of the currently supported reactions
+   */
   getReactionNames(): Set<string> {
     return this.reactionNames;
   }
@@ -357,31 +299,29 @@ customElements.define("reactions-display", ReactionsDisplay);
 export class PostComponent extends HTMLElement {
   // Represents the post's HTML component
   private postElem!: HTMLElement;
+  // Represents this post's reaction display
+  private reactionDisplay!: ReactionsDisplay;
 
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
 
+    // Get the post list and template for a post component
+    let postTemplate = document.querySelector("#post-template");
+    if (!(postTemplate instanceof HTMLTemplateElement)) {
+      console.log("postTemplate is not a template:", postTemplate);
+      throw new Error(`PostComponent: could not find a post's template!`);
+    }
+    // Create and add a new post from the template
+    const clonedPost = postTemplate.content.cloneNode(true);
     const newPost = document.createElement("section");
-
-    newPost.innerHTML = `<section class="post", id="post-card">
-    <section class="messagePlusReplyIconContainer" style="display: flex; justify-items: space-between; justify-content: space-between; width: 100%">
-      <section class="message", id="message-info">
-        User - Time
-      </section>
-      <section class="replyToPostIconContainer" tabindex="0"><iconify-icon icon="fa-solid:reply" aria-label="close" style="font-size: 40px;"></iconify-icon>
-      </section>
-    </section>
-    <section class="message", id="message-content"></section>
-  </section>`;
+    newPost.append(clonedPost);
 
     // Style the new post
     this.postElem = newPost;
-    
     this.postElem.style.backgroundColor = "#a0998f";
     this.postElem.style.width = "100%";
     this.postElem.style.paddingBottom = "100px";
-    
     this.postElem.style.borderRadius = "25px";
     this.postElem.style.padding = "20px";
 
@@ -390,11 +330,18 @@ export class PostComponent extends HTMLElement {
       console.log("postSectionEle is not a HTML element:", postSectionEle);
       return;
     }
-
     postSectionEle.style.width = "100%";
 
+    // Style the post header.
+    const postHeader = this.postElem.querySelector("#post-header");
+    if (!(postHeader instanceof HTMLElement)) {
+      slog.info("postHeader is not an HTML element");
+      throw new Error(`Could not create a new post!`);
+    }
+    postHeader.style.display = "flex";
+    postHeader.style.flexDirection = "row";
+
     // Get the reply icon inside the component
-    // const replyToPostIconContainerEle = newPost.querySelector(".replyToPostIconContainer");
     const replyToPostIconContainerEle = this.postElem.querySelector(
       ".replyToPostIconContainer",
     );
@@ -403,134 +350,61 @@ export class PostComponent extends HTMLElement {
         "replyToPostIconContainerEle is not a HTML element:",
         replyToPostIconContainerEle,
       );
-      return;
+      throw new Error(`Could not create a new post!`);
     }
+
     // Style the reply icon
-    
     replyToPostIconContainerEle.style.textAlign = "right";
-    
 
-
-    // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
-    // this.postElem.style.marginRight = '50px';
-
-    // Create the section for the post's reactions and style it.
-    const msgReactions = document.createElement("reaction-component");
+    // Create the reactions display component
+    const msgReactions = document.createElement("reactions-display");
+    if (!(msgReactions instanceof ReactionsDisplay)) {
+      console.log("PostComponent: msgReactions is not a ReactionsDisplay");
+      throw new Error(`Could not create a new post!`);
+    }
+    // Style the reactions display component
     msgReactions.style.display = "flex";
     msgReactions.style.flexDirection = "row";
     msgReactions.style.alignItems = "center";
-    if (!(msgReactions instanceof ReactionComponent)) {
-      console.log("No reaction-component element");
+
+    this.reactionDisplay = msgReactions;
+
+    // Add the reactions to the post card
+    let cardSection = this.postElem.querySelector("#post-card");
+    if (!(cardSection instanceof HTMLElement)) {
+      console.log("cardSection is not an HTML element:", cardSection);
+      throw new Error(`Could not create a new post!`);
     }
+    cardSection.append(msgReactions);
 
     // Append the component to the shadow root.
     if (this.shadowRoot) {
       this.shadowRoot.append(newPost);
     } else {
       console.log("PostComponent: Could not create shadow root!");
+      throw new Error(`Could not create a new post!`);
     }
   }
 
   connectedCallback(): void {
-    // Get the reply icon for this post.
-    // let replyToPostIconContainer = this.replyElem;
-
-    // I moved this.postElem event listeners for "mouseenter" and "mouseleave" from
-    // here to a method of PostComponent.
-
     // Handle new reactions and update this reaction counter
     this.postElem.addEventListener("updateReactionEvent", ((
       evt: CustomEvent<UpdateReactionEvent>,
     ) => {
-      console.log("UPDATE REACTION EVENT");
-      slog.info("postView: UpdateReactionEvent Listener beginning");
-      // this.setReactions(evt.detail.reactions, false);
-
-      console.log("evt.detail.reactions=", evt.detail.reactions);
-
-      console.log("typeof(evt.detail.reactions)=", typeof evt.detail.reactions);
-
-      const reactionsDisplayEle = this.postElem.querySelector(
-        "reactions-display",
-      ) as ReactionsDisplay;
-      reactionsDisplayEle.updateReactionsDisplay(
+      this.reactionDisplay.updateReactionsDisplay(
         evt.detail.reactions,
-        evt.detail.updateReactionsIsByLoggedInUser,
-        evt.detail.userWhoClicked,
+        evt.detail.currUser,
       );
     }) as EventListener);
-  } // END of connectedCallback() method.
+  }
 
   /**
-   * Sets the message's reactions.
-   * @param reactionMap a map of reactions to their reacting users.
+   * Gets the current post's HTML representation.
+   * @returns the HTMLElement that contains this post's information
    */
-  setReactions(
-    reactionMap: Map<string, string[]>,
-    appendReactionsToDOM: boolean,
-    loggedInUser: string,
-  ) {
-    console.log("RUN setReactions");
-    console.log("reactionMap=", reactionMap);
-
-    // Create the section for the post's reactions.
-    const msgReactions = document.createElement(
-      "reactions-display",
-    ) as ReactionsDisplay;
-    msgReactions.style.display = "flex";
-    msgReactions.style.flexDirection = "row";
-    msgReactions.style.alignItems = "center";
-    // if (!(msgReactions instanceof ReactionComponent)) {
-    if (!(msgReactions instanceof ReactionsDisplay)) {
-      console.log("No reactions-display element");
-    } else {
-      msgReactions.updateDisplayWithReactionMap(
-        reactionMap,
-        this.postElem,
-        loggedInUser,
-      );
-      // msgReactions.updateReactionsDisplay(reactionMap, true);
-      /*
-      msgReactions.displayReaction(reactionMap, "lucide:smile", "smile", this.postElem);
-      msgReactions.displayReaction(reactionMap, "lucide:frown", "frown", this.postElem);
-      msgReactions.displayReaction(reactionMap, "lucide:thumbs-up", "like", this.postElem);
-      msgReactions.displayReaction(reactionMap, "lucide:party-popper", "celebrate", this.postElem);
-      */
-    }
-
-    // Add the reactions to the card
-    let cardSection = this.postElem.querySelector("#post-card");
-
-    if (!(cardSection instanceof HTMLElement)) {
-      console.log("cardSection is not an HTML element:", cardSection);
-      return;
-    }
-
-    /*
-    const smileButton = cardSection.querySelector("button#lucide:smile-button");
-    if (!(smileButton instanceof HTMLButtonElement)) {
-      console.log("smileButton is not an HTML Button element:", smileButton);
-      return;
-    }
-    smileButton.
-    */
-
-    console.log("RIGHT BEFORE I append msgReactions to cardSection");
-    console.log("appendReactionsToDOM=", appendReactionsToDOM);
-    if (appendReactionsToDOM) {
-      cardSection.append(msgReactions);
-    }
-  }
-
-  getPostElem() {
+  getPostElem(): HTMLElement {
     return this.postElem;
   }
-
-  /*
-    setIsSelected(newIsSelected: boolean) {
-      this.isSelected = newIsSelected;
-    }
-    */
 }
 
 customElements.define("reaction-component", ReactionComponent);
@@ -552,12 +426,14 @@ export class PostView {
   private postList!: HTMLOListElement;
   // The list of current top-level posts displayed
   private posts: Post[] = [];
+
   /* 
   The Map of undisplayed replies waiting for their parents.
   Keys are parents and their values are the replies dependent on them
   */
   private pendingReplies: Map<string, Post[]> = new Map<string, Post[]>();
 
+  // A boolean indicating if a reply post is selected.
   private aPostIsSelected: boolean = false;
 
   constructor() {
@@ -568,19 +444,19 @@ export class PostView {
     // Check their types
     if (!(msgInput instanceof HTMLTextAreaElement)) {
       slog.info("msgInput is not a textarea element");
-      throw new Error(`postView: Could not find the message input`);
+      throw new Error(`postView: Could not find the message input!`);
     }
 
     if (!(msgSend instanceof HTMLButtonElement)) {
       slog.info("msgSend is not an button element");
-      throw new Error(`postView: Could not find the message send button`);
+      throw new Error(`postView: Could not find the message send button!`);
     }
 
     // Get the replying to info container
     const replyToInfo = document.getElementById("reply-to-info");
     if (!(replyToInfo instanceof HTMLParagraphElement)) {
       console.log("replyToInfoDiv is not a Paragraph element:", replyToInfo);
-      throw new Error(`postView: Could not find the reply to info text`);
+      throw new Error(`postView: Could not find the reply to info text!`);
     }
     this.replyToInfo = replyToInfo;
     this.replyToInfo.style.display = "inline";
@@ -590,7 +466,7 @@ export class PostView {
     if (!(closeReplyIconEle instanceof HTMLElement)) {
       console.log("closeReplyIconEle is not a element:", closeReplyIconEle);
       throw new Error(
-        `postView: Could not find the button that closes a reply`,
+        `postView: Could not find the button that closes a reply!`,
       );
     }
     this.closeReplyIcon = closeReplyIconEle;
@@ -602,7 +478,7 @@ export class PostView {
     const postList = document.getElementById("comment-container");
     if (!(postList instanceof HTMLOListElement)) {
       console.log("postList is not an HTMLOListElement:", postList);
-      throw new Error(`postView: Could not find the list of all posts`);
+      throw new Error(`postView: Could not find the list of all posts!`);
     }
     this.postList = postList;
 
@@ -623,39 +499,18 @@ export class PostView {
       const buttonSound = new ButtonSound();
       buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1313.mp3");
 
-      /*
-      this.postToReplyToPath = "";
-      this.postToReplyToId = "";
-      this.aPostIsSelected = false;
-
-      this.replyToInfo.textContent = "";
-      */
-
       this.updateWhenUnselectPost();
 
       msgInput.value = "";
     });
-
-    document.addEventListener(
-      "pendingReplyEvent",
-      (evt: CustomEvent<PendingReplyEvent>) => {
-        // Add the reply and its parent to the pending map
-        let parentsReplies = this.pendingReplies.get(evt.detail.reply.parent);
-        if (parentsReplies == undefined) {
-          this.pendingReplies.set(evt.detail.reply.parent, [evt.detail.reply]);
-        } else {
-          parentsReplies.push(evt.detail.reply);
-        }
-      },
-    );
   }
 
-  /*
-  update both the visual display (the UI webpage)
-  and the PostView object's data fields.
-  */
-  updateWhenUnselectPost() {
-    console.log("this.postToReplyToId=", this.postToReplyToId);
+  /**
+   * Updates the UI when a post is no longer being replied to.
+   * Unhighlights the reply target and updates the "Reply to" text.
+   */
+  updateWhenUnselectPost(): void {
+    slog.info("postView: updateWhenUnselectPost() beginning");
     const selectedPostLIEle = document.getElementById(this.postToReplyToId);
     if (!(selectedPostLIEle instanceof HTMLLIElement)) {
       console.log(
@@ -687,20 +542,15 @@ export class PostView {
     this.replyToInfo.style.visibility = "hidden";
 
     this.closeReplyIcon.style.visibility = "hidden";
-    // this.closeReplyIcon.style.display = "none";
 
-    // this.setAPostIsSelected(false);
     this.aPostIsSelected = false;
-  }
-
-  setAPostIsSelected(newAPostIsSelected: boolean) {
-    this.aPostIsSelected = newAPostIsSelected;
   }
 
   /**
    * Displays a new post in the current channel.
    *
    * @param post the new post to be displayed
+   * @param loggedInUser the current user
    * @returns the new PostComponent created to display the given post
    */
   displayNewPost(post: Post, loggedInUser: string): HTMLLIElement {
@@ -710,46 +560,55 @@ export class PostView {
     const newPost = document.createElement("post-component");
     if (!(newPost instanceof PostComponent)) {
       slog.info("Could not create a post-component");
-      throw new Error(`displayNewPost(): Could not create a PostComponent`);
+      throw new Error(`displayNewPost(): Could not create a PostComponent!`);
     }
 
     // Get the new post component's shadow root
     const postShadow = newPost.shadowRoot;
     if (!(postShadow instanceof ShadowRoot)) {
       slog.info("displayNewPost(): newPost does not have a shadow root");
-      throw new Error(`displayNewPost(): newPost does not have a shadow root`);
+      throw new Error(`displayNewPost(): newPost does not have a shadow root!`);
     }
 
     /*
     Get the post's message content and user-time info containers.
     Input the message and meta info into the new post.
     */
-    let msgContent = postShadow.querySelector("#message-content");
-    let msgInfo = postShadow.querySelector("#message-info");
+    const msgContent = postShadow.getElementById("message-content");
+    const msgInfo = postShadow.getElementById("message-info");
+
     if (!(msgContent instanceof HTMLElement)) {
       console.log("msgContent is not an HTML element:", msgContent);
       throw new Error(
-        `displayNewPost(): Could not find the post's message content`,
+        `Could not create a new post!`
       );
     }
+
     if (!(msgInfo instanceof HTMLElement)) {
       console.log("msgInfo is not an HTML element:", msgInfo);
       throw new Error(
-        `displayNewPost(): Could not find the post's message info`,
+        `Could not create a new post!`
       );
     }
+
     msgContent.innerHTML = this.renderMarkdown(post.msgContent);
+    msgContent.style.marginTop = "5px";
+    msgContent.style.marginBottom = "10px";
     const date = new Date(post.time).toString();
     msgInfo.textContent = post.user + " - " + date;
 
     // Get the reply icon element
-    let replyIcon = postShadow.querySelector(".replyToPostIconContainer");
-    if (!(replyIcon instanceof HTMLElement)) {
-      console.log("replyIcon is not an HTML element:", replyIcon);
-      throw new Error(`displayNewPost(): Could not find the post's reply icon`);
+    const replyButton = postShadow.querySelector(".replyToPostIconContainer");
+
+    if (!(replyButton instanceof HTMLElement)) {
+      console.log("replyButton is not an HTML element:", replyButton);
+      throw new Error(`displayNewPost(): Could not find the post's reply icon!`);
     }
-    // The user is wants to reply to this post: update the displayed parent
-    replyIcon.addEventListener("click", () => {
+
+    replyButton.style.marginLeft = "auto";
+
+    // The user wants to reply to this post: update the displayed parent
+    replyButton.addEventListener("click", () => {
       if (!this.aPostIsSelected) {
         this.postToReplyToPath = post.path;
         this.postToReplyToId = post.path;
@@ -758,16 +617,11 @@ export class PostView {
         this.replyToInfo.style.visibility = "visible";
 
         this.closeReplyIcon.style.visibility = "visible";
-        // this.closeReplyIcon.style.display = "";
 
         this.aPostIsSelected = true;
 
-        // XYZ
-        // newPost.setIsSelected(true);
         newPost.getPostElem().style.backgroundColor = "#d0c9bf";
         newPost.getPostElem().style.border = "5px solid #a33";
-
-        // this. style.backgroundColor = "#d0c9bf";
       }
     });
 
@@ -795,43 +649,25 @@ export class PostView {
       this.appendNewPost(newReply, post, post.children, loggedInUser);
     }) as EventListener);
 
-    newPost.setReactions(post.reactions, true, loggedInUser);
-
     // Add effects when the user's mouse hovers over it.
     newPost
       .getPostElem()
-      .addEventListener("mouseenter", (event: MouseEvent) => {
+      .addEventListener("mouseenter", () => {
         if (!this.aPostIsSelected) {
-          console.log("MOUSEENTER ON postElem element.");
           newPost.getPostElem().style.backgroundColor = "#d0c9bf";
         }
-        // replyToPostIconContainerEle.removeAttribute("hidden");
-        // replyToPostIconContainer.style.visibility = "visible";
       });
 
     newPost
       .getPostElem()
-      .addEventListener("mouseleave", (event: MouseEvent) => {
-        console.log("MOUSELEAVE OUT OF postElem element.");
-
+      .addEventListener("mouseleave", () => {
         if (!this.aPostIsSelected) {
           newPost.getPostElem().style.backgroundColor = "#a0998f";
         }
-
-        // replyToPostIconContainerEle.setAttribute("hidden", "hidden");
-        // replyToPostIconContainer.style.visibility = "hidden";
       });
 
-    // for each reaction button, I need to add a listener for when you click that reaction button.
-    let cardSection = newPost.getPostElem().querySelector("#post-card");
-
-    if (!(cardSection instanceof HTMLElement)) {
-      console.log("cardSection is not an HTML element:", cardSection);
-      return newPostListElem;
-    }
-
-    // const newPostReactionsDisplay = newPost.querySelector("reactions-display") as ReactionsDisplay;
-    const newPostReactionsDisplay = cardSection.querySelector(
+    // Get the new post's reaction display
+    const newPostReactionsDisplay = newPost.getPostElem().querySelector(
       "reactions-display",
     ) as ReactionsDisplay;
     if (!(newPostReactionsDisplay instanceof ReactionsDisplay)) {
@@ -839,57 +675,51 @@ export class PostView {
         "newPostReactionsDisplay is NOT a instance of ReactionsDisplay. newPostReactionsDisplay is ",
         newPostReactionsDisplay,
       );
-      return newPostListElem;
+      throw new Error(`Could not create a new post!`);
     }
 
-    console.log("IN DISPLAYNEWPOST, post.path=", post.path);
+    // Initialize the post's reaction display
+    newPostReactionsDisplay.initEachReaction(post.reactions, loggedInUser);
 
+    // Add listeners to each reaction for the user to react
     const newPostReactionNames = newPostReactionsDisplay.getReactionNames();
     newPostReactionNames.forEach((label) => {
-      console.log(label);
       if (newPostReactionsDisplay.shadowRoot) {
-        const curReactionComponent: ReactionComponent =
-          newPostReactionsDisplay.shadowRoot.getElementById(
-            label + "-reaction-component",
-          ) as ReactionComponent;
+        // Get the reaction component associated with the reaction
+        const curReactionComponent = newPostReactionsDisplay.shadowRoot.getElementById(label + "-reaction-component");
         if (!(curReactionComponent instanceof ReactionComponent)) {
           console.log(
             "curReactionComponent is NOT a ReactionComponent element, curReactionComponent is ",
             curReactionComponent,
           );
-          return;
+          throw new Error(`Could not create a new post!`);
         }
-        // curReactionComponent.
-        // Question: Should I CHANGE from curReactionComponent.addEventListener to reactionButton.addEventListener ???
-        curReactionComponent.addEventListener(
-          "click",
-          async (event: MouseEvent) => {
-            console.log("CLICK ON reactionIconWithCountButton");
-            let operation: string;
 
-            // Check whether the user has already reacted.
-            if (curReactionComponent.getIsClicked()) {
-              operation = "ArrayRemove";
-            } else {
-              operation = "ArrayAdd";
-            }
+        curReactionComponent.addEventListener("click", async () => {
+          let operation: string;
 
-            // Send an event to main to request a PATCH for this reaction
-            const newReactionEvent = new CustomEvent("sendReactionEvent", {
-              detail: {
-                path: post.path,
-                op: operation,
-                reaction: label,
-              },
-            });
-            document.dispatchEvent(newReactionEvent);
+          // Check whether the user has already reacted.
+          if (curReactionComponent.getIsClicked()) {
+            operation = "ArrayRemove";
+          } else {
+            operation = "ArrayAdd";
+          }
 
-            const buttonSound = new ButtonSound();
-            buttonSound.playSound(
-              "https://bigsoundbank.com/UPLOAD/mp3/2278.mp3",
-            );
-          },
-        );
+          // Send an event to main to request a PATCH for this reaction
+          const newReactionEvent = new CustomEvent("sendReactionEvent", {
+            detail: {
+              path: post.path,
+              op: operation,
+              reaction: label,
+            },
+          });
+          document.dispatchEvent(newReactionEvent);
+
+          const buttonSound = new ButtonSound();
+          buttonSound.playSound(
+            "https://bigsoundbank.com/UPLOAD/mp3/2278.mp3",
+          );
+        });
       }
     });
 
@@ -936,7 +766,7 @@ export class PostView {
             parentElem,
           );
           throw new Error(
-            `appendNewPost(): Could not find the parent HTML element to append to`,
+            `Could not create a new post!`,
           );
         }
         parentElem.after(newPostLiElem);
@@ -957,7 +787,7 @@ export class PostView {
           previousHTMLLiElem,
         );
         throw new Error(
-          `appendNewPost(): Could not find the previous HTML element to append to`,
+          `Could not create a new post!`,
         );
       }
       previousHTMLLiElem.after(newPostLiElem);
@@ -975,6 +805,20 @@ export class PostView {
         });
         newPostLiElem.dispatchEvent(newReplyEvent);
       }
+    }
+  }
+
+  /**
+   * Adds a pending reply to wait on its parent to be displayed.
+   * @param reply The current reply's data to be shown in the future.
+   */
+  addPendingReply(reply: Post): void {
+    // Add the reply and its parent to the pending map
+    let parentsReplies = this.pendingReplies.get(reply.parent);
+    if (parentsReplies == undefined) {
+      this.pendingReplies.set(reply.parent, [reply]);
+    } else {
+      parentsReplies.push(reply);
     }
   }
 
@@ -1023,9 +867,6 @@ export class PostView {
       /\[([^\]]+)\]\(([^)]+)\)/g,
       `<a href='$2' target='_blank'>$1</a>`,
     );
-
-    console.log("AFTER replacing something with <a> elements, text=");
-    console.log(text);
 
     // Format reaction emojis.
     text = text.replace(/:(\w+):/g, (match, reactionName) => {

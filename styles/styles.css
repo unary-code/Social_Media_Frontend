@@ -6,29 +6,11 @@ body {
   overflow: hidden;
 }
 
-/*
-.full-page {
-  display: flex;
-  height: 100vh;
-  flex-direction: column;
-
-}
-*/
-
 .full-page {
   display: flex;
   flex-direction: column;
   height: 100%;
 }
-/*
-.app-page {
-  display: flex;
-  height: 100%;
-  flex-grow: 0;
-  // does flex-grow: 1; expand the height to take up the rest of the parent container, just like flex: 1 0 auto;
-  background-color: #fffcf4;
-}
-*/
 
 .app-page {
   flex: 1;
@@ -59,6 +41,12 @@ section.header {
   margin: 5%;
 }
 
+.workspace-banner {
+  text-align: center;
+  font-weight: bold;
+  margin: 10px;
+}
+
 ul#sidebar-channels-list {
   list-style-type: none;
   margin: 0;
@@ -76,7 +64,6 @@ ul#sidebar-channels-list {
   margin-top: 20px;
   margin-bottom: 20px;
   border-radius: 8px;
-  /* text-align: center; */
   padding-left: 10px;
   display: flex;
   align-items: center;
@@ -87,75 +74,18 @@ ul#sidebar-channels-list {
   user-select: none;
 }
 
-/* Changed from .msg-inputs to .msg-inputs-plus-reply-div */
-/*
-.msg-inputs-plus-reply-div {
-  position: fixed;
-  bottom: 0;
-  display: flex;
-  flex-direction: row;
-  width: 100%;
+.channel-sidebar {
+  ul { 
+    list-style: none;
+    padding-left: 0;
+  }
 }
-
-.msg-inputs {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-
-.reply-to-info-div {
-  display: block;
-  background-color: red;
-  width: 60%;
-}
-
-.msg-inputs .msg-input {
-  width: 60%;
-  overflow: hidden;
-  background-color: #f0e9df;
-  color: #286c84;
-  border: 1px solid #286c84;
-}
-
-.msg-inputs .send-button{
-  background-color: #f0e9df; 
-  color: #286c84;
-  border: 1px solid #286c84;
-  margin-left: 2px;
-  width: 10%;
-  overflow: hidden;
-  justify-content: center;
-}
-*/
-
-/*
-.msg-inputs-plus-reply-div {
-  /*
-  position: fixed;
-  bottom: 0;
-  */
-/*
-  display: flex;
-  flex-wrap: wrap;
-  flex-direction: row;
-  /* background-color: #f00; */
-/*width: 70%;
-  height: 100px;
-}
-*/
 
 .msg-inputs-plus-reply-section {
   background-color: #f0e9df;
   height: 120px;
   display: table-row;
 }
-
-/*
-.msg-inputs {
-  background-color: purple;
-  padding: 5px;
-}
-*/
 
 .msg-section-column-1 {
   display: flex;
@@ -175,7 +105,6 @@ ul#sidebar-channels-list {
   flex-direction: column;
   width: 50px;
   background-color: #55f;
-  /* flex-grow: 1; */
 }
 
 .dummy-div {
@@ -193,29 +122,6 @@ ul#sidebar-channels-list {
   color: #fff;
   border: none;
 }
-/*
-.main-page-content {
-  margin: 1%;
-  overflow: scroll;
-
-
-  // flex-grow: 1;
-  // height: 55%;
-}
-*/
-
-/*
-.main-page-content {
-  flex: 1;
-  /* overflow: auto; */
-  /* margin-right: 5%; */
-  /*
-  background-color: white;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-*/
 
 .main-page-content {
   flex: 1;
@@ -273,19 +179,13 @@ ul#sidebar-channels-list {
 }
 
 .workspaceNameWithDeleteButtonContainer {
-  /* background-color: orange; */
   display: flex;
   justify-content: space-between;
-  /* justify-items: space-between; */
-  /* align-items: space-between; */
-  /* align-content: space-between; */
   margin-bottom: 30px;
   font-size: 1.8em;
   padding-top: 10px;
   padding-bottom: 10px;
-
   user-select: none;
-
   margin-right: 10px;
 }
 
@@ -362,6 +262,14 @@ ul#sidebar-channels-list {
   right: 20;
 }
 
+.displayed-username {
+  margin-right: 10px;
+}
+
+.logout-button {
+  margin-right: 10px;
+}
+
 ol li {
   list-style: none;
 }
@@ -391,30 +299,12 @@ ol {
   color: #0e4574;
 }
 
-/* .message-reactions {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-} */
-
-/* .reaction-button {
-  margin-top: 5px;
-  margin-left: 10px;
-  margin-right: 10px;
-} */
-
 .reactionIconWithCountSectionClass {
   border-radius: 5px;
   background-color: #f00;
   padding: 10px;
   width: 25px;
 }
-
-/*
-.comment-container {
-  background-color: #faf;
-}
-*/
 
 .comment-container {
   margin-left: 20px;
@@ -430,27 +320,25 @@ section.main-page {
   flex-direction: column;
   overflow: hidden;
   background-color: #fff;
-  /* background-color: #f00; */
-  /* height: 100%; */
 }
 
 section.msg-inputs-plus-reply-section {
   width: 100%;
   display: flex;
   flex-direction: column;
-  /* justify-items: space-between; */
-  /* justify-content: space-between; */
 }
 
 .msg-section-row-3 {
   display: flex;
   flex-direction: row;
-  background-color: green;
   width: 80%;
+  margin-top: 5px;
+  margin-bottom: 5px;
 }
 
 .msg-input {
   flex-grow: 1;
+  margin-right: 5px;
 }
 
 textarea.msg-input {
@@ -463,17 +351,8 @@ button.send-button {
 
 .container {
   background-color: #fff;
-  /* flex-grow: 1; */
   overflow: auto;
   height: calc(100% - 120px);
-  /*
-  table-layout:fixed;
-  background-size: contain;
-  background-repeat: no-repeat;
-  */
-  /* display: table-cell; */
-  /* display: table-row; */
-  /* height: 100%; */
 }
 
 .channel-banner {

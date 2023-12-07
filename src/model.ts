@@ -7,14 +7,6 @@ import EventSchema from "../schemas/event.json";
 
 /**
  * Event for sending server-sent event data to main for processing.
- * Contains a JSON object with the path to the document that has been deleted.
- */
-export type SSEDeleteEvent = {
-  JSONpath: any;
-};
-
-/**
- * Event for sending server-sent event data to main for processing.
  * Contains a JSON object with the updated document's data.
  */
 export type SSEUpdateEvent = {
@@ -24,7 +16,6 @@ export type SSEUpdateEvent = {
 declare global {
   // Map containing the events that will be sent between view and main.
   interface DocumentEventMap {
-    sseDeleteEvent: CustomEvent<SSEDeleteEvent>;
     sseUpdateEvent: CustomEvent<SSEUpdateEvent>;
   }
 }
@@ -32,7 +23,7 @@ declare global {
 /**
  * Wrapper around fetch to return a Promise that resolves to the desired
  * type. This function does not validate whether the response actually
- * conforms to that type.
+ * conforms to that type. Will time out after 5 seconds if the fetch does not return.
  *
  * @param url      url to fetch from
  * @param options  fetch options
@@ -59,7 +50,7 @@ function typedFetch<T>(url: string, options?: RequestInit): Promise<T> {
       throw new Error(response.statusText);
     }
 
-    // Return encoded JSON
+    // Return JSON
     try {
       return response.json() as Promise<T>;
     } catch (error) {
@@ -215,10 +206,6 @@ export class Model {
   subscribeCol(path: string, authToken: string): void {
     path = this.url + path + "?mode=subscribe";
 
-    // Create a JSON schema validator.
-    const Ajv = require("ajv");
-    const ajv = new Ajv();
-
     fetchEventSource(path, {
       // Pass in the headers
       method: "GET",
@@ -230,37 +217,7 @@ export class Model {
 
       // Handle the messages
       onmessage(msg: EventSourceMessage) {
-        // Validate the message from the query
-        const valid = ajv.validate(EventSchema, msg);
-        if (!valid) {
-          slog.info("subscribeCol: Failed to validate response.");
-          console.log(ajv.errors);
-          throw new Error(`Internal Server Error: Could not validate message`);
-        }
-
-        switch (msg.event) {
-          case "": // Database sent an empty message for keeping connection open
-            console.log('SSE sent message: "', msg.data, '"');
-            break;
-          case "update": // Database had either a new post or a post modification
-            // Convert the data to JSON and send it to main
-            let eventData = JSON.parse(msg.data);
-            const newSSEUpdateEvent = new CustomEvent("sseUpdateEvent", {
-              detail: { JSONdata: eventData },
-            });
-            document.dispatchEvent(newSSEUpdateEvent);
-            break;
-          case "delete": // Database had a post deleted
-            // Convert the data to JSON and send it to main
-            let eventPath = JSON.parse(msg.data);
-            const newSSEDeleteEvent = new CustomEvent("sseDeleteEvent", {
-              detail: { JSONpath: eventPath },
-            });
-            document.dispatchEvent(newSSEDeleteEvent);
-            break;
-          default:
-            console.log("SSE sent unknown event: ", msg);
-        }
+        processSSE(msg);
       },
 
       // Keep connection open when the browser tab/window is hidden
@@ -370,15 +327,48 @@ export class Model {
       },
     };
 
-    console.log("options.body=", options.body);
-
     const docUrl = this.url + path;
-
-    console.log("this.url=", this.url);
-    console.log("path=", path);
-
-    console.log("docUrl=", docUrl);
-
     return typedFetch<JSON>(docUrl, options);
+  }
+}
+
+/**
+ * onmessage helper function.
+ */
+export function processSSE(msg: EventSourceMessage): void {
+  // Create a JSON schema validator.
+  const Ajv = require("ajv");
+  const ajv = new Ajv();
+
+  // Validate the message from the query
+  const valid = ajv.validate(EventSchema, msg);
+  if (!valid) {
+    slog.info("subscribeCol: Failed to validate response.");
+    console.log(ajv.errors);
+    throw new Error(`Internal Server Error: Could not validate message`);
+  }
+
+  switch (msg.event) {
+    case "": // Database sent an empty message for keeping connection open
+      console.log('SSE sent message: "', msg.data, '"');
+      break;
+    case "update": // Database had either a new post or a post modification
+      // Convert the data to JSON and send it to main
+      let eventData = JSON.parse(msg.data);
+      const newSSEUpdateEvent = new CustomEvent("sseUpdateEvent", {
+        detail: { JSONdata: eventData },
+      });
+      document.dispatchEvent(newSSEUpdateEvent);
+      break;
+    case "delete": // Database had a post deleted
+      // Convert the data to JSON and send it to main
+      let eventPath = JSON.parse(msg.data);
+      const newSSEDeleteEvent = new CustomEvent("sseDeleteEvent", {
+        detail: { JSONpath: eventPath },
+      });
+      document.dispatchEvent(newSSEDeleteEvent);
+      break;
+    default:
+      console.log("SSE sent unknown event: ", msg);
   }
 }
