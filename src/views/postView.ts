@@ -599,7 +599,6 @@ export class PostView {
 
     // Get the reply icon element
     const replyButton = postShadow.querySelector(".replyToPostIconContainer");
-
     if (!(replyButton instanceof HTMLElement)) {
       console.log("replyButton is not an HTML element:", replyButton);
       throw new Error(`displayNewPost(): Could not find the post's reply icon!`);
@@ -622,6 +621,14 @@ export class PostView {
 
         newPost.getPostElem().style.backgroundColor = "#d0c9bf";
         newPost.getPostElem().style.border = "5px solid #a33";
+
+        let position = this.findReplyPosition(Date.now(), post, post.children);
+        let previousPost = position[0];
+        if (previousPost) {
+          let exampleHTML = document.createElement("section");
+          exampleHTML.innerText = "example of where the message box will go for a reply";
+          previousPost.after(exampleHTML);
+        }
       }
     });
 
@@ -646,7 +653,7 @@ export class PostView {
       let newReply: Post = evt.detail.reply;
       newReply.level = post.level + 1;
 
-      this.appendNewPost(newReply, post, post.children, loggedInUser);
+      this.appendNewPost(newReply, post, loggedInUser);
     }) as EventListener);
 
     // Add effects when the user's mouse hovers over it.
@@ -732,20 +739,63 @@ export class PostView {
    * in the appropriate time-sent order.
    * @param post the object containing the post data to add to the display
    * @param parent the parent of the post. Undefined if post is top-level.
-   * @param lst the list of posts at the same reply level as post
    */
   appendNewPost(
     post: Post,
     parent: Post | undefined,
-    lst: Post[] = this.posts,
     loggedInUser: string,
   ): void {
     const newPostLiElem = this.displayNewPost(post, loggedInUser);
 
+    let lst = this.posts;
+    if (parent) {
+      lst = parent.children;
+    }
+
+    // Find the currect position to add the new post amongst its parent's replies
+    let position = this.findReplyPosition(post.time, parent, lst);
+    let previousPost = position[0];
+    let postIdx = position[1];
+
+    // Append the new post to the HTML display
+    if (!previousPost) {
+      this.postList.prepend(newPostLiElem);
+    } else {
+      previousPost.after(newPostLiElem);
+    }
+
+    // Add the new post to the list of replies/top-level posts
+    lst.splice(postIdx, 0, post);
+
+    // Notify that this post's pending replies can be displayed now
+    let pendingReplies = this.pendingReplies.get(post.path);
+    if (pendingReplies != undefined) {
+      for (let reply of pendingReplies) {
+        const newReplyEvent = new CustomEvent("displayNewReplyEvent", {
+          detail: { reply: reply },
+        });
+        newPostLiElem.dispatchEvent(newReplyEvent);
+      }
+    }
+  }
+
+
+  /**
+   * Finds the position of a new post. Accounts for replies and time positioning.
+   * @param timeSent the time at which the new post is sent.
+   * @param parent the parent of the new post, can be undefined if the post is top-level.
+   * @param lst the list of posts residing at the same reply hierarchy as post.
+   * @returns an array where the first element is the HTML representation of the post
+   *          immediately preceeding the new reply. The second element is the index that
+   *          the post should be inserted in the given lst.
+   */
+  findReplyPosition(timeSent: number, parent: Post | undefined, lst: Post[]): [HTMLLIElement | undefined, number] {
+    slog.info("postView: findReplyPosition() beginning");
+
     let currIdx = 0;
     // Find the currect position to add the new post amongst its parent's replies
     while (currIdx < lst.length) {
-      if (post.time < lst[currIdx].time) {
+      if (timeSent < lst[currIdx].time) {
         break;
       } else {
         currIdx++;
@@ -755,8 +805,7 @@ export class PostView {
     // Post should be first
     if (currIdx == 0) {
       if (parent == undefined) {
-        // Post is at the top of the page
-        this.postList.prepend(newPostLiElem);
+        return [, currIdx];
       } else {
         // This post is the first reply of a post
         let parentElem = document.getElementById(parent.path);
@@ -769,7 +818,7 @@ export class PostView {
             `Could not create a new post!`,
           );
         }
-        parentElem.after(newPostLiElem);
+        return [parentElem, currIdx];
       }
     } else {
       // Find the post before the current post
@@ -790,21 +839,7 @@ export class PostView {
           `Could not create a new post!`,
         );
       }
-      previousHTMLLiElem.after(newPostLiElem);
-    }
-
-    // Add the new post to the list of replies/top-level posts
-    lst.splice(currIdx, 0, post);
-
-    // Notify that this post's pending replies can be displayed now
-    let pendingReplies = this.pendingReplies.get(post.path);
-    if (pendingReplies != undefined) {
-      for (let reply of pendingReplies) {
-        const newReplyEvent = new CustomEvent("displayNewReplyEvent", {
-          detail: { reply: reply },
-        });
-        newPostLiElem.dispatchEvent(newReplyEvent);
-      }
+      return [previousHTMLLiElem, currIdx];
     }
   }
 

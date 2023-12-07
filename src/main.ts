@@ -789,7 +789,7 @@ export function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>, ajv: A
     };
 
     if (postParent == "") {
-      postView.appendNewPost(newPost, undefined, undefined, loggedInUser);
+      postView.appendNewPost(newPost, undefined, loggedInUser);
     } else {
       // Look for the reply's parent
       let parent = document.getElementById(postParent);
