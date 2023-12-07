@@ -49,8 +49,6 @@ declare const process: {
  * Initial entry to point of the application.
  */
 export function main(): void {
-  let authToken: string;
-
   slog.info("Using database", [
     "database",
     `${process.env.DATABASE_HOST}${process.env.DATABASE_PATH}`,
@@ -65,7 +63,6 @@ export function main(): void {
   const workspaceView = new WorkspaceView();
   const channelView = new ChannelView();
   const postView = new PostView();
-
   const audioView = new AudioView();
 
   // Create a JSON schema validator.
@@ -75,40 +72,40 @@ export function main(): void {
   // Add a listener for LoginEvents
   document.addEventListener(
     "loginEvent", function (evt: CustomEvent<LoginEvent>) {
-      login(model, authToken, evt, ajv, loginView, pageView);
+      login(model, evt, ajv, loginView, pageView);
     }
   );
 
   // Add a listener for LogoutEvents
   document.addEventListener(
     "logoutEvent", function (evt: CustomEvent<LogoutEvent>) {
-      logout(model, authToken, evt, pageView);
-    }   
+      logout(model, evt, loginView, pageView);
+    }
   );
 
   // Add a listeners for getting/refreshing workspace and channel events
   document.addEventListener(
     "getWorkspacesAndChannelsEvent", function (evt: CustomEvent<GetWorkspacesAndChannelsEvent>) {
-      getCurrentWorkspacesAndChannels(model, authToken, evt, ajv, pageView, workspaceView, channelView, postView);
+      getCurrentWorkspacesAndChannels(model, evt, ajv, loginView, pageView, workspaceView, channelView, postView);
     }
   );
   document.addEventListener(
     "refreshWorkspacesAndChannelsEvent", function (evt: CustomEvent<RefreshWorkspacesAndChannelsEvent>) {
-      getCurrentWorkspacesAndChannels(model, authToken, evt, ajv, pageView, workspaceView, channelView, postView);
+      getCurrentWorkspacesAndChannels(model, evt, ajv, loginView, pageView, workspaceView, channelView, postView);
     }
   );
 
   // Add a listener for WorkspaceUpdateChannelsEvents
   document.addEventListener(
     "updateChannelsEvent", function (evt: CustomEvent<UpdateChannelsEvent>) {
-      updateChannels(model, authToken, evt, ajv, pageView, workspaceView, channelView, postView);
+      updateChannels(model, evt, ajv, loginView, pageView, workspaceView, channelView, postView);
     }
   );
 
   // Add a listener for GetPostsEvents
   document.addEventListener(
     "getPostsEvent", function (evt: CustomEvent<GetPostsEvent>) {
-      getPosts(model, authToken, evt, ajv, pageView, workspaceView, channelView, postView);
+      getPosts(model, evt, ajv, loginView, pageView, workspaceView, channelView, postView);
     }
   );
 
@@ -122,29 +119,28 @@ export function main(): void {
   // Add a listener for CreateChannelEvents
   document.addEventListener(
     "createChannelEvent", function (evt: CustomEvent<CreateChannelEvent>) {
-      createChannel(model, authToken, evt, pageView, workspaceView, channelView);
+      createChannel(model, evt, loginView, pageView, workspaceView, channelView);
     }    
   );
 
   // Add a listener for DeleteChannelEvents
   document.addEventListener(
     "deleteChannelEvent", function (evt: CustomEvent<DeleteChannelEvent>) {
-      deleteChannel(model, authToken, evt, pageView, workspaceView, channelView, postView);
+      deleteChannel(model, evt, loginView, pageView, workspaceView, channelView, postView);
     }
   );
 
   // Add a listener for CreateWorkspaceEvents
   document.addEventListener(
     "createWorkspaceEvent", function (evt: CustomEvent<CreateWorkspaceEvent>) {
-      console.log("authToken=");
-      createWorkspace(model, authToken, evt, pageView, workspaceView);
+      createWorkspace(model, evt, loginView, pageView, workspaceView);
     }
   );
 
   // Add a listener for DeleteWorkspaceEvents
   document.addEventListener(
     "deleteWorkspaceEvent", function (evt: CustomEvent<DeleteWorkspaceEvent>) {
-      deleteWorkspace(model, authToken, evt, pageView, workspaceView, postView);
+      deleteWorkspace(model, evt, loginView, pageView, workspaceView, postView);
     }
   );
 
@@ -155,10 +151,10 @@ export function main(): void {
 
   // Add a listener for this user's newly sent messages and reactions.
   document.addEventListener("sendMessageEvent", function (evt: CustomEvent<SendMessageEvent>) {
-    sendNewMessage(model, authToken, evt, pageView, workspaceView, channelView);
+    sendNewMessage(model, evt, loginView, pageView, workspaceView, channelView);
   });
   document.addEventListener("sendReactionEvent", function (evt: CustomEvent<SendReactionEvent>) {
-    sendNewReaction(model, authToken, evt, ajv, loginView, pageView);
+    sendNewReaction(model, evt, ajv, loginView, pageView);
   });
 
   slog.info("main: finished");
@@ -167,10 +163,11 @@ export function main(): void {
 /**
  * 
  */
-export function login(model: Model, authToken: string, evt: CustomEvent<LoginEvent>, ajv: Ajv, loginView: LoginView, pageView: PageView): void {
+export function login(model: Model, evt: CustomEvent<LoginEvent>, ajv: Ajv, loginView: LoginView, pageView: PageView): Promise<string> {
   slog.info("login() beginning");
-  
-  model
+  let authToken: string;
+
+  return model
     .loginNewUser(evt.detail.username, process.env.AUTH_PATH)
     .then((response: any) => {
       console.log("response is", response);
@@ -195,7 +192,8 @@ export function login(model: Model, authToken: string, evt: CustomEvent<LoginEve
       console.log("Got auth token: " + authToken);
 
       // Update the UI
-      loginView.updateLogin();
+      loginView.updateLogin(authToken);
+      return authToken;
     })
     .catch((error: Error) => {
       console.log(error.message);
@@ -205,6 +203,7 @@ export function login(model: Model, authToken: string, evt: CustomEvent<LoginEve
       } else {
         pageView.displayError(error.message);
       }
+      return "";
     }
   );
 }
@@ -212,11 +211,11 @@ export function login(model: Model, authToken: string, evt: CustomEvent<LoginEve
 /**
  * 
  */
-export function logout(model: Model, authToken: string, evt: CustomEvent<LogoutEvent>, pageView: PageView): void {
+export function logout(model: Model, evt: CustomEvent<LogoutEvent>, loginView: LoginView, pageView: PageView): void {
   slog.info("logout() beginning");
   
   model
-    .logoutUser(process.env.AUTH_PATH, authToken)
+    .logoutUser(process.env.AUTH_PATH, loginView.getAuthToken())
     .then((response: number) => {
       // Check that the user's authentication token was destroyed.
       if (response === 204) {
@@ -259,7 +258,7 @@ export function logout(model: Model, authToken: string, evt: CustomEvent<LogoutE
  * @param channelView
  * @param postView
  */
-export function getCurrentWorkspacesAndChannels(model: Model, authToken: string, evt: CustomEvent, ajv: Ajv, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView, postView: PostView): void {
+export function getCurrentWorkspacesAndChannels(model: Model, evt: CustomEvent, ajv: Ajv, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView, postView: PostView): void {
   slog.info("getCurrentWorkspacesAndChannels() beginning");
 
   // Query all workspaces in database
@@ -269,7 +268,7 @@ export function getCurrentWorkspacesAndChannels(model: Model, authToken: string,
     process.env.DATABASE_HOST + wsPath,
   );
   model
-    .getCol(wsPath, authToken)
+    .getCol(wsPath, loginView.getAuthToken())
     .then(async (result) => {
       let allWorkspaces: Workspace[] = [];
       for (let workspace of result) {
@@ -297,7 +296,7 @@ export function getCurrentWorkspacesAndChannels(model: Model, authToken: string,
         let chanPath =
           process.env.DATABASE_PATH + "/" + workspaceName + "/channels/";
         let promiseChans = model
-          .getCol(chanPath, authToken)
+          .getCol(chanPath, loginView.getAuthToken())
           .then((result) => {
             console.log("getCol result:", result);
             for (let channel of result) {
@@ -352,7 +351,7 @@ export function getCurrentWorkspacesAndChannels(model: Model, authToken: string,
 /**
  * 
  */
-export function updateChannels(model: Model, authToken: string, evt: CustomEvent<UpdateChannelsEvent>, ajv: Ajv, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView, postView: PostView): void {
+export function updateChannels(model: Model, evt: CustomEvent<UpdateChannelsEvent>, ajv: Ajv, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView, postView: PostView): void {
   slog.info("updateChannels() beginning");
 
   const path =
@@ -360,7 +359,7 @@ export function updateChannels(model: Model, authToken: string, evt: CustomEvent
     "/" +
     workspaceView.getSelectedWorkspace().name;
   model
-    .getCol(path, authToken)
+    .getCol(path, loginView.getAuthToken())
     .then(() => {
       console.log("updateChannelsEvent", evt);
       // Call the updateChannels function in channelView
@@ -371,7 +370,7 @@ export function updateChannels(model: Model, authToken: string, evt: CustomEvent
         "refreshWorkspacesAndChannelsEvent",
         { detail: {} },
       );
-      getCurrentWorkspacesAndChannels(model, authToken, newRefreshEvent, ajv, pageView, workspaceView, channelView, postView);
+      getCurrentWorkspacesAndChannels(model, newRefreshEvent, ajv, loginView, pageView, workspaceView, channelView, postView);
       console.log(error.message);
       pageView.displayError(error.message);
     }
@@ -381,7 +380,7 @@ export function updateChannels(model: Model, authToken: string, evt: CustomEvent
 /**
  * 
  */
-export function getPosts(model: Model, authToken: string, evt: CustomEvent<GetPostsEvent>, ajv: Ajv, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView, postView: PostView): void {
+export function getPosts(model: Model, evt: CustomEvent<GetPostsEvent>, ajv: Ajv, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView, postView: PostView): void {
   slog.info("getPosts() beginning");
 
   let path =
@@ -391,6 +390,7 @@ export function getPosts(model: Model, authToken: string, evt: CustomEvent<GetPo
     "/channels/" +
     channelView.getCurrentChannel().name +
     "/posts/";
+  let authToken = loginView.getAuthToken();
   model
     .getCol(path, authToken)
     .then(() => {
@@ -403,7 +403,7 @@ export function getPosts(model: Model, authToken: string, evt: CustomEvent<GetPo
         "refreshWorkspacesAndChannelsEvent",
         { detail: {} },
       );
-      getCurrentWorkspacesAndChannels(model, authToken, newRefreshEvent, ajv, pageView, workspaceView, channelView, postView);
+      getCurrentWorkspacesAndChannels(model, newRefreshEvent, ajv, loginView, pageView, workspaceView, channelView, postView);
       console.log(error.message);
       pageView.displayError(error.message);
     }
@@ -423,7 +423,7 @@ export function clearPosts(model: Model, evt: CustomEvent<ClearPostsEvent>, post
 /**
  * 
  */
-export function createChannel(model: Model, authToken: string, evt: CustomEvent<CreateChannelEvent>, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView) {
+export function createChannel(model: Model, evt: CustomEvent<CreateChannelEvent>, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView) {
   console.log("createChannel() beginning");
 
   // Create the appropriate path to the channel
@@ -440,6 +440,8 @@ export function createChannel(model: Model, authToken: string, evt: CustomEvent<
     currWorkspace.name +
     "/channels/" +
     evt.detail.channelName;
+
+  let authToken = loginView.getAuthToken();
 
   // Call PUT on model to create a channel
   model
@@ -495,7 +497,7 @@ export function createChannel(model: Model, authToken: string, evt: CustomEvent<
 /**
  * 
  */
-export function deleteChannel(model: Model, authToken: string, evt: CustomEvent<DeleteChannelEvent>, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView, postView: PostView) {
+export function deleteChannel(model: Model, evt: CustomEvent<DeleteChannelEvent>, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView, postView: PostView) {
   console.log("deleteChannel() beginning");
 
   // Create the appropriate path to the channel
@@ -515,7 +517,7 @@ export function deleteChannel(model: Model, authToken: string, evt: CustomEvent<
 
   // Call PUT on model to create a channel
   model
-    .deleteDoc(path, authToken)
+    .deleteDoc(path, loginView.getAuthToken())
     .then((responseCode: number) => {
       // A new workspace/channel was successfully created
       if (responseCode == 204) {
@@ -576,7 +578,7 @@ export function deleteChannel(model: Model, authToken: string, evt: CustomEvent<
 /**
  * 
  */
-export function createWorkspace(model: Model, authToken: string, evt: CustomEvent<CreateWorkspaceEvent>, pageView: PageView, workspaceView: WorkspaceView): void {
+export function createWorkspace(model: Model, evt: CustomEvent<CreateWorkspaceEvent>, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView): void {
   console.log("createWorkspace() beginning");
 
   // Create the appropriate path to the workspace
@@ -584,7 +586,7 @@ export function createWorkspace(model: Model, authToken: string, evt: CustomEven
 
   // Call PUT on model to create a channel
   model
-    .putDoc(path, authToken)
+    .putDoc(path, loginView.getAuthToken())
     .then((responseCode: number) => {
       // A new workspace/channel was successfully created
       if (responseCode == 201) {
@@ -616,7 +618,7 @@ export function createWorkspace(model: Model, authToken: string, evt: CustomEven
       // Call PUT on model to create the "channels" collection
       let colPath = path + "/channels/";
       model
-        .putCol(colPath, authToken)
+        .putCol(colPath, loginView.getAuthToken())
         .then((responseCode: number) => {
           // A new collection was not successfully created
           if (responseCode == 201) {
@@ -648,7 +650,7 @@ export function createWorkspace(model: Model, authToken: string, evt: CustomEven
 /**
  * 
  */
-export function deleteWorkspace(model: Model, authToken: string, evt: CustomEvent<DeleteWorkspaceEvent>, pageView: PageView, workspaceView: WorkspaceView, postView: PostView): void {
+export function deleteWorkspace(model: Model, evt: CustomEvent<DeleteWorkspaceEvent>, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, postView: PostView): void {
   console.log("deleteWorkspace() beginning");
 
   // Create the appropriate path to the workspace
@@ -656,7 +658,7 @@ export function deleteWorkspace(model: Model, authToken: string, evt: CustomEven
 
   // Call PUT on model to create a channel
   model
-    .deleteDoc(path, authToken)
+    .deleteDoc(path, loginView.getAuthToken())
     .then((responseCode: number) => {
       // A new workspace/channel was successfully created
       if (responseCode == 204) {
@@ -846,7 +848,7 @@ export function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>, ajv: A
  * @param workspaceView
  * @param channelView
  */
-export function sendNewMessage(model: Model, authToken: string, evt: CustomEvent<SendMessageEvent>, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView): void {
+export function sendNewMessage(model: Model, evt: CustomEvent<SendMessageEvent>, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView): void {
   slog.info("sendNewMessage() beginning");
 
   // Create the path to the post
@@ -862,7 +864,7 @@ export function sendNewMessage(model: Model, authToken: string, evt: CustomEvent
 
   // Request model to send a new post to the database
   model
-    .postDoc(path, authToken, evt.detail.msg, evt.detail.parent)
+    .postDoc(path, loginView.getAuthToken(), evt.detail.msg, evt.detail.parent)
     .catch((error: Error) => {
       console.log(error.message);
       pageView.displayError(error.message);
@@ -880,7 +882,7 @@ export function sendNewMessage(model: Model, authToken: string, evt: CustomEvent
  * @param loginView
  * @param pageView
  */
-export function sendNewReaction(model: Model, authToken: string, evt: CustomEvent<SendReactionEvent>, ajv: Ajv, loginView: LoginView, pageView: PageView): void {
+export function sendNewReaction(model: Model, evt: CustomEvent<SendReactionEvent>, ajv: Ajv, loginView: LoginView, pageView: PageView): void {
   slog.info("main: sendNewReaction() beginning");
 
   let docPath = process.env.DATABASE_PATH + evt.detail.path;
@@ -890,7 +892,7 @@ export function sendNewReaction(model: Model, authToken: string, evt: CustomEven
   // JSONpath is the 4th argument of patchDoc
   // inside the post document's "doc" field. /reactions/frown
   model
-    .patchDoc(docPath, authToken, evt.detail.op, jsonPath, username)
+    .patchDoc(docPath, loginView.getAuthToken(), evt.detail.op, jsonPath, username)
     .then((result: any) => {
       // Validate the PATCH result.
       const valid = ajv.validate(PatchResponseSchema, result);

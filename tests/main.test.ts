@@ -1,13 +1,43 @@
 import { beforeAll, test, expect } from "@jest/globals";
 import { jest } from "@jest/globals";
-import { main } from "../src/main";
-// import { Post } from "../src/views/postView";
-// import {WorkspaceViewDummy} from './model.test'
-// import { Model } from '../src/model'
+import { 
+  login, 
+  logout, 
+  getCurrentWorkspacesAndChannels,
+  updateChannels,
+  getPosts,
+  createChannel,
+  deleteChannel,
+  createWorkspace,
+  deleteWorkspace,
+  handleServerUpdateEvent,
+  sendNewMessage,
+  sendNewReaction
+} from "../src/main";
 
-// import {PostComponent} from '../src/views/postView'
-// import {Model} from '../src/model'
-// import {typedFetch, mockFetch} from './model.test'
+// A custom type that represents a workspace in the app.
+type Workspace = {
+  name: string;
+  channels: Channel[];
+};
+
+// A custom type that represents a channel in the app.
+type Channel = {
+  name: string;
+  posts: Post[];
+}
+
+// A custom type that represents a post in the app.
+type Post = {
+  name: string;
+  msgContent: string;
+  user: string;
+  time: number;
+  parent: string;
+  children: Post[];
+  level: number;
+  reactions: Map<string, string[]>;
+}
 
 /*
 // Changed "global.fetch" to "let fetch"
@@ -47,48 +77,28 @@ let fetch = jest.fn((input: RequestInfo | URL,
 //     };
 // };
 
-// Interface to represent channels of workspaces.
-// interface Channel {
-//   name: string;
-//   posts: Post[];
-// }
 
-// type Workspace = {
-//   name: string;
-//   channels: Channel[];
-// };
+class PostViewDummy {
+  private posts: Post[] = [];
+  private pendingReplies: Map<string, Post[]> = new Map<string, Post[]>();
 
-// class PostViewDummy {
-//   private postToReplyToId: string = "";
+  constructor() {}
 
-//   private posts: Post[] = [];
+  appendNewPost(post: Post) {
+    this.posts.push(post);
+  }
 
-//   private pendingReplies: Map<string, Post[]> = new Map<string, Post[]>();
+  clearPosts(): void {
+    this.postToReplyToId = "";
 
-//   private aPostIsSelected: boolean = false;
+    this.aPostIsSelected = false;
 
-//   constructor() {}
+    this.posts = [];
+    this.pendingReplies = new Map<string, Post[]>();
+  }
 
-//   updateWhenUnselectPost() {
-//     this.postToReplyToId = "";
-//     this.aPostIsSelected = false;
-//   }
-
-//   appendNewPost(post: Post, loggedInUser: string) {
-//     this.posts.splice(0, 0, post);
-//   }
-
-//   clearPosts(): void {
-//     this.postToReplyToId = "";
-
-//     this.aPostIsSelected = false;
-
-//     this.posts = [];
-//     this.pendingReplies = new Map<string, Post[]>();
-//   }
-
-//   // this.posts.append(post)
-// }
+  // this.posts.append(post)
+}
 
 // class ChannelViewDummy {
 //   // Current channel

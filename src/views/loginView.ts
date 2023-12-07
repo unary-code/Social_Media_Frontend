@@ -22,6 +22,8 @@ declare global {
 export class LoginView {
   // The current user's name
   private username: string = "";
+  // The current user's auth token
+  private authToken: string = "";
 
   constructor() {
     // Get the login modal dialog.
@@ -159,6 +161,8 @@ export class LoginView {
       displayedUsername.textContent = "";
       slog.info("SET THE 'WORKSPACES' BUTTON TO HIDDEN");
       workspacesSettingsButton.setAttribute("hidden", "hidden");
+      this.username = "";
+      this.authToken = "";
     });
 
     workspacesSettingsButton.addEventListener("click", async () => {
@@ -173,9 +177,11 @@ export class LoginView {
    * Updates the UI after a login has successfully occurred.
    * Hides the log in modal, and allows the user to access other parts of the app.
    */
-  updateLogin(): void {
+  updateLogin(token: string): void {
     // Get all workspaces and channels and update UI
     slog.info("loginView: updateLogin() is getting all available workspaces");
+    this.authToken = token;
+
     const newGetWorkspacesAndChannelsEvent = new CustomEvent(
       "getWorkspacesAndChannelsEvent",
       {},
@@ -257,5 +263,13 @@ export class LoginView {
    */
   getUsername(): string {
     return this.username;
+  }
+
+  /**
+   * Gets the current user's auth token
+   * @returns a string representing the auth token
+   */
+  getAuthToken(): string {
+    return this.authToken;
   }
 }
