@@ -10,7 +10,6 @@ export type CreateChannelEvent = {
 export type GetPostsEvent = {
   workspace: string;
   channel: string;
-  // oldChannel: string;
 };
 
 // Event for attempting to delete a channel.
