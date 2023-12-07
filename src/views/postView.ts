@@ -369,7 +369,7 @@ export class PostComponent extends HTMLElement {
       <section class="message", id="message-info">
         User - Time
       </section>
-      <section class="replyToPostIconContainer"><iconify-icon icon="fa-solid:reply" aria-label="close" style="font-size: 40px;"></iconify-icon>
+      <section class="replyToPostIconContainer" tabindex="0"><iconify-icon icon="fa-solid:reply" aria-label="close" style="font-size: 40px;"></iconify-icon>
       </section>
     </section>
     <section class="message", id="message-content"></section>

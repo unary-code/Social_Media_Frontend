@@ -30,6 +30,9 @@ import PatchResponseSchema from "../schemas/patchResponse.json";
 
 import { PostComponent } from "./views/postView";
 
+
+import {AudioView} from './views/audioView'
+
 /**
  * Declare names and types of environment variables.
  */
@@ -61,6 +64,8 @@ export function main(): void {
   const workspaceView = new WorkspaceView();
   const channelView = new ChannelView();
   const postView = new PostView();
+
+  const audioView = new AudioView();
 
   // Create a JSON schema validator.
   const Ajv = require("ajv");

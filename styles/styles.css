@@ -34,7 +34,8 @@ body {
   flex: 1;
   display: flex;
   overflow: auto;
-  background-color: lightblue;
+  background-color: #f0e9df;
+  /* background-color: lightblue; */
 }
 
 section.header {
@@ -46,7 +47,12 @@ section.header {
 
 .left-sidebar {
   width: 200px;
-  background-color: #f0e9df;
+  /* background-color: #f00; */
+  /* background-color: #f0e9df; */
+  /* display: flex; */
+  /* flex-direction: column; */
+  /* justify-content: space-between; */
+  /* height: 100%; */
 }
 
 .sidebar-content {
@@ -138,7 +144,7 @@ ul#sidebar-channels-list {
 }
 */
 
-.msg-inputs-plus-reply-div {
+.msg-inputs-plus-reply-section {
   background-color: #f0e9df;
   height: 120px;
   display: table-row;
@@ -251,11 +257,12 @@ ul#sidebar-channels-list {
 }
 
 .close-modal-button-container {
-  background-color: rgb(64, 255, 0);
+  /* background-color: rgb(64, 255, 0); */
   justify-content: end;
   justify-items: end;
   align-items: end;
-  text-align: right;
+  text-align: center;
+  /* text-align: right; */
 
   /* justify-items: end; */
   /* align-items: end; */
@@ -427,7 +434,7 @@ section.main-page {
   /* height: 100%; */
 }
 
-section.msg-inputs-plus-reply-div {
+section.msg-inputs-plus-reply-section {
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -475,4 +482,97 @@ button.send-button {
 
 #channel-list-button {
   width: 50px;
+}
+
+#audio-images-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.audio-images-grid-row {
+  display: flex;
+  flex-direction: row;
+}
+
+.audio-images-grid-cell {
+  display: flex;
+  flex-direction: column;
+  margin-left: 20px;
+}
+
+.audio-images-grid-cell p {
+  display: inline;
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+#main-page-sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+#audio-settings-button {
+  /*
+  margin-bottom: 15px;
+  margin-left: 15px;
+  margin-right: 10px;
+  */
+  /* margin-left: 15px;
+  margin-bottom: 30px;
+  height: 30px; */
+  margin-bottom: 50px;
+  width: 80px;
+}
+
+#audio-settings-title {
+  display: inline;
+  text-align: center;
+  /* background-color: #00f; */
+}
+
+.audio-modal-content {
+  position: relative;
+}
+
+#audio-close-button {
+  position: absolute;
+  right: 15px;
+}
+
+#audio-settings-button-plus-icon {
+  display: flex;
+  flex-direction: column;
+
+}
+
+
+#audio-icon-container {
+  /* height: 30px; */
+  background-color: #0f0;
+  margin-top: 10px;
+}
+
+#audio-settings-button-plus-info {
+  /* background-color: #aa0; */
+  /* margin-left: 15px; */
+  /* margin-bottom: 50px; */
+  /* height: 80px; */
+  /* height: 30px; */
+  /* width: 120px; */
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+}
+
+#audio-song-info {
+  margin-bottom: 15px;
+  margin-left: 15px;
+}
+
+#audio-play-or-pause-icon {
+  margin-bottom: 50px;
+
 }

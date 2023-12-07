@@ -33,6 +33,7 @@ export class LoginView {
       "workspacesSettingsModal",
     );
 
+
     // Confirm the login elements are the expected types.
     if (!(loginModal instanceof HTMLDialogElement)) {
       console.log(loginModal);
@@ -164,6 +165,8 @@ export class LoginView {
       slog.info("workspacesSettingsButtonListener: beginning");
       workspacesSettingsModal.showModal();
     });
+
+
   }
 
   /**
@@ -215,6 +218,11 @@ export class LoginView {
     logoutButton.removeAttribute("hidden");
     logoutButton.innerHTML = `<iconify-icon icon="majesticons:logout-line" aria-label="logout"></iconify-icon> Logout`;
 
+
+
+
+
+
     const workspacesSettingsButton = document.getElementById(
       "workspaces-settings-button",
     );
@@ -230,6 +238,19 @@ export class LoginView {
 
     slog.info("REMOVED HIDDEN FROM THE 'WORKSPACES' BUTTON");
     workspacesSettingsButton.removeAttribute("hidden");
+
+
+    // Find the Audio Settings Button
+    const audioSettingsButton = document.getElementById("audio-settings-button");
+
+    // Confirm the audio Settings Button is the expected type.
+    if (!(audioSettingsButton instanceof HTMLButtonElement)) {
+      console.log("audioSettingsButton is not a button:", logoutButton);
+      return;
+    }
+
+    // Display the audio settings button.
+    audioSettingsButton.removeAttribute("hidden");
   }
 
   /**
