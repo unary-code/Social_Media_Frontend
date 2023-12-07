@@ -714,10 +714,7 @@ export function main(): void {
       const postLastChangedBy = data.meta.lastModifiedBy as string;
 
       // Check if the reaction was made by the current user
-      let updateReactionsIsByLoggedInUser = false;
-      if (loggedInUser === postLastChangedBy) {
-        updateReactionsIsByLoggedInUser = true;
-      }
+      let updateReactionsIsByLoggedInUser = (loggedInUser === postLastChangedBy);
 
       const newReactionEvent = new CustomEvent("updateReactionEvent", {
         detail: {
@@ -726,12 +723,14 @@ export function main(): void {
         },
       });
 
-      // Find the original post element to send the reaction event to
+      // Find the original post component to send the reaction event to
       const updatedPostChild = updatedPost.children[0];
-      const updatedPostPostElem = (
-        updatedPostChild as PostComponent
-      ).getPostElem();
+      if (!(updatedPostChild instanceof PostComponent)) {
+        console.log("updatedPostChild is NOT a PostComponent");
+        throw new Error(`New reaction event: Could not find the original post element!`);
+      }
 
+      const updatedPostPostElem = updatedPostChild.getPostElem();
       if (!(updatedPostPostElem instanceof HTMLElement)) {
         console.log("updatedPostPostElem is NOT a HTMLElement");
         throw new Error(`New reaction event: Could not find the original post element!`);
