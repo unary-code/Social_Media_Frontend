@@ -196,22 +196,8 @@ export class WorkspaceView {
 
     // Update the workspace modal list UI
     allWorkspaces.forEach((workspace) => {
-      this.addNewWorkspace(workspace);
       this.addNewWorkspaceToModal(workspace);
     });
-  }
-
-  /**
-   * Adds a single, new workspace to the workspace dropdown list UI
-   * @param newWorkspace the new workspace object, with all its relevant properties
-   */
-  addNewWorkspace(newWorkspace: Workspace): void {
-    // Create a new workspace object and add it to the current workspaces
-    this.currWorkspaces.push(newWorkspace);
-
-    // Add the new workspace to the UI
-    // let newOption = document.createElement("option");
-    // newOption.text = newWorkspace.name;
   }
 
   /**
@@ -252,6 +238,8 @@ export class WorkspaceView {
    * new workspace newWorkspace.
    */
   addNewWorkspaceToModal(newWorkspace: Workspace): void {
+    this.currWorkspaces.push(newWorkspace);
+    
     // const workspacesSettingsModal = document.getElementById("workspacesSettingsModal");
     const newWorkspaceNameDiv = document.createElement("section");
     newWorkspaceNameDiv.classList.add("workspaceNameWithDeleteButtonContainer");
@@ -262,9 +250,9 @@ export class WorkspaceView {
     const encodedNewWorkspaceName = encodeURIComponent(newWorkspace.name);
 
     newWorkspaceNameDiv.innerHTML =
-      `<span class="workspaceNameAndOpenArrowContainer" tabindex="0"><span>` +
+      `<section class="workspaceNameAndOpenArrowContainer" tabindex="0"><section>` +
       newWorkspace.name +
-      `</span><span class="openAndOpenArrowContainer">Open<iconify-icon icon="emojione:right-arrow" aria-label="close" class="rightArrowIcon"></iconify-icon></span></span><button id="` +
+      `</section><span class="openAndOpenArrowContainer">Open<iconify-icon icon="emojione:right-arrow" aria-label="close" class="rightArrowIcon"></iconify-icon></span></section><button id="` +
       encodedNewWorkspaceName +
       `Button"><iconify-icon icon="lucide:x" aria-label="close"></iconify-icon></button>`;
 

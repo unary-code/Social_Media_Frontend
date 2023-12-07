@@ -267,6 +267,8 @@ export function getCurrentWorkspacesAndChannels(model: Model, evt: CustomEvent, 
     "Path that is being fetched: ",
     process.env.DATABASE_HOST + wsPath,
   );
+
+
   model
     .getCol(wsPath, loginView.getAuthToken())
     .then(async (result) => {
@@ -627,7 +629,7 @@ export function createWorkspace(model: Model, evt: CustomEvent<CreateWorkspaceEv
               name: evt.detail.workspaceName,
               channels: [],
             };
-            workspaceView.addNewWorkspace(newWorkspace);
+            // workspaceView.addNewWorkspace(newWorkspace);
             workspaceView.addNewWorkspaceToModal(newWorkspace);
           } else {
             throw new Error(
