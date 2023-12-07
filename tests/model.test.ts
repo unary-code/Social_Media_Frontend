@@ -1,5 +1,5 @@
 import { jest, test, expect } from "@jest/globals";
-import { Model } from "../src/model";
+import { Model, processSSE } from "../src/model";
 
 const env_DATABASE_HOST = "http://localhost:4318";
 const env_AUTH_PATH = "auth";
@@ -180,67 +180,86 @@ test("11. typedFetch: failed to convert database response to JSON", async () => 
   });
 });
 
-/*
-test('PUT a workspace with the same name two times', async () => {
-    expect(true);
+test("12. onmessage empty event", async () => {
+  const msg = {
+    data: `{}`,
+    event: "",
+    id: "",
+    retry: undefined,
+  };
+  const handler = jest.fn<EventListener>();
 
-    const numWorkspacesBefore = workspaceView.getCurrWorkspaces().length;
+  document.addEventListener("", handler);
+  processSSE(msg);
 
-    const newWorkspaceName = "riceUni";
-    // Creates the appropriate path to the channel that I want to create.
-    let path = process.env.DATABASE_PATH + "/" + newWorkspaceName;
+  expect(handler).toHaveBeenCalledTimes(0);
+})
 
+test("13. onmessage update event", async () => {
+  const msg = {
+    event: "update",
+    data: `{}`, 
+    id: "",
+    retry: undefined,
+  };
+  const handler = jest.fn<EventListener>();
 
-    await model
-    .putDoc(path, authToken)
-    .then((responseCode: number) => {
-        if (responseCode == 201) {
-            // Create a new workspace object
-            let newWorkspace: Workspace = {name: newWorkspaceName, channels: []};
-            workspaceView.addNewWorkspace(newWorkspace);
+  document.addEventListener("sseUpdateEvent", handler);
+  processSSE(msg);
 
-            const currWorkspacesTemp = workspaceView.getCurrWorkspaces();
-            for (let i=0; i<currWorkspacesTemp.length; i++) {
-                console.log("FIRST PUT DOC current workspace name=", currWorkspacesTemp[i].name);
-            }
+  expect(handler).toHaveBeenCalledTimes(1);
+})
 
-        } else {
-        throw new Error(`Internal Server Error: Collection "channels" could not be created for new workspace.`);
-        }
-    }).catch((error: Error) => {
-        console.log(error.message);
-    });
+test("14. onmessage delete event", async () => {
+  const msg = {
+    event: "delete",
+    data: `{}`,
+    id: "",
+    retry: undefined,
+  };
+  const handler = jest.fn<EventListener>();
 
-    await model
-    .putDoc(path, authToken)
-    .then((responseCode: number) => {
-        if (responseCode == 201) {
-            // Create a new workspace object
-            let newWorkspace: Workspace = {name: newWorkspaceName, channels: []};
-            workspaceView.addNewWorkspace(newWorkspace);
+  document.addEventListener("sseDeleteEvent", handler);
+  processSSE(msg);
 
-            const currWorkspacesTemp = workspaceView.getCurrWorkspaces();
-            for (let i=0; i<currWorkspacesTemp.length; i++) {
-                console.log("SECOND PUT DOC current workspace name=", currWorkspacesTemp[i].name);
-            }
+  expect(handler).toHaveBeenCalledTimes(1);
+})
 
-        } else {
-        throw new Error(`Internal Server Error: Collection "channels" could not be created for new workspace.`);
-        }
-    }).catch((error: Error) => {
-        console.log(error.message);
-    });
+test("15. onmessage unknown event", async () => {
+  const msg = {
+    event: "unknown",
+    data: `{}`,
+    id: "",
+    retry: undefined,
+  };
+  const handler = jest.fn<EventListener>();
 
-    const numWorkspacesAfter = workspaceView.getCurrWorkspaces().length;
+  document.addEventListener("", handler);
+  processSSE(msg);
 
-    const numWorkspacesMore = numWorkspacesAfter-numWorkspacesBefore;
+  expect(handler).toHaveBeenCalledTimes(0);
+})
 
-    expect(numWorkspacesMore).toEqual(1);
-});
+test("16. onmessage failed validation", async () => {
+  const msg = {
+    event: "unknown",
+    data: `{}`,
+    id: "",
+    retry: undefined,
+    random: "random"
+  }
 
-test('PUT a channel with the same name two times', () => {
-    // let newChannelName = "cats";
-    // let path = process.env.DATABASE_PATH + "/animals/channels/" + newChannelName;
+  const handler = jest.fn<EventListener>();
 
-});
-*/
+  document.addEventListener("", handler);
+  try {
+    processSSE(msg);
+  } catch {
+    expect(handler).toHaveBeenCalledTimes(0);
+  }
+})
+
+test("17. closeConnection", async () => {
+  model.closeConnection();
+  expect(true);
+})
