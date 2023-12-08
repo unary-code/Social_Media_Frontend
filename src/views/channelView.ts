@@ -356,12 +356,12 @@ export class ChannelView {
  */
 export function escapeInput(input: string): string {
   const sanitizeMap: { [key: string]: string } = {
-    "&": '&amp;',
-    "<": '&lt;',
-    ">": '&gt;',
-    '"': '&quot;',
-    "'": '&#x27;',
-    "/": '&#x2F;',
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#x27;",
+    "/": "&#x2F;",
   };
-  return input.replace(/[&<>"'/]/ig, (match) => (sanitizeMap[match]));
+  return input.replace(/[&<>"'/]/gi, (match) => sanitizeMap[match]);
 }

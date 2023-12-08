@@ -66,16 +66,11 @@ export class WorkspaceView {
   private workspacesModal!: HTMLDialogElement;
 
   constructor() {
-    const workspacesModalElem = document.getElementById(
-      "workspaces-modal",
-    );
+    const workspacesModalElem = document.getElementById("workspaces-modal");
 
     // Confirm that the workspaces settings modal <dialog> element exists.
     if (!(workspacesModalElem instanceof HTMLDialogElement)) {
-      console.log(
-        "workspacesModal is not a dialog box:",
-        workspacesModalElem,
-      );
+      console.log("workspacesModal is not a dialog box:", workspacesModalElem);
       return;
     }
 
@@ -125,7 +120,7 @@ export class WorkspaceView {
       );
       return;
     }
-    
+
     const createWorkspaceName = createWorkspaceTextInput;
 
     // Handle clicks on the create workspace button
@@ -200,7 +195,7 @@ export class WorkspaceView {
   /**
    * Deletes a single workspace from the this.currWorkspaces property,
    * and stops showing the workspace in the displayed page UI.
-   * 
+   *
    * @param newWorkspace the new workspace object, with all its relevant properties
    */
   deleteWorkspace(nameOfWorkspaceToDelete: string): void {
@@ -228,12 +223,12 @@ export class WorkspaceView {
 
   /**
    * Adds a single, new workspace to the workspace settings Modal UI
-   * 
+   *
    * @param newWorkspace the new workspace object, with all its relevant properties
    */
   addNewWorkspace(newWorkspace: Workspace): void {
     this.currWorkspaces.push(newWorkspace);
-    
+
     const newWorkspaceSection = document.createElement("section");
     newWorkspaceSection.classList.add("workspaceNameWithDeleteButtonContainer");
 
@@ -329,14 +324,9 @@ export class WorkspaceView {
           "workspaceView: workspacesModal workspaceNameAndOpenArrowContainer Click listener : updating channels and posts",
         );
 
-        const wsBanner = document.getElementById(
-          "workspace-name-info",
-        );
+        const wsBanner = document.getElementById("workspace-name-info");
         if (!(wsBanner instanceof HTMLElement)) {
-          console.log(
-            "wsBanner is not an HTML element:",
-            wsBanner,
-          );
+          console.log("wsBanner is not an HTML element:", wsBanner);
         } else {
           wsBanner.innerText = escapedWorkspaceName;
         }
@@ -419,7 +409,7 @@ export class WorkspaceView {
 
   /**
    * Getter method for the current user-selected workspace.
-   * 
+   *
    * @returns The workspace object that is currently displayed
    */
   getSelectedWorkspace(): Workspace {
@@ -435,12 +425,12 @@ export class WorkspaceView {
  */
 export function escapeInput(input: string): string {
   const sanitizeMap: { [key: string]: string } = {
-    "&": '&amp;',
-    "<": '&lt;',
-    ">": '&gt;',
-    '"': '&quot;',
-    "'": '&#x27;',
-    "/": '&#x2F;',
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#x27;",
+    "/": "&#x2F;",
   };
-  return input.replace(/[&<>"'/]/ig, (match) => (sanitizeMap[match]));
+  return input.replace(/[&<>"'/]/gi, (match) => sanitizeMap[match]);
 }

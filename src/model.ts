@@ -39,10 +39,11 @@ function typedFetch<T>(url: string, options?: RequestInit): Promise<T> {
   const opts = options || {};
   const controller = new AbortController();
   opts.signal = controller.signal;
-  setTimeout(() => { controller.abort(); }, timeout);
+  setTimeout(() => {
+    controller.abort();
+  }, timeout);
 
-  return fetch(url, options)
-  .then((response: Response) => {
+  return fetch(url, options).then((response: Response) => {
     slog.info("typedFetch returned. Processing response");
 
     if (!response.ok) {
@@ -199,7 +200,7 @@ export class Model {
   /**
    * Subscribes to the given collection. Opens a connection for
    * server-sent events, and sends events back to main with the data.
-   * 
+   *
    * @param path      a string that represents the path to the document the collection
    *                  should be added to
    * @param authToken a string that represents the user's authentication token to the database
