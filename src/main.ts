@@ -1,5 +1,5 @@
 import { slog } from "./slog";
-import { PageView, RefreshWorkspacesAndChannelsEvent, UpdatePostViewWhenUnselectPostEvent } from "./views/pageView";
+import { SendMessageEvent, PageView, RefreshWorkspacesAndChannelsEvent, UpdatePostViewWhenUnselectPostEvent } from "./views/pageView";
 import { LoginView, LoginEvent, LogoutEvent, GetWorkspacesAndChannelsEvent } from "./views/loginView";
 import {
   WorkspaceView,
@@ -19,7 +19,6 @@ import {
 import {
   PostView,
   Post,
-  SendMessageEvent,
   SendReactionEvent,
   UpdateMessageSectionWhenSelectPostEvent,
 } from "./views/postView";
@@ -64,7 +63,7 @@ export function main(): void {
   const workspaceView = new WorkspaceView();
   const channelView = new ChannelView();
   const postView = new PostView();
-  const audioView = new AudioView();
+  new AudioView();
 
   // Create a JSON schema validator.
   const Ajv = require("ajv");
@@ -900,7 +899,7 @@ export function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>, ajv: A
  */
 export function sendNewMessage(model: Model, evt: CustomEvent<SendMessageEvent>, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView, parentOfPost: string): void {
   slog.info("sendNewMessage() beginning");
-
+  
   // Create the path to the post
   let workspaceName = workspaceView.getSelectedWorkspace().name;
   let channelName = channelView.getCurrentChannel().name;

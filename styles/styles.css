@@ -80,25 +80,6 @@ ul#sidebar-channels-list {
   display: table-row;
 }
 
-.msg-section-column-1 {
-  display: flex;
-  flex-direction: column;
-  background-color: #aa0;
-}
-
-.msg-section-column-2 {
-  display: flex;
-  flex-direction: column;
-  width: 50px;
-  background-color: #55f;
-}
-
-.send-button:hover {
-  background-color: #286c84;
-  color: white;
-  cursor: pointer;
-}
-
 .selected-channel {
   background-color: #78b278;
   color: #fff;
@@ -297,32 +278,11 @@ section.main-page {
   background-color: #fff;
 }
 
-section.msg-inputs-plus-reply-section {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-}
+/* 
 
-.msg-section-row-3 {
-  display: flex;
-  flex-direction: row;
-  width: 80%;
-  margin-top: 5px;
-  margin-bottom: 5px;
-}
+I deleted some styles for the message section from styles.css
 
-.msg-input {
-  flex-grow: 1;
-  margin-right: 5px;
-}
-
-textarea.msg-input {
-  resize: none;
-}
-
-button.send-button {
-  width: 70px;
-}
+*/
 
 .container {
   background-color: #fff;

@@ -1,12 +1,6 @@
 import { slog } from "../slog";
 import { ButtonSound } from "../buttonSound";
 
-// Event for a user sending a new message in a channel.
-export type SendMessageEvent = {
-  // parent: string;
-  msg: string;
-};
-
 // Event for a user sending a new reaction update
 export type SendReactionEvent = {
   path: string;
@@ -39,7 +33,6 @@ export type UpdateMessageSectionWhenSelectPostEvent = {
 declare global {
   // Map containing the events that will be sent between view and main.
   interface DocumentEventMap {
-    sendMessageEvent: CustomEvent<SendMessageEvent>;
     updateReactionEvent: CustomEvent<UpdateReactionEvent>;
     sendReactionEvent: CustomEvent<SendReactionEvent>;
     displayNewReplyEvent: CustomEvent<DisplayNewReplyEvent>;
@@ -882,7 +875,7 @@ export class PostView {
       if (this.aPostIsSelected) {
         const postContainerEle = document.getElementById("container");
         if (postContainerEle!=null && (postContainerEle instanceof HTMLElement)) {
-          postContainerEle.scrollTop = postContainerEle.scrollTop + 160;
+          // postContainerEle.scrollTop = postContainerEle.scrollTop + 160;
         }
       }
     }

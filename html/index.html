@@ -157,7 +157,43 @@
           </section>
 
           <template id="original-msg-section-template">
+            <style>
 
+            section.msg-inputs-plus-reply-section {
+              width: 100%;
+              display: flex;
+              flex-direction: column;
+              margin-left: 10px;
+            }
+
+            .msg-section-row-3 {
+              display: flex;
+              flex-direction: row;
+              width: 80%;
+              margin-top: 5px;
+              margin-bottom: 5px;
+            }
+
+            .msg-input {
+              flex-grow: 1;
+              margin-right: 5px;
+            }
+
+            textarea.msg-input {
+              resize: none;
+            }
+
+            button.send-button {
+              width: 70px;
+            }
+
+            .send-button:hover {
+              background-color: #286c84;
+              color: white;
+              cursor: pointer;
+            }
+
+            </style>
             <section class="msg-inputs-plus-reply-section" id="original-msg-inputs-plus-reply-section">
               <section
                 class="msg-section-row-1"

@@ -1,6 +1,11 @@
 import { slog } from "../slog";
 import { ButtonSound } from "../buttonSound";
 
+// Event for a user sending a new message in a channel.
+export type SendMessageEvent = {
+  msg: string;
+};
+
 export type RefreshWorkspacesAndChannelsEvent = {};
 
 export type UpdatePostViewWhenUnselectPostEvent = {};
@@ -11,6 +16,7 @@ export type UpdatePostViewWhenUnselectPostEvent = {};
 declare global {
   // Map containing the events that will be sent between view and main.
   interface DocumentEventMap {
+    sendMessageEvent: CustomEvent<SendMessageEvent>;
     refreshWorkspacesAndChannelsEvent: CustomEvent<RefreshWorkspacesAndChannelsEvent>;
     updatePostViewWhenUnselectPostEvent: CustomEvent<UpdatePostViewWhenUnselectPostEvent>;
   }
@@ -219,6 +225,9 @@ class MessageSection extends HTMLElement {
       slog.info("inputBox is not a textarea element");
       throw new Error("inputBox is not an HTMLTextAreaElement");
     }
+
+    inputBox.style.flexGrow = `1`;
+    inputBox.style.marginRight = `5px`;
 
     inputBox.addEventListener("keydown", async (event: KeyboardEvent) => {
       // "Shift" + "Enter" keys are pressed.
