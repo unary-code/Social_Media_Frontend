@@ -31,7 +31,6 @@ export type SelectPostEvent = {
   reply: Post;
 };
 
-
 export type UpdateMessageSectionWhenSelectPostEvent = {
   usernameOfPostToReplyTo: string;
 };
@@ -110,8 +109,9 @@ class ReactionComponent extends HTMLElement {
   /**
    * Updates the current reaction component to display the current reaction counts.
    * Also displays whether the current user has reacted.
-   * @param usersArray the array of users who reacted to this reaction.
-   * @param currUserReacting whether or not the current user is reacting to this reaction.
+   * 
+   * @param usersArray        the array of users who reacted to this reaction
+   * @param currUserReacting  whether or not the current user is reacting to this reaction
    */
   updateReaction(
     usersArray: string[],
@@ -139,12 +139,10 @@ class ReactionComponent extends HTMLElement {
     }
   }
 
- 
-
   /**
-   * Returns whether the current reaction has already been reacted to by
-   * the current user.
-   * @returns a boolean indicating if the user has reacted already.
+   * Returns whether the current reaction has already been reacted to by the current user.
+   * 
+   * @returns a boolean indicating if the user has reacted already
    */
   getIsClicked(): boolean {
     return this.isClicked;
@@ -152,7 +150,8 @@ class ReactionComponent extends HTMLElement {
 
   /**
    * Gets this reaction component's associated button element.
-   * @returns the HTMLButtonElement for this reaction component.
+   * 
+   * @returns the HTMLButtonElement for this reaction component
    */
   getReactButton(): HTMLButtonElement {
     return this.reactButton;
@@ -160,13 +159,15 @@ class ReactionComponent extends HTMLElement {
 
 /**
  * Gets this reaction component's associated react count.
- * @returns the HTMLElement containing the text for the number of reactions.
+ * 
+ * @returns the HTMLElement containing the text for the number of reactions
  */
   getReactCount(): HTMLElement {
     return this.reactCount
   }
 }
 
+/* A web component to display a post's reactions */
 class ReactionsDisplay extends HTMLElement {
   // The set of reactions currently used.
   private reactionNames: Set<string> = new Set<string>();
@@ -186,9 +187,10 @@ class ReactionsDisplay extends HTMLElement {
   }
 
   /**
-   * Initializes and displays each of the supported reactions for a post. 
-   * @param reactionMap a map of reaction names to the array of users who reacted with them.
-   * @param loggedInUser the name of the current logged in user.
+   * Initializes and displays each of the supported reactions for a post.
+   * 
+   * @param reactionMap   a map of reaction names to the array of users who reacted with them
+   * @param loggedInUser  the name of the current logged in user
    */
   initEachReaction(
     reactionMap: Map<string, string[]>,
@@ -256,8 +258,9 @@ class ReactionsDisplay extends HTMLElement {
 
   /**
    * Updates the current reactions according to new SSEs.
-   * @param newReactions the updated map of reactions to their users, provided by the SSE.
-   * @param currUser the current logged in user.
+   * 
+   * @param newReactions  the updated map of reactions to their users, provided by the SSE
+   * @param currUser      the current logged in user
    */
   updateReactionsDisplay(
     newReactions: Map<string, string[]>,
@@ -293,12 +296,14 @@ class ReactionsDisplay extends HTMLElement {
 
   /**
    * Gets the current reaction display's supported reactions
+   * 
    * @returns a set of the currently supported reactions
    */
   getReactionNames(): Set<string> {
     return this.reactionNames;
   }
 }
+
 customElements.define("reactions-display", ReactionsDisplay);
 
 /**
@@ -408,6 +413,7 @@ export class PostComponent extends HTMLElement {
 
   /**
    * Gets the current post's HTML representation.
+   * 
    * @returns the HTMLElement that contains this post's information
    */
   getPostElem(): HTMLElement {
@@ -418,14 +424,11 @@ export class PostComponent extends HTMLElement {
 customElements.define("reaction-component", ReactionComponent);
 customElements.define("post-component", PostComponent);
 
-
-
+// The view that manages the posts.
 export class PostView {
   // The post that the next message will reply to. Empty implies a top-level post.
   private postToReplyToPath: string = "";
-
   private postToReplyToId: string = "";
-
   // The list of all posts displayed
   private postList!: HTMLOListElement;
   // The list of current top-level posts displayed
@@ -441,8 +444,6 @@ export class PostView {
   private aPostIsSelected: boolean = false;
 
   constructor() {
-    console.log("RUN constructor of PostView");
-
     // Get the section with all posts.
     const postList = document.getElementById("comment-container");
     if (!(postList instanceof HTMLOListElement)) {
@@ -450,10 +451,6 @@ export class PostView {
       throw new Error(`postView: Could not find the list of all posts!`);
     }
     this.postList = postList;
-
-    console.log("this.postList=", this.postList);
-    // this.addClickListenerForMsgSendButton(msgSend, msgInput);
-    
   }
 
   getPostToReplyToPath(): string {
@@ -504,9 +501,9 @@ export class PostView {
   /**
    * Displays a new post in the current channel.
    *
-   * @param post the new post to be displayed
-   * @param loggedInUser the current user
-   * @returns the new PostComponent created to display the given post
+   * @param post          the new post to be displayed
+   * @param loggedInUser  the current user
+   * @returns             the new PostComponent created to display the given post
    */
   displayNewPost(post: Post, loggedInUser: string): HTMLLIElement {
     slog.info("postView: displayNewPost() beginning");
@@ -578,12 +575,6 @@ export class PostView {
         let position = this.findReplyPosition(Date.now(), post, post.children);
         let previousPost = position[0];
         if (previousPost) {
-          /*
-          let exampleHTML = document.createElement("section");
-          exampleHTML.innerText = "example of where the message box will go for a reply";
-          previousPost.after(exampleHTML);
-          */
-
           // Check to see if the bottom sidebar has a <MessageSection> component,
           // or possibly the <ol> of posts has a <MessageSection> component.
           // If it does, then remove that <MessageSection> component.
@@ -777,21 +768,15 @@ export class PostView {
    * Appends the given post to the HTML display at the correct position.
    * Accounts for both replies and top-level posts, and places the new post
    * in the appropriate time-sent order.
-   * @param post the object containing the post data to add to the display
-   * @param parent the parent of the post. Undefined if post is top-level.
+   * 
+   * @param post    the object containing the post data to add to the display
+   * @param parent  the parent of the post; undefined if post is top-level
    */
   appendNewPost(
     post: Post,
     parent: Post | undefined,
     loggedInUser: string,
   ): void {
-
-    console.log("RUN appendNewPost");
-
-    console.log("loggedInUser=", loggedInUser);
-    console.log("post.user=", post.user);
-
-
     // The logged-in user is NOT the creator of the new post
     if (!(loggedInUser === post.user)) {
       
@@ -803,7 +788,6 @@ export class PostView {
         }
       }
     }
-    //
 
     const newPostLiElem = this.displayNewPost(post, loggedInUser);
 
@@ -839,15 +823,15 @@ export class PostView {
     }
   }
 
-
   /**
    * Finds the position of a new post. Accounts for replies and time positioning.
-   * @param timeSent the time at which the new post is sent.
-   * @param parent the parent of the new post, can be undefined if the post is top-level.
-   * @param lst the list of posts residing at the same reply hierarchy as post.
-   * @returns an array where the first element is the HTML representation of the post
-   *          immediately preceeding the new reply. The second element is the index that
-   *          the post should be inserted in the given lst.
+   * 
+   * @param timeSent  the time at which the new post is sent
+   * @param parent    the parent of the new post, can be undefined if the post is top-level
+   * @param lst       the list of posts residing at the same reply hierarchy as post
+   * @returns         an array where the first element is the HTML representation of the post
+   *                  immediately preceeding the new reply. The second element is the index that
+   *                  the post should be inserted in the given lst.
    */
   findReplyPosition(timeSent: number, parent: Post | undefined, lst: Post[]): [HTMLLIElement | undefined, number] {
     slog.info("postView: findReplyPosition() beginning");
@@ -905,6 +889,7 @@ export class PostView {
 
   /**
    * Adds a pending reply to wait on its parent to be displayed.
+   * 
    * @param reply The current reply's data to be shown in the future.
    */
   addPendingReply(reply: Post): void {
@@ -925,7 +910,6 @@ export class PostView {
 
     // Clear the post list.
     this.postList.innerHTML = "";
-    // this.replyToInfo.textContent = "REPLY TO";
 
     this.postToReplyToPath = "";
     this.postToReplyToId = "";
@@ -985,7 +969,10 @@ export class PostView {
 }
 
 /**
- * 
+ * Escapes special characters in a string to prevent HTML injection.
+ *
+ * @param input the user input that may contain characters that need to be escaped
+ * @returns     a string with special characters replaced by their HTML representation
  */
 export function escapeInput(input: string): string {
   const sanitizeMap: { [key: string]: string } = {

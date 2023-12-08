@@ -1,31 +1,23 @@
 import { slog } from "../slog";
-// import {Purple_Dream} from "../audio_thumbnails/Purple_Dream.jpeg"
 
 export class AudioView {
     private anAudioIsPlaying: boolean;
     private idOfAudioPlaying: string|null;
     private eleOfAudioPlaying: HTMLAudioElement|null;
 
-    
     constructor() {
         this.anAudioIsPlaying = false;
         this.idOfAudioPlaying = null;
         this.eleOfAudioPlaying = null;
 
-
         const bodyElement = document.body;
         bodyElement.addEventListener("keypress", (ev) => {
-            console.log("bodyElement keypress RUN");
-            var keycode = (ev.keyCode ? ev.keyCode : ev.which);
-            if (keycode == 13) {
-                console.log("keycode is 13");
-                console.log("(document.activeElement as HTMLElement)=", (document.activeElement as HTMLElement));
+            if (ev.key === "Enter") {
                 (document.activeElement as HTMLElement).click();
             }
         });
 
-         // Get the icon that is a Triangle (music is playing)
-        // or a Pause icon (music is paused).
+        // Get the music icon (either a triangle for playing or two lines for paused).
         const playIcon = document.getElementById("audio-play-or-pause-icon");
         if (!(playIcon instanceof HTMLElement)) {
             console.log("playIcon is not a HTMLElement");
@@ -33,12 +25,9 @@ export class AudioView {
         }
 
         playIcon.addEventListener("click", (ev) => {
-            // const audioEleThatIsPlaying = document.querySelector("#" + this.idOfAudioPlaying);
-
             if (this.eleOfAudioPlaying != null && this.idOfAudioPlaying != null) {
                 handleClickOnSongThumbnail(this.eleOfAudioPlaying, this.idOfAudioPlaying);
             }
-            
         });
 
         // Add ability for user to click on Play/Pause Icon, to resume playing
@@ -52,27 +41,14 @@ export class AudioView {
             return;
         }
         
-
-        //
-        let handleClickOnSongThumbnail = (curAudio: HTMLAudioElement, curAudioName: string) => {
-        
-            console.log("Hi");
-    
+        let handleClickOnSongThumbnail = (curAudio: HTMLAudioElement, curAudioName: string) => {    
             const audioIsPlaying = curAudio && curAudio.currentTime > 0 && !curAudio.paused && !curAudio.ended && curAudio.readyState > 2;
-            console.log("audioIsPlaying=", audioIsPlaying);
-            console.log("this.anAudioIsPlaying=", this.anAudioIsPlaying);
-    
-            console.log("curAudio id=", curAudio.id);
-            console.log("curAudioName=", curAudioName);
     
             if (audioIsPlaying) {
                 curAudio.pause();
                 playIcon.setAttribute("icon", "material-symbols:pause"); 
                 this.anAudioIsPlaying = false;
-                
-    
             } else {
-    
                 if (this.anAudioIsPlaying) {
                     // Need to stop the audio that is currently playing.
     
@@ -99,9 +75,7 @@ export class AudioView {
                             this.eleOfAudioPlaying = curAudio;
                             curAudioInfo.innerHTML = "Now playing:" + curAudioName;
     
-                        }
-                        // }
-    
+                        }    
                     }
     
                 } else {
@@ -120,8 +94,6 @@ export class AudioView {
     
         
         }
-    
-        //
 
         const audioSettingsModal = document.getElementById("audio-settings-modal");
         // Confirm that the audio Settings button is the expected type.
@@ -137,9 +109,6 @@ export class AudioView {
         if (!(audioSettingsGrid instanceof HTMLElement)) {
             return;
         }
-
-
-        console.log("IN audioView constructor");
 
         const audioThumbnailInput = document.querySelector("#new-audio-thumbnail-input");
         if (!(audioThumbnailInput instanceof HTMLInputElement)) {
@@ -222,9 +191,6 @@ export class AudioView {
                         newSectionRow.appendChild(newSectionCell);
 
                         audioSettingsGrid.appendChild(newSectionRow);
-
-                        // const url = URL.createObjectURL(this.files[0]);
-                        // document.getElementById('track').setAttribute('src', url);
                     }
                 });
             }
@@ -242,21 +208,6 @@ export class AudioView {
           
         }
 
-        /*
-for (var i = 0; i < e.originalEvent.srcElement.files.length; i++) {
-
-        var file = e.originalEvent.srcElement.files[i];
-
-        var img = document.createElement("img");
-        var reader = new FileReader();
-        reader.onloadend = function() {
-             img.src = reader.result;
-        }
-        reader.readAsDataURL(file);
-        $("input").after(img);
-    }
-        */
-
         const audioSettingsButton = document.getElementById("audio-settings-button");
         // Confirm that the audio Settings button is the expected type.
         if (!(audioSettingsButton instanceof HTMLButtonElement)) {
@@ -267,19 +218,10 @@ for (var i = 0; i < e.originalEvent.srcElement.files.length; i++) {
         return;
         }
         
-
-        
-
         audioSettingsButton.addEventListener("click", async () => {
         slog.info("audioSettingsButtonListener: beginning");
         audioSettingsModal.showModal();
         });
-
-        
-
-       
-       
-
 
         const IMAGE_IDS = ["Thunderstorm", "Birds", "Purple_Dream"];
         for (let i=0; i<IMAGE_IDS.length; i++) {
@@ -295,11 +237,8 @@ for (var i = 0; i < e.originalEvent.srcElement.files.length; i++) {
                 continue;
             }
 
-
-
             curImage.addEventListener("click", () => { handleClickOnSongThumbnail(curAudio, IMAGE_IDS[i]+"-audio"); });
 
-            // curAudio
             curAudio.addEventListener("ended", () => {
                 playIcon.setAttribute("icon", "material-symbols:pause");
                 curAudioInfo.innerHTML = "Now playing:";
@@ -365,16 +304,12 @@ for (var i = 0; i < e.originalEvent.srcElement.files.length; i++) {
             return;
         }
 
-        console.log("BEFORE I ADDED CLICK LISTENER TO audioCloseButton");
         audioCloseButton.addEventListener("click", () => {
             audioSettingsModal.close();
         });
 
-
         audioCloseButton.addEventListener("ended", () => {
         audioSettingsModal.close();
         });
-
-
     }
 }

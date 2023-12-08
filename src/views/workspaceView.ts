@@ -22,13 +22,13 @@ export type ClearChannelBannerEvent = {};
 // Event for clearing the displayed posts
 export type ClearPostsEvent = {};
 
-// Interface to represent channels of workspaces.
+// Interface that represents channels of workspaces.
 export interface Channel {
   name: string;
   posts: Post[];
 }
 
-// Interface to represent posts of channels.
+// Interface that represents posts of channels.
 export interface Post {
   name: string;
   msgContent: string;
@@ -56,25 +56,22 @@ declare global {
   }
 }
 
+// The view that manages the workspaces.
 export class WorkspaceView {
   // List of the currently loaded workspaces
   private currWorkspaces: Workspace[] = [];
   // The currently selected workspace
   private selectedWorkspace: Workspace = { name: "", channels: [] };
-
-  // The workspace settings modal HTML element
-  // This modal allows the person to delete or create workspaces
+  // The workspace settings modal HTML element that allows a user to delete or create workspaces
   private workspacesModal!: HTMLDialogElement;
 
   constructor() {
-    
     const workspacesModalElem = document.getElementById(
       "workspaces-modal",
     );
 
     // Confirm that the workspaces settings modal <dialog> element exists.
     if (!(workspacesModalElem instanceof HTMLDialogElement)) {
-      console.log(workspacesModalElem);
       console.log(
         "workspacesModal is not a dialog box:",
         workspacesModalElem,
@@ -105,11 +102,10 @@ export class WorkspaceView {
     });
 
     // Get the add workspace button and input
-
-    let createWorkspaceButton = document.getElementById(
+    const createWorkspaceButton = document.getElementById(
       "create-workspace-button",
     );
-    let createWorkspaceTextInput = document.getElementById(
+    const createWorkspaceTextInput = document.getElementById(
       "new-workspace-input",
     );
 
@@ -162,8 +158,7 @@ export class WorkspaceView {
   /**
    * Updates the UI with up-to-date workspaces and channels.
    *
-   * @param allWorkspaces Array of Workspace objects, containing the active workspaces and
-   *                      their channels.
+   * @param allWorkspaces array of Workspace objects, containing the active workspaces and their channels
    */
   updateWorkspaces(allWorkspaces: Workspace[]): void {
     slog.info("workspaceView: updateWorkspaces() beginning");
@@ -205,6 +200,7 @@ export class WorkspaceView {
   /**
    * Deletes a single workspace from the this.currWorkspaces property,
    * and stops showing the workspace in the displayed page UI.
+   * 
    * @param newWorkspace the new workspace object, with all its relevant properties
    */
   deleteWorkspace(nameOfWorkspaceToDelete: string): void {
@@ -217,13 +213,11 @@ export class WorkspaceView {
     // Delete any workspace object that has the right name from this.currWorkspaces
     for (let i = this.currWorkspaces.length - 1; i >= 0; i--) {
       if (this.currWorkspaces[i].name === nameOfWorkspaceToDelete) {
-        // Remove the current workspace (index i in the array)
-        // from the this.currWorkspaces array.
+        // Remove the current workspace (index i in the array) from the this.currWorkspaces array.
         this.currWorkspaces.splice(i, 1);
       }
     }
 
-    slog.info("this.currWorkspaces=" + this.currWorkspaces);
     for (let i = 0; i < this.currWorkspaces.length; i++) {
       slog.info("this.currWorkspaces[i].name=" + this.currWorkspaces[i].name);
     }
@@ -235,7 +229,7 @@ export class WorkspaceView {
   /**
    * Adds a single, new workspace to the workspace settings Modal UI
    * 
-   * @param newWorkspace the new workspace object, with all its relevant properties.
+   * @param newWorkspace the new workspace object, with all its relevant properties
    */
   addNewWorkspace(newWorkspace: Workspace): void {
     this.currWorkspaces.push(newWorkspace);
@@ -294,16 +288,7 @@ export class WorkspaceView {
           return;
         }
 
-        console.log(
-          "rightArrowIconElement=",
-          rightArrowIconElement.style.display,
-        );
-
         rightArrowIconElement.style.display = "";
-        console.log(
-          "rightArrowIconElement=",
-          rightArrowIconElement.style.display,
-        );
       },
     );
 
@@ -384,8 +369,7 @@ export class WorkspaceView {
       return;
     }
 
-    // Add a event listener, for when the person clicks on the X button
-    // to delete the current workspace.
+    // Handles clicks on the delete current workspace button.
     deleteCurrentWorkspaceButton.addEventListener(
       "click",
       async (event: MouseEvent) => {
@@ -435,7 +419,8 @@ export class WorkspaceView {
 
   /**
    * Getter method for the current user-selected workspace.
-   * @returns The workspace object that is currently displayed.
+   * 
+   * @returns The workspace object that is currently displayed
    */
   getSelectedWorkspace(): Workspace {
     return this.selectedWorkspace;
@@ -443,7 +428,10 @@ export class WorkspaceView {
 }
 
 /**
- * 
+ * Escapes special characters in a string to prevent HTML injection.
+ *
+ * @param input the user input that may contain characters that need to be escaped
+ * @returns     a string with special characters replaced by their HTML representation
  */
 export function escapeInput(input: string): string {
   const sanitizeMap: { [key: string]: string } = {

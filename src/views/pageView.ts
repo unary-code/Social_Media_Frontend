@@ -5,9 +5,6 @@ export type RefreshWorkspacesAndChannelsEvent = {};
 
 export type UpdatePostViewWhenUnselectPostEvent = {};
 
-// export type StopReplyEvent = {};
-
-
 declare global {
   // Map containing the events that will be sent between view and main.
   interface DocumentEventMap {
@@ -16,6 +13,7 @@ declare global {
   }
 }
 
+/* A web component to display the message section */
 class MessageSection extends HTMLElement {
   private curMsgSection: HTMLElement|null;
 
@@ -43,20 +41,13 @@ class MessageSection extends HTMLElement {
     } else {
       this.curMsgSection = msgSectionEle;
     }
-
-
-    //
-
   } // END of MessageSection class' construtor
 
   connectedCallback(): void {
-    
     this.addListenersForMessageSection();
   }
-  
 
   addListenersForMessageSection() {
-    console.log("RUN addListenersForMessageSection");
     if (this.curMsgSection == null) {
       return;
     }
@@ -69,8 +60,6 @@ class MessageSection extends HTMLElement {
       console.log("stopReplyButton is not a element!", stopReplyButton);
       return;
     }
-
-    console.log("stopReplyButton.addEventListener click");
 
     // Add a "click" listener to the stop reply X <iconify> icon.
     stopReplyButton.addEventListener("click", async (event: MouseEvent) => {
@@ -105,11 +94,7 @@ class MessageSection extends HTMLElement {
     
     */
 
-
-    //
-
     // Get the buttons.
-
     const boldButton = this.curMsgSection.querySelector("#input-box-bold-button");
     const italicButton = this.curMsgSection.querySelector("#input-box-italic-button");
     const linkButton = this.curMsgSection.querySelector("#input-box-link-button");
@@ -121,10 +106,8 @@ class MessageSection extends HTMLElement {
     );
 
     // Confirm their types.
-
     if (!(boldButton instanceof HTMLButtonElement)) {
       slog.info("boldButton is not a button");
-      // slog.info(boldButton);
       throw new Error("boldButton is not an HTMLButtonElement");
     }
 
@@ -208,10 +191,6 @@ class MessageSection extends HTMLElement {
       this.insertEmoji("celebrate");
     });
 
-
-    
-
-    //
     // Handles "Enter" key presses when the input box is in focus.
     const inputBox = this.curMsgSection.querySelector("#message");
 
@@ -233,7 +212,6 @@ class MessageSection extends HTMLElement {
       if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
 
-        // document to this.curMsgSection
         // Submit the post.
         if (this.curMsgSection) {
           const submitButton = this.curMsgSection.querySelector("#send-button");
@@ -250,7 +228,6 @@ class MessageSection extends HTMLElement {
         }
       }
     });
-
 
     const msgSend = this.curMsgSection.querySelector("#send-button");
 
@@ -273,8 +250,6 @@ class MessageSection extends HTMLElement {
       // Send a sendMessageEvent to main to create a post
       const newMessageEvent = new CustomEvent("sendMessageEvent", {
         detail: {
-          // We will get postView.postToReplyToPath in main.ts, instead of in the event here.
-          // parent: this.postToReplyToPath,
           msg: msgContent,
         },
       });
@@ -283,7 +258,6 @@ class MessageSection extends HTMLElement {
       const buttonSound = new ButtonSound();
       buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1313.mp3");
 
-      // this.updateWhenUnselectPost();
       const newUnselectPostEvent = new CustomEvent("updatePostViewWhenUnselectPostEvent", { detail: {} });
       document.dispatchEvent(newUnselectPostEvent);
 
@@ -291,8 +265,11 @@ class MessageSection extends HTMLElement {
     });
   }
 
-
-  // Function to apply bold or italic text formatting
+  /**
+   * Applies bold or italic text formatting.
+   * 
+   * @param style the string that represents whether the text should be formatted as bold or italic
+   */
   applyFormatting(style: string) {
     if (this.curMsgSection == null) {
       return;
@@ -348,7 +325,9 @@ class MessageSection extends HTMLElement {
     textElem.focus();
   } // END of applyFormatting method.
 
-  // Function to insert a link
+  /**
+   * Inserts a link.
+   */
   insertLink() {
     if (this.curMsgSection == null) {
       return;
@@ -409,6 +388,11 @@ class MessageSection extends HTMLElement {
   }
 
   // Function to insert an emoji
+  /**
+   * Inserts an emoji.
+   * 
+   * @param style the emoji name
+   */
   insertEmoji(style: string) {
     if (this.curMsgSection == null) {
       return;
@@ -435,7 +419,6 @@ class MessageSection extends HTMLElement {
       }
     }
 
-    // const selectedText = text.substring(start, end);
     const newText = `:${style}:`;
     const updatedText =
       text.substring(0, start) + newText + text.substring(end);
@@ -447,7 +430,8 @@ class MessageSection extends HTMLElement {
 
   /**
    * Displays the given error message to the user.
-   * @param error A string representing the error message.
+   * 
+   * @param error a string representing the error message
    */
   displayError(error: string): void {
     displayError(error);
@@ -461,8 +445,6 @@ class MessageSection extends HTMLElement {
     if (this.curMsgSection == null) {
       return;
     }
-
-    console.log("RUN updateWhenSelectPost");
 
     const replyToInfo = this.curMsgSection.querySelector("#reply-to-info");
     if (!(replyToInfo instanceof HTMLParagraphElement)) {
@@ -487,8 +469,6 @@ class MessageSection extends HTMLElement {
       return;
     }
 
-    console.log("RUN updateWhenSelectPost");
-
     const replyToInfo = this.curMsgSection.querySelector("#reply-to-info");
     if (!(replyToInfo instanceof HTMLParagraphElement)) {
       return;
@@ -502,39 +482,34 @@ class MessageSection extends HTMLElement {
       return;
     }
     stopReplyIcon.style.visibility = "hidden";
-
   }
 }
 
 customElements.define("message-section", MessageSection);
 
-
+// The view that manages the web page.
 export class PageView {
-  
-
   constructor() {
-    console.log("PageView RUN Constructor");
-
     const bottomSidebarEle = document.getElementById("bottom-sidebar");
-    if (!(bottomSidebarEle instanceof HTMLElement)) {
-
-    } else {
-      console.log("bottomSidebarEle instanceof HTMLElement");
-      const messageSectionOfPage = document.createElement("message-section");
-      messageSectionOfPage.id = "unique-id-for-message-section";
-      // mainPageContent.after(messageSectionOfPage);
-      bottomSidebarEle.appendChild(messageSectionOfPage);
-    }
-
     const refreshButton = document.getElementById(
       "refresh-button",
     );
+
+    if (!(bottomSidebarEle instanceof HTMLElement)) {
+      console.log("bottomSidebarEle is not an HTML element:", bottomSidebarEle);
+      return;
+    } else {
+      const messageSectionOfPage = document.createElement("message-section");
+      messageSectionOfPage.id = "unique-id-for-message-section";
+      bottomSidebarEle.appendChild(messageSectionOfPage);
+    }
+
     if (!(refreshButton instanceof HTMLButtonElement)) {
       slog.info("refreshButton is not a button");
       throw new Error("refreshButton is not an HTMLButtonElement");
     }
 
-
+    // Handle clicks on the workspaces and channels refresh button.
     refreshButton.addEventListener("click", async (event: MouseEvent) => {
       event.preventDefault();
       slog.info("pageView: refreshButtonListener beginning");
@@ -546,12 +521,7 @@ export class PageView {
       );
       document.dispatchEvent(newRefreshEvent);
     });
-
-    
-       
   } // END of constructor().
-
-
 
   updateMessageSectionWhenSelectPost(usernameOfPostToReplyTo: string) {
     const messageSectionComponent = document.querySelector("message-section");
@@ -560,13 +530,12 @@ export class PageView {
     } else {
       (messageSectionComponent as MessageSection).updateWhenSelectPost(usernameOfPostToReplyTo);
     }
-
-
   }
 
   /**
    * Displays the given error message to the user.
-   * @param error A string representing the error message.
+   * 
+   * @param error a string representing the error message
    */
   displayError(error: string): void {
     displayError(error);
@@ -574,9 +543,10 @@ export class PageView {
 }
 
 /**
-   * Displays the given error message to the user.
-   * @param error A string representing the error message.
-   */
+ * Displays the given error message to the user.
+ * 
+ * @param error a string representing the error message
+ */
 function displayError(error: string): void {
   slog.info("pageView: displayError() beginning");
 
@@ -615,7 +585,10 @@ function displayError(error: string): void {
 }
 
 /**
- * 
+ * Escapes special characters in a string to prevent HTML injection.
+ *
+ * @param input the user input that may contain characters that need to be escaped
+ * @returns     a string with special characters replaced by their HTML representation
  */
 export function escapeInput(input: string): string {
   const sanitizeMap: { [key: string]: string } = {

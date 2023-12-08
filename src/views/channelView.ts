@@ -17,11 +17,13 @@ export type DeleteChannelEvent = {
   channelName: string;
 };
 
+// Interface that represents a workspace.
 interface Workspace {
   name: string;
   channels: Channel[];
 }
 
+// Interface that represents a post.
 interface Post {
   name: string;
   msgContent: string;
@@ -77,6 +79,7 @@ class ChannelComponent extends HTMLElement {
     this.chanDeleteButton.id = "channel-list-delete-button";
     this.chanDeleteButton.innerHTML = `<iconify-icon icon="lucide:x" aria-label="close"></iconify-icon>`;
 
+    // Handle clicks on the delete channel button.
     this.chanDeleteButton.addEventListener(
       "click",
       async (event: MouseEvent) => {
@@ -112,26 +115,23 @@ class ChannelComponent extends HTMLElement {
 
 customElements.define("channel-component", ChannelComponent);
 
+// The view that manages channels.
 export class ChannelView {
-  // HTML List of channels
   private channelsList!: HTMLElement;
-  // Current channel
   private currChannel: Channel = { name: "", posts: [] };
   // Current channel name displayed above the posts.
   private channelBanner!: HTMLElement;
 
   constructor() {
-    // Get the channel list
+    // Get the channel elements.
     const channelsListElem = document.getElementById("sidebar-channels-list");
+    const channelBannerElem = document.getElementById("channel-banner");
 
+    // Confirm the elements are the expected types.
     if (!(channelsListElem instanceof HTMLElement)) {
       console.log("channelsList is not an HTMLElement:", channelsListElem);
       return;
     }
-
-    this.channelsList = channelsListElem;
-
-    const channelBannerElem = document.getElementById("channel-banner");
 
     if (!(channelBannerElem instanceof HTMLElement)) {
       console.log(
@@ -141,6 +141,7 @@ export class ChannelView {
       return;
     }
 
+    this.channelsList = channelsListElem;
     this.channelBanner = channelBannerElem;
   }
 
@@ -159,7 +160,6 @@ export class ChannelView {
 
     // Retrieve the channels associated with the selected workspace.
     const wsChannels = selectedWorkspace.channels;
-    console.log("workspace channels:", wsChannels);
 
     // Create a button for the user to create a channel
     const chanLabel = document.createElement("label");
@@ -178,7 +178,6 @@ export class ChannelView {
 
     // Handle clicks on the create channel button
     chanButton.addEventListener("click", async (event: MouseEvent) => {
-      // Prevent default
       event.preventDefault();
 
       const newChannelName = chanInput.value;
@@ -194,12 +193,11 @@ export class ChannelView {
       const buttonSound = new ButtonSound();
       buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1735.mp3");
 
+      // Clear the input box.
       chanInput.value = "";
     });
 
-    // Add to the bottom of the channels list
-
-    // YOU MUST ADD THE chanLabel <label> ELEMENT BEFORE YOU CALL addNewChannel
+    // Add to the bottom of the channels list.
     this.channelsList.appendChild(chanLabel);
     this.channelsList.appendChild(chanInput);
     this.channelsList.appendChild(chanButton);
@@ -208,8 +206,6 @@ export class ChannelView {
     wsChannels.forEach((channel) => {
       this.addNewChannel(selectedWorkspace, channel, false);
     });
-
-    // END OF updateChannels
   }
 
   /**
@@ -220,7 +216,6 @@ export class ChannelView {
    * @param newChannel            the channel to be added to the UI
    * @param addChannelToWorkspace a boolean indicating if the given channel should be added to
    *                              the given workspace's list of channels
-   * @param escapedChannelName
    */
   addNewChannel(
     selectedWorkspace: Workspace,
@@ -253,8 +248,8 @@ export class ChannelView {
     }
 
     const button = chanShadow.getElementById("channel-list-button");
-    console.log("button", button);
 
+    // Confirm the button is the expected type.
     if (!(button instanceof HTMLButtonElement)) {
       slog.info("button is not an HTML Button element");
       throw new Error(`button is not an HTML Button element`);
@@ -354,7 +349,10 @@ export class ChannelView {
 }
 
 /**
- * 
+ * Escapes special characters in a string to prevent HTML injection.
+ *
+ * @param input the user input that may contain characters that need to be escaped
+ * @returns     a string with special characters replaced by their HTML representation
  */
 export function escapeInput(input: string): string {
   const sanitizeMap: { [key: string]: string } = {
