@@ -19,6 +19,7 @@ declare global {
   }
 }
 
+// The view that manages login.
 export class LoginView {
   // The current user's name
   private username: string = "";
@@ -30,20 +31,17 @@ export class LoginView {
     const loginModal = document.getElementById("login-modal");
     const username = document.getElementById("Username");
     const loginButton = document.getElementById("Login");
-
     const workspacesModal = document.getElementById(
       "workspaces-modal",
     );
 
-
     // Confirm the login elements are the expected types.
     if (!(loginModal instanceof HTMLDialogElement)) {
-      console.log(loginModal);
       console.log("loginModal is not a dialog box:", loginModal);
       return;
     }
 
-    loginModal.addEventListener('cancel', (event) => {
+    loginModal.addEventListener("cancel", (event) => {
       event.preventDefault();
     });
 
@@ -57,9 +55,7 @@ export class LoginView {
       return;
     }
 
-    // Confirm that the workspaces settings modal <dialog> element exists.
     if (!(workspacesModal instanceof HTMLDialogElement)) {
-      console.log(workspacesModal);
       console.log(
         "workspacesModal is not a dialog box:",
         workspacesModal,
@@ -69,11 +65,8 @@ export class LoginView {
 
     // Prevent interaction with the rest of the website.
     loginModal.showModal();
-    slog.info(
-      "Showing the login modal. User should not be able to interact with anything else on the page.",
-    );
 
-    // Handle clicks on "login" button
+    // Handle clicks on login button.
     loginButton.addEventListener("click", async (event: MouseEvent) => {
       // Prevent the default form submission behavior.
       event.preventDefault();
@@ -81,7 +74,7 @@ export class LoginView {
       slog.info("loginButtonListener: beginning");
       // Check that a non-empty username was inputted.
       if (username.value === "") {
-        let errorMsg = document.getElementById("error-message");
+        const errorMsg = document.getElementById("error-message");
         if (errorMsg) {
           errorMsg.textContent = "Please enter a username!";
           errorMsg.style.color = "red";
@@ -99,20 +92,18 @@ export class LoginView {
       document.dispatchEvent(newLoginEvent);
     });
 
-    // Get the logout button.
+    // Get the elements that should appear once a user is logged in.
     const logoutButton = document.getElementById("logout-button");
+    const workspacesSettingsButton = document.getElementById(
+      "workspaces-settings-button",
+    );
 
-    // Confirm the logout element is the expected type.
+    // Confirm the elements are the expected types.
     if (!(logoutButton instanceof HTMLButtonElement)) {
       console.log("logoutButton is not a button:", logoutButton);
       return;
     }
 
-    const workspacesSettingsButton = document.getElementById(
-      "workspaces-settings-button",
-    );
-
-    // Confirm the workspaces Settings button is the expected type.
     if (!(workspacesSettingsButton instanceof HTMLButtonElement)) {
       console.log(
         "workspacesSettingsButton is not a button:",
@@ -121,7 +112,7 @@ export class LoginView {
       return;
     }
 
-    // Handle clicks on "logout" button
+    // Handle clicks on "logout" button.
     logoutButton.addEventListener("click", async () => {
       slog.info("logoutButtonListener: beginning");
 
@@ -159,26 +150,24 @@ export class LoginView {
       loginModal.showModal();
       logoutButton.setAttribute("hidden", "hidden");
       displayedUsername.textContent = "";
-      slog.info("SET THE 'WORKSPACES' BUTTON TO HIDDEN");
       workspacesSettingsButton.setAttribute("hidden", "hidden");
       this.username = "";
       this.authToken = "";
     });
 
+    // Handle clicks on the workspaces button.
     workspacesSettingsButton.addEventListener("click", async () => {
       slog.info("workspacesSettingsButtonListener: beginning");
       workspacesModal.showModal();
     });
-
-
   }
 
   /**
    * Updates the UI after a login has successfully occurred.
    * Hides the log in modal, and allows the user to access other parts of the app.
    * 
-   * @param token
-   * @param 
+   * @param token           the authentication token received after a successful login
+   * @param escapedUsername the escaped username to be displayed
    */
   updateLogin(token: string, escapedUsername: string): void {
     // Get all workspaces and channels and update UI
@@ -191,9 +180,11 @@ export class LoginView {
     );
     document.dispatchEvent(newGetWorkspacesAndChannelsEvent);
 
+    // Get the login elements.
     const loginModal = document.getElementById("login-modal");
+    const displayedUsername = document.getElementById("displayed-username");
 
-    // Confirm the login modal dialog is the expected type.
+    // Confirm the elements are the expected types.
     if (!(loginModal instanceof HTMLDialogElement)) {
       console.log("loginModal is not a dialog box:", loginModal);
       return;
@@ -202,9 +193,6 @@ export class LoginView {
     // Close the modal.
     loginModal.close();
 
-    const displayedUsername = document.getElementById("displayed-username");
-
-    // Confirm the displayed username is the expected type.
     if (!(displayedUsername instanceof HTMLElement)) {
       console.log(
         "displayedUsername is not an HTMLElement:",

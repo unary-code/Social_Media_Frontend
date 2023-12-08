@@ -139,7 +139,7 @@ export class Model {
    * @param authToken a string that represents the user's authentication token to the database
    * @returns     a Promise of type any that represents a JSON object that was returned by the given database.
    */
-  putDoc(path: string, authToken: string): Promise<any> {
+  putDoc(path: string, authToken: string): Promise<number> {
     const options = {
       method: "PUT",
       body: `{}`,
@@ -164,7 +164,7 @@ export class Model {
    * @param authToken a string that represents the user's authentication token to the database
    * @returns     a Promise of type any that represents a JSON object that was returned
    */
-  putCol(path: string, authToken: string): Promise<any> {
+  putCol(path: string, authToken: string): Promise<number> {
     const options = {
       method: "PUT",
       headers: {
@@ -249,7 +249,7 @@ export class Model {
     authToken: string,
     msg: string,
     parent: string,
-  ): Promise<any> {
+  ): Promise<number> {
     const options = {
       method: "POST",
       body: `{"msg": "${msg}",
@@ -267,11 +267,7 @@ export class Model {
       },
     };
     const docUrl = this.url + path;
-
-    console.log("RUN of postDoc");
-    console.log("docUrl=", docUrl);
-    console.log("options.body=", options.body);
-    return typedFetch<JSON>(docUrl, options);
+    return checkResponseFetch(docUrl, options);
   }
 
   /**
@@ -342,33 +338,29 @@ export function processSSE(msg: EventSourceMessage): void {
 
   // Validate the message from the query
   const valid = ajv.validate(EventSchema, msg);
-  if (!valid) {
-    slog.info("subscribeCol: Failed to validate response.");
-    console.log(ajv.errors);
-    throw new Error(`Internal Server Error: Could not validate message`);
-  }
-
-  switch (msg.event) {
-    case "": // Database sent an empty message for keeping connection open
-      console.log('SSE sent message: "', msg.data, '"');
-      break;
-    case "update": // Database had either a new post or a post modification
-      // Convert the data to JSON and send it to main
-      let eventData = JSON.parse(msg.data);
-      const newSSEUpdateEvent = new CustomEvent("sseUpdateEvent", {
-        detail: { JSONdata: eventData },
-      });
-      document.dispatchEvent(newSSEUpdateEvent);
-      break;
-    case "delete": // Database had a post deleted
-      // Convert the data to JSON and send it to main
-      let eventPath = JSON.parse(msg.data);
-      const newSSEDeleteEvent = new CustomEvent("sseDeleteEvent", {
-        detail: { JSONpath: eventPath },
-      });
-      document.dispatchEvent(newSSEDeleteEvent);
-      break;
-    default:
-      console.log("SSE sent unknown event: ", msg);
+  if (valid) {
+    switch (msg.event) {
+      case "": // Database sent an empty message for keeping connection open
+        console.log('SSE sent message: "', msg.data, '"');
+        break;
+      case "update": // Database had either a new post or a post modification
+        // Convert the data to JSON and send it to main
+        let eventData = JSON.parse(msg.data);
+        const newSSEUpdateEvent = new CustomEvent("sseUpdateEvent", {
+          detail: { JSONdata: eventData },
+        });
+        document.dispatchEvent(newSSEUpdateEvent);
+        break;
+      case "delete": // Database had a post deleted
+        // Convert the data to JSON and send it to main
+        let eventPath = JSON.parse(msg.data);
+        const newSSEDeleteEvent = new CustomEvent("sseDeleteEvent", {
+          detail: { JSONpath: eventPath },
+        });
+        document.dispatchEvent(newSSEDeleteEvent);
+        break;
+      default:
+        console.log("SSE sent unknown event: ", msg);
+    }
   }
 }
