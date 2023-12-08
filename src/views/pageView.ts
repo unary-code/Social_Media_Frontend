@@ -14,7 +14,7 @@ export class PageView {
   constructor() {
     // Get the buttons.
     const refreshButton = document.getElementById(
-      "refreshWorkspacesAndChannels",
+      "refresh-button",
     );
     const boldButton = document.getElementById("input-box-bold-button");
     const italicButton = document.getElementById("input-box-italic-button");
@@ -258,6 +258,8 @@ export class PageView {
     }
 
     let url = prompt("Enter URL:");
+
+    // Sanitize URL!
 
     if (url) {
       if (!url.startsWith("https://")) {

@@ -31,8 +31,8 @@ export class LoginView {
     const username = document.getElementById("Username");
     const loginButton = document.getElementById("Login");
 
-    const workspacesSettingsModal = document.getElementById(
-      "workspacesSettingsModal",
+    const workspacesModal = document.getElementById(
+      "workspaces-modal",
     );
 
 
@@ -58,11 +58,11 @@ export class LoginView {
     }
 
     // Confirm that the workspaces settings modal <dialog> element exists.
-    if (!(workspacesSettingsModal instanceof HTMLDialogElement)) {
-      console.log(workspacesSettingsModal);
+    if (!(workspacesModal instanceof HTMLDialogElement)) {
+      console.log(workspacesModal);
       console.log(
-        "workspacesSettingsModal is not a dialog box:",
-        workspacesSettingsModal,
+        "workspacesModal is not a dialog box:",
+        workspacesModal,
       );
       return;
     }
@@ -167,7 +167,7 @@ export class LoginView {
 
     workspacesSettingsButton.addEventListener("click", async () => {
       slog.info("workspacesSettingsButtonListener: beginning");
-      workspacesSettingsModal.showModal();
+      workspacesModal.showModal();
     });
 
 
@@ -176,8 +176,11 @@ export class LoginView {
   /**
    * Updates the UI after a login has successfully occurred.
    * Hides the log in modal, and allows the user to access other parts of the app.
+   * 
+   * @param token
+   * @param 
    */
-  updateLogin(token: string): void {
+  updateLogin(token: string, escapedUsername: string): void {
     // Get all workspaces and channels and update UI
     slog.info("loginView: updateLogin() is getting all available workspaces");
     this.authToken = token;
@@ -201,7 +204,7 @@ export class LoginView {
 
     const displayedUsername = document.getElementById("displayed-username");
 
-    // Confirm the logout button is the expected type.
+    // Confirm the displayed username is the expected type.
     if (!(displayedUsername instanceof HTMLElement)) {
       console.log(
         "displayedUsername is not an HTMLElement:",
@@ -219,14 +222,9 @@ export class LoginView {
     }
 
     // Display the currently logged-in user name and logout button.
-    displayedUsername.textContent = this.username;
+    displayedUsername.textContent = escapedUsername;
     logoutButton.removeAttribute("hidden");
     logoutButton.innerHTML = `<iconify-icon icon="majesticons:logout-line" aria-label="logout"></iconify-icon> Logout`;
-
-
-
-
-
 
     const workspacesSettingsButton = document.getElementById(
       "workspaces-settings-button",
@@ -241,9 +239,7 @@ export class LoginView {
       return;
     }
 
-    slog.info("REMOVED HIDDEN FROM THE 'WORKSPACES' BUTTON");
     workspacesSettingsButton.removeAttribute("hidden");
-
 
     // Find the Audio Settings Button
     const audioSettingsButton = document.getElementById("audio-settings-button");

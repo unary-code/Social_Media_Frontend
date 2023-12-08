@@ -64,25 +64,25 @@ export class WorkspaceView {
 
   // The workspace settings modal HTML element
   // This modal allows the person to delete or create workspaces
-  private workspacesSettingsModal!: HTMLDialogElement;
+  private workspacesModal!: HTMLDialogElement;
 
   constructor() {
     
-    const workspacesSettingsModalElem = document.getElementById(
-      "workspacesSettingsModal",
+    const workspacesModalElem = document.getElementById(
+      "workspaces-modal",
     );
 
     // Confirm that the workspaces settings modal <dialog> element exists.
-    if (!(workspacesSettingsModalElem instanceof HTMLDialogElement)) {
-      console.log(workspacesSettingsModalElem);
+    if (!(workspacesModalElem instanceof HTMLDialogElement)) {
+      console.log(workspacesModalElem);
       console.log(
-        "workspacesSettingsModal is not a dialog box:",
-        workspacesSettingsModalElem,
+        "workspacesModal is not a dialog box:",
+        workspacesModalElem,
       );
       return;
     }
 
-    this.workspacesSettingsModal = workspacesSettingsModalElem;
+    this.workspacesModal = workspacesModalElem;
 
     const workspacesSettingsCloseModalButton = document.getElementById(
       "workspace-close-button",
@@ -101,7 +101,7 @@ export class WorkspaceView {
     workspacesSettingsCloseModalButton.addEventListener("click", async () => {
       slog.info("workspacesSettingsCloseModalButtonListener: beginning");
 
-      this.workspacesSettingsModal.close();
+      this.workspacesModal.close();
     });
 
     // Get the add workspace button and input
@@ -121,6 +121,7 @@ export class WorkspaceView {
       );
       return;
     }
+
     if (!(createWorkspaceTextInput instanceof HTMLInputElement)) {
       console.log(
         "createWorkspaceTextInput is not an input element",
@@ -128,7 +129,8 @@ export class WorkspaceView {
       );
       return;
     }
-    let createWorkspaceName = <HTMLInputElement>createWorkspaceTextInput;
+    
+    const createWorkspaceName = createWorkspaceTextInput;
 
     // Handle clicks on the create workspace button
     createWorkspaceButton.addEventListener(
@@ -182,12 +184,12 @@ export class WorkspaceView {
 
     // Empty out the Workspaces Settings Modal
     const workspacesSettingsListOfWorkspacesElem =
-      this.workspacesSettingsModal.querySelector(
+      this.workspacesModal.querySelector(
         "#workspaces-settings-list-of-workspaces-section",
       );
     if (!(workspacesSettingsListOfWorkspacesElem instanceof HTMLElement)) {
       console.log(
-        "workspacesSettingsListOfWorkspaces is not a Div element!",
+        "workspacesSettingsListOfWorkspaces is not an HTML element!",
         workspacesSettingsListOfWorkspacesElem,
       );
       return;
@@ -232,6 +234,7 @@ export class WorkspaceView {
 
   /**
    * Adds a single, new workspace to the workspace settings Modal UI
+   * 
    * @param newWorkspace the new workspace object, with all its relevant properties.
    * We should always call addNewWorkspace before addNewWorkspaceToModal,
    * because addNewWorkspaceToModal assumes that this.currWorkspaces already contains the
@@ -240,24 +243,23 @@ export class WorkspaceView {
   addNewWorkspaceToModal(newWorkspace: Workspace): void {
     this.currWorkspaces.push(newWorkspace);
     
-    // const workspacesSettingsModal = document.getElementById("workspacesSettingsModal");
-    const newWorkspaceNameDiv = document.createElement("section");
-    newWorkspaceNameDiv.classList.add("workspaceNameWithDeleteButtonContainer");
-    // newWorkspaceNameDiv.setAttribute("tabindex", "0");
+    const newWorkspaceSection = document.createElement("section");
+    newWorkspaceSection.classList.add("workspaceNameWithDeleteButtonContainer");
 
-    // a ID can not have a whitespace or tab or other space character,
-    // Therefore I am choosing to encode the name, AKA I am converting each whitespace in newWorkspace.name to %20F.
-    const encodedNewWorkspaceName = encodeURIComponent(newWorkspace.name);
+    // Escape user input.
+    const escapedWorkspaceName = escapeInput(newWorkspace.name);
+    console.log("original name:", newWorkspace.name);
+    console.log("escapedWorkspaceName:", escapedWorkspaceName);
 
-    newWorkspaceNameDiv.innerHTML =
+    newWorkspaceSection.innerHTML =
       `<section class="workspaceNameAndOpenArrowContainer" tabindex="0"><section>` +
-      newWorkspace.name +
+      escapedWorkspaceName +
       `</section><section class="openAndOpenArrowContainer">Open<iconify-icon icon="emojione:right-arrow" aria-label="close" class="rightArrowIcon"></iconify-icon></section></section><button id="` +
-      encodedNewWorkspaceName +
+      escapedWorkspaceName +
       `Button"><iconify-icon icon="lucide:x" aria-label="close"></iconify-icon></button>`;
 
     const workspaceNameAndOpenArrowContainerElem =
-      newWorkspaceNameDiv.querySelector(".workspaceNameAndOpenArrowContainer");
+      newWorkspaceSection.querySelector(".workspaceNameAndOpenArrowContainer");
     if (!(workspaceNameAndOpenArrowContainerElem instanceof HTMLElement)) {
       console.log(
         "workspaceNameAndOpenArrowContainerElem is not a Section element!",
@@ -266,7 +268,7 @@ export class WorkspaceView {
       return;
     }
 
-    const rightArrowIconElement = newWorkspaceNameDiv.querySelector(
+    const rightArrowIconElement = newWorkspaceSection.querySelector(
       ".openAndOpenArrowContainer",
     );
 
@@ -279,7 +281,7 @@ export class WorkspaceView {
     }
     rightArrowIconElement.style.display = "none";
 
-    // Changed event listener from newWorkspaceNameDiv to workspaceNameAndOpenArrowContainerElem
+    // Changed event listener from newWorkspaceSection to workspaceNameAndOpenArrowContainerElem
     workspaceNameAndOpenArrowContainerElem.addEventListener(
       "mouseenter",
       function (event: MouseEvent) {
@@ -302,10 +304,6 @@ export class WorkspaceView {
           rightArrowIconElement.style.display,
         );
 
-        // "inline", "inline-block"
-        // "initial"
-        // ""
-        // rightArrowIconElement.style.display = "inline";
         rightArrowIconElement.style.display = "";
         console.log(
           "rightArrowIconElement=",
@@ -348,7 +346,7 @@ export class WorkspaceView {
 
         // Update displayed channels after selecting a workspace.
         slog.info(
-          "workspaceView: workspacesSettingsModal workspaceNameAndOpenArrowContainer Click listener : updating channels and posts",
+          "workspaceView: workspacesModal workspaceNameAndOpenArrowContainer Click listener : updating channels and posts",
         );
 
         const wsBanner = document.getElementById(
@@ -360,7 +358,7 @@ export class WorkspaceView {
             wsBanner,
           );
         } else {
-          wsBanner.innerText = newWorkspace.name;
+          wsBanner.innerText = escapedWorkspaceName;
         }
 
         const newUpdateChannelsEvent = new CustomEvent("updateChannelsEvent", {
@@ -377,14 +375,13 @@ export class WorkspaceView {
         document.dispatchEvent(newClearChannelBannerEvent);
         document.dispatchEvent(newClearPostsEvent);
 
-        this.workspacesSettingsModal.close();
-        console.log("CALL ON close() for this.workspacesSettingsModal");
+        this.workspacesModal.close();
       },
     );
 
     // const deleteCurrentWorkspaceButton = newWorkspaceNameDiv.querySelector(`#` + encodedNewWorkspaceName + `Button`);
     const deleteCurrentWorkspaceButton =
-      newWorkspaceNameDiv.querySelector("button");
+      newWorkspaceSection.querySelector("button");
     if (!(deleteCurrentWorkspaceButton instanceof HTMLButtonElement)) {
       console.log(
         "deleteCurrentWorkspaceButton is not a Button element!",
@@ -429,17 +426,17 @@ export class WorkspaceView {
     );
 
     const workspacesSettingsListOfWorkspacesElem =
-      this.workspacesSettingsModal.querySelector(
+      this.workspacesModal.querySelector(
         "#workspaces-settings-list-of-workspaces-section",
       );
     if (!(workspacesSettingsListOfWorkspacesElem instanceof HTMLElement)) {
       console.log(
-        "workspacesSettingsListOfWorkspaces is not a Div element!",
+        "workspacesSettingsListOfWorkspaces is not an HTML element!",
         workspacesSettingsListOfWorkspacesElem,
       );
       return;
     }
-    workspacesSettingsListOfWorkspacesElem.appendChild(newWorkspaceNameDiv);
+    workspacesSettingsListOfWorkspacesElem.appendChild(newWorkspaceSection);
   }
 
   /**
@@ -449,4 +446,19 @@ export class WorkspaceView {
   getSelectedWorkspace(): Workspace {
     return this.selectedWorkspace;
   }
+}
+
+/**
+ * 
+ */
+export function escapeInput(input: string): string {
+  const sanitizeMap: { [key: string]: string } = {
+    "&": '&amp;',
+    "<": '&lt;',
+    ">": '&gt;',
+    '"': '&quot;',
+    "'": '&#x27;',
+    "/": '&#x2F;',
+  };
+  return input.replace(/[&<>"'/]/ig, (match) => (sanitizeMap[match]));
 }
