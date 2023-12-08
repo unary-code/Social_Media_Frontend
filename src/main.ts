@@ -62,7 +62,7 @@ interface PageManager {
 }
 
 interface LoginManager {
-  updateLogin(token: string): void;
+  updateLogin(token: string, escapedUsername: string): void;
   getUsername(): string;
   getAuthToken(): string;
 }
@@ -305,9 +305,9 @@ export function login(model: DatabaseManager, evt: CustomEvent<LoginEvent>, ajv:
       console.log(error.message);
       // Could not fetch from the given database
       if (error.message == "Failed to fetch") {
-        PageView.displayError("Could not connect to the database");
+        pageView.displayError("Could not connect to the database");
       } else {
-        PageView.displayError(error.message);
+        pageView.displayError(error.message);
       }
     }
   );
@@ -345,7 +345,7 @@ export function logout(model: Model, evt: CustomEvent<LogoutEvent>, loginView: L
     })
     .catch((error: Error) => {
       console.log(error.message);
-      PageView.displayError(error.message);
+      pageView.displayError(error.message);
     }
   );
 }
@@ -435,7 +435,7 @@ export function getCurrentWorkspacesAndChannels(model: Model, evt: CustomEvent, 
           })
           .catch((error: Error) => {
             console.log(error.message);
-            PageView.displayError(error.message);
+            pageView.displayError(error.message);
           });
         await promiseChans;
         allWorkspaces.push(newWorkspace);
@@ -450,7 +450,7 @@ export function getCurrentWorkspacesAndChannels(model: Model, evt: CustomEvent, 
     })
     .catch((error: Error) => {
       console.log(error.message);
-      PageView.displayError(error.message);
+      pageView.displayError(error.message);
     }
   );
 }
@@ -480,7 +480,7 @@ export function updateChannels(model: Model, evt: CustomEvent<UpdateChannelsEven
       );
       getCurrentWorkspacesAndChannels(model, newRefreshEvent, ajv, loginView, pageView, workspaceView, channelView, postView);
       console.log(error.message);
-      PageView.displayError(error.message);
+      pageView.displayError(error.message);
     }
   );
 }
@@ -513,7 +513,7 @@ export function getPosts(model: Model, evt: CustomEvent<GetPostsEvent>, ajv: Ajv
       );
       getCurrentWorkspacesAndChannels(model, newRefreshEvent, ajv, loginView, pageView, workspaceView, channelView, postView);
       console.log(error.message);
-      PageView.displayError(error.message);
+      pageView.displayError(error.message);
     }
   );
 }
@@ -536,7 +536,7 @@ export function createChannel(model: DatabaseManager, evt: CustomEvent<CreateCha
   // Create the appropriate path to the channel
   let currWorkspace = workspaceView.getSelectedWorkspace();
   if (currWorkspace.name == "") {
-    PageView.displayError(
+    pageView.displayError(
       `No workspace is selected. Please select a workspace before creating a channel`,
     );
     return;
@@ -591,12 +591,12 @@ export function createChannel(model: DatabaseManager, evt: CustomEvent<CreateCha
         })
         .catch((error: Error) => {
           console.log(error.message);
-          PageView.displayError(error.message);
+          pageView.displayError(error.message);
         });
     })
     .catch((error: Error) => {
       console.log(error.message);
-      PageView.displayError(error.message);
+      pageView.displayError(error.message);
     }
   );
 }
@@ -610,7 +610,7 @@ export function deleteChannel(model: DatabaseManager, evt: CustomEvent<DeleteCha
   // Create the appropriate path to the channel
   let currWorkspace = workspaceView.getSelectedWorkspace();
   if (currWorkspace.name == "") {
-    PageView.displayError(
+    pageView.displayError(
       `No workspace is selected. Please select a workspace before deleting a channel`,
     );
     return;
@@ -669,7 +669,7 @@ export function deleteChannel(model: DatabaseManager, evt: CustomEvent<DeleteCha
     })
     .catch((error: Error) => {
       console.log(error.message);
-      PageView.displayError(error.message);
+      pageView.displayError(error.message);
     }
   );
 }
@@ -735,12 +735,12 @@ export function createWorkspace(model: DatabaseManager, evt: CustomEvent<CreateW
         })
         .catch((error: Error) => {
           console.log(error.message);
-          PageView.displayError(error.message);
+          pageView.displayError(error.message);
         });
     })
     .catch((error: Error) => {
       console.log(error.message);
-      PageView.displayError(error.message);
+      pageView.displayError(error.message);
     }
   );
 }
@@ -813,7 +813,7 @@ export function deleteWorkspace(model: DatabaseManager, evt: CustomEvent<DeleteW
     })
     .catch((error: Error) => {
       console.log(error.message);
-      PageView.displayError(error.message);
+      pageView.displayError(error.message);
     }
   );
 }
@@ -994,7 +994,7 @@ export function sendNewMessage(model: DatabaseManager, evt: CustomEvent<SendMess
     })
     .catch((error: Error) => {
       console.log(error.message);
-      PageView.displayError(error.message);
+      pageView.displayError(error.message);
     }
   );
 }
@@ -1035,7 +1035,7 @@ export function sendNewReaction(model: DatabaseManager, evt: CustomEvent<SendRea
     })
     .catch((error: Error) => {
       console.log(error.message);
-      PageView.displayError(error.message);
+      pageView.displayError(error.message);
     }
   );
 }

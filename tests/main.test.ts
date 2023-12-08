@@ -205,7 +205,8 @@ class LoginViewDummy {
   constructor() {}
 
   // Stores an auth token
-  updateLogin(token: string): void {
+  updateLogin(token: string, escapedUsername: string): void {
+    this.username = escapedUsername;
     this.authToken = token;
   }
 
@@ -477,14 +478,13 @@ test("1. send new message success", async () => {
   const pageView = new PageViewDummy();
   const testEvent = new CustomEvent("sendMessageEvent", {
     detail: {
-      parent: "parent",
       msg: "hello"
     },
   }) as CustomEvent<SendMessageEvent>;
 
   const spy = jest.spyOn(pageView, "displayError");
 
-  sendNewMessage(model, testEvent, loginView, pageView, workspaceView, channelView);
+  sendNewMessage(model, testEvent, loginView, pageView, workspaceView, channelView, "parent");
 
   // Wait .5 second
   await new Promise((r) => setTimeout(r, 500));
@@ -496,14 +496,13 @@ test("2. send new message unauth", async () => {
   const pageView = new PageViewDummy();
   const testEvent = new CustomEvent("sendMessageEvent", {
     detail: {
-      parent: "parent",
       msg: "unauth"
     },
   }) as CustomEvent<SendMessageEvent>;
 
   const spy = jest.spyOn(pageView, "displayError");
 
-  sendNewMessage(model, testEvent, loginView, pageView, workspaceView, channelView);
+  sendNewMessage(model, testEvent, loginView, pageView, workspaceView, channelView, "parent");
 
   // Wait .5 second
   await new Promise((r) => setTimeout(r, 500));
@@ -515,14 +514,13 @@ test("3. send new message db not found", async () => {
   const pageView = new PageViewDummy();
   const testEvent = new CustomEvent("sendMessageEvent", {
     detail: {
-      parent: "parent",
       msg: "not found"
     },
   }) as CustomEvent<SendMessageEvent>;
 
   const spy = jest.spyOn(pageView, "displayError");
 
-  sendNewMessage(model, testEvent, loginView, pageView, workspaceView, channelView);
+  sendNewMessage(model, testEvent, loginView, pageView, workspaceView, channelView, "parent");
 
   // Wait .5 second
   await new Promise((r) => setTimeout(r, 500));
@@ -534,14 +532,13 @@ test("4. send new message bad request", async () => {
   const pageView = new PageViewDummy();
   const testEvent = new CustomEvent("sendMessageEvent", {
     detail: {
-      parent: "parent",
       msg: "bad request"
     },
   }) as CustomEvent<SendMessageEvent>;
 
   const spy = jest.spyOn(pageView, "displayError");
 
-  sendNewMessage(model, testEvent, loginView, pageView, workspaceView, channelView);
+  sendNewMessage(model, testEvent, loginView, pageView, workspaceView, channelView, "parent");
 
   // Wait .5 second
   await new Promise((r) => setTimeout(r, 500));
@@ -637,7 +634,7 @@ test("1. delete workspace success", async () => {
   let pageView = new PageViewDummy();
   let postView = new PostViewDummy();
   let loginView = new LoginViewDummy();
-  loginView.updateLogin("success");
+  loginView.updateLogin("success", "zach");
 
   const testEvent = new CustomEvent("deleteWorkspaceEvent", {
     detail: {
@@ -659,7 +656,7 @@ test("2. delete workspace unauth", async () => {
   let pageView = new PageViewDummy();
   let postView = new PostViewDummy();
   let loginView = new LoginViewDummy();
-  loginView.updateLogin("unauth");
+  loginView.updateLogin("unauth", "zach");
 
   const testEvent = new CustomEvent("deleteWorkspaceEvent", {
     detail: {
@@ -681,7 +678,7 @@ test("3. delete workspace not found", async () => {
   let pageView = new PageViewDummy();
   let postView = new PostViewDummy();
   let loginView = new LoginViewDummy();
-  loginView.updateLogin("not found");
+  loginView.updateLogin("not found", "zach");
 
   const testEvent = new CustomEvent("deleteWorkspaceEvent", {
     detail: {
@@ -703,7 +700,7 @@ test("4. delete workspace bad request", async () => {
   let pageView = new PageViewDummy();
   let postView = new PostViewDummy();
   let loginView = new LoginViewDummy();
-  loginView.updateLogin("bad request");
+  loginView.updateLogin("bad request", "zach");
 
   const testEvent = new CustomEvent("deleteWorkspaceEvent", {
     detail: {
@@ -728,7 +725,7 @@ test("5. delete workspace current workspace", async () => {
   let workspaceView = new WorkspaceViewDummy();
   let model = new ModelDummy();
 
-  loginView.updateLogin("zach");
+  loginView.updateLogin("zach", "zach");
 
   let dummyWorkspace: Workspace = {name: "dummy", channels: []};
   workspaceView.setCurrWorkspace(dummyWorkspace);
@@ -755,7 +752,7 @@ test("1. create workspace success", async () => {
   let pageView = new PageViewDummy();
   let workspaceView = new WorkspaceViewDummy();
   let loginView = new LoginViewDummy();
-  loginView.updateLogin("zach");
+  loginView.updateLogin("zach", "zach");
 
   const testEvent = new CustomEvent("createWorkspaceEvent", {
     detail: {
@@ -777,7 +774,7 @@ test("2. create workspace bad request", async () => {
   let pageView = new PageViewDummy();
   let workspaceView = new WorkspaceViewDummy();
   let loginView = new LoginViewDummy();
-  loginView.updateLogin("bad request");
+  loginView.updateLogin("bad request", "zach");
 
   const testEvent = new CustomEvent("createWorkspaceEvent", {
     detail: {
@@ -799,7 +796,7 @@ test("3. create workspace already exists", async () => {
   let pageView = new PageViewDummy();
   let workspaceView = new WorkspaceViewDummy();
   let loginView = new LoginViewDummy();
-  loginView.updateLogin("already exists");
+  loginView.updateLogin("already exists", "zach");
 
   const testEvent = new CustomEvent("createWorkspaceEvent", {
     detail: {
@@ -821,7 +818,7 @@ test("4. create workspace unauth", async () => {
   let pageView = new PageViewDummy();
   let workspaceView = new WorkspaceViewDummy();
   let loginView = new LoginViewDummy();
-  loginView.updateLogin("unauth");
+  loginView.updateLogin("unauth", "zach");
 
   const testEvent = new CustomEvent("createWorkspaceEvent", {
     detail: {
@@ -843,7 +840,7 @@ test("5. create workspace not found", async () => {
   let pageView = new PageViewDummy();
   let workspaceView = new WorkspaceViewDummy();
   let loginView = new LoginViewDummy();
-  loginView.updateLogin("not found");
+  loginView.updateLogin("not found", "zach");
 
   const testEvent = new CustomEvent("createWorkspaceEvent", {
     detail: {
@@ -865,7 +862,7 @@ test("6. create workspace collection bad request", async () => {
   let pageView = new PageViewDummy();
   let workspaceView = new WorkspaceViewDummy();
   let loginView = new LoginViewDummy();
-  loginView.updateLogin("col bad request");
+  loginView.updateLogin("col bad request", "zach");
 
   const testEvent = new CustomEvent("createWorkspaceEvent", {
     detail: {
@@ -889,7 +886,7 @@ test("1. delete channel success", async () => {
   let channelView = new ChannelViewDummy();
   let loginView = new LoginViewDummy();
   let postView = new PostViewDummy();
-  loginView.updateLogin("zach");
+  loginView.updateLogin("zach", "zach");
 
   const testEvent = new CustomEvent("deleteChannelEvent", {
     detail: {
@@ -913,7 +910,7 @@ test("2. delete channel not found", async () => {
   let channelView = new ChannelViewDummy();
   let loginView = new LoginViewDummy();
   let postView = new PostViewDummy();
-  loginView.updateLogin("not found");
+  loginView.updateLogin("not found", "zach");
 
   const testEvent = new CustomEvent("deleteChannelEvent", {
     detail: {
@@ -937,7 +934,7 @@ test("3. delete channel unauth", async () => {
   let channelView = new ChannelViewDummy();
   let loginView = new LoginViewDummy();
   let postView = new PostViewDummy();
-  loginView.updateLogin("unauth");
+  loginView.updateLogin("unauth", "zach");
 
   const testEvent = new CustomEvent("deleteChannelEvent", {
     detail: {
@@ -961,7 +958,7 @@ test("4. delete channel bad request", async () => {
   let channelView = new ChannelViewDummy();
   let loginView = new LoginViewDummy();
   let postView = new PostViewDummy();
-  loginView.updateLogin("bad request");
+  loginView.updateLogin("bad request", "zach");
 
   const testEvent = new CustomEvent("deleteChannelEvent", {
     detail: {
@@ -986,7 +983,7 @@ test("5. delete channel current workspace not found", async () => {
   let loginView = new LoginViewDummy();
   let postView = new PostViewDummy();
 
-  loginView.updateLogin("not found");
+  loginView.updateLogin("not found", "zach");
 
   let dummyWorkspace: Workspace = {name: "", channels: []};
   workspaceView.setCurrWorkspace(dummyWorkspace);
@@ -1012,7 +1009,7 @@ test("1. create channel success", async () => {
   let workspaceView = new WorkspaceViewDummy();
   let channelView = new ChannelViewDummy();
   let loginView = new LoginViewDummy();
-  loginView.updateLogin("zach");
+  loginView.updateLogin("zach", "zach");
 
   const testEvent = new CustomEvent("createChannelEvent", {
     detail: {
@@ -1035,7 +1032,7 @@ test("2. create channel already exists", async () => {
   let workspaceView = new WorkspaceViewDummy();
   let channelView = new ChannelViewDummy();
   let loginView = new LoginViewDummy();
-  loginView.updateLogin("already exists");
+  loginView.updateLogin("already exists", "zach");
 
   const testEvent = new CustomEvent("createChannelEvent", {
     detail: {
@@ -1058,7 +1055,7 @@ test("3. create channel bad request", async () => {
   let workspaceView = new WorkspaceViewDummy();
   let channelView = new ChannelViewDummy();
   let loginView = new LoginViewDummy();
-  loginView.updateLogin("bad request");
+  loginView.updateLogin("bad request", "zach");
 
   const testEvent = new CustomEvent("createChannelEvent", {
     detail: {
@@ -1081,7 +1078,7 @@ test("4. create channel collection bad request", async () => {
   let workspaceView = new WorkspaceViewDummy();
   let channelView = new ChannelViewDummy();
   let loginView = new LoginViewDummy();
-  loginView.updateLogin("col bad request");
+  loginView.updateLogin("col bad request", "zach");
 
   const testEvent = new CustomEvent("createChannelEvent", {
     detail: {
@@ -1104,8 +1101,8 @@ test("5. create channel current workspace not found", async () => {
   let workspaceView = new WorkspaceViewDummy();
   let channelView = new ChannelViewDummy();
   let loginView = new LoginViewDummy();
-  
-  loginView.updateLogin("zach");
+
+  loginView.updateLogin("zach", "zach");
 
   let dummyWorkspace: Workspace = {name: "", channels: []};
   workspaceView.setCurrWorkspace(dummyWorkspace);

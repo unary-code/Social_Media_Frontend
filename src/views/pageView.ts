@@ -450,7 +450,7 @@ class MessageSection extends HTMLElement {
    * @param error A string representing the error message.
    */
   displayError(error: string): void {
-    PageView.displayError(error);
+    displayError(error);
   }
 
 
@@ -568,42 +568,50 @@ export class PageView {
    * Displays the given error message to the user.
    * @param error A string representing the error message.
    */
-  static displayError(error: string): void {
-    slog.info("pageView: displayError() beginning");
-
-    const errorModal = document.getElementById("error-modal");
-    const errorMsg = document.getElementById("error-modal-message");
-    const closeButton = document.getElementById("error-modal-close-button");
-
-    // Confirm the error modal elements are the expected types.
-    if (!(errorModal instanceof HTMLDialogElement)) {
-      console.log("errorModal is not a dialog box:", errorModal);
-      return;
-    }
-
-    if (!(errorMsg instanceof HTMLParagraphElement)) {
-      console.log("errorMsg is not a paragraph element:", errorMsg);
-      return;
-    }
-
-    if (!(closeButton instanceof HTMLButtonElement)) {
-      console.log("closeButton is not a button:", closeButton);
-      return;
-    }
-
-    errorMsg.textContent = error;
-
-    errorModal.showModal();
-
-    // Handle clicks on "close" button
-    closeButton.addEventListener("click", async () => {
-      slog.info("closeButtonListener: beginning");
-      errorModal.close();
-    });
-
-    const buttonSound = new ButtonSound();
-    buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1616.mp3");
+  displayError(error: string): void {
+    displayError(error);
   }
+}
+
+/**
+   * Displays the given error message to the user.
+   * @param error A string representing the error message.
+   */
+function displayError(error: string): void {
+  slog.info("pageView: displayError() beginning");
+
+  const errorModal = document.getElementById("error-modal");
+  const errorMsg = document.getElementById("error-modal-message");
+  const closeButton = document.getElementById("error-modal-close-button");
+
+  // Confirm the error modal elements are the expected types.
+  if (!(errorModal instanceof HTMLDialogElement)) {
+    console.log("errorModal is not a dialog box:", errorModal);
+    return;
+  }
+
+  if (!(errorMsg instanceof HTMLParagraphElement)) {
+    console.log("errorMsg is not a paragraph element:", errorMsg);
+    return;
+  }
+
+  if (!(closeButton instanceof HTMLButtonElement)) {
+    console.log("closeButton is not a button:", closeButton);
+    return;
+  }
+
+  errorMsg.textContent = error;
+
+  errorModal.showModal();
+
+  // Handle clicks on "close" button
+  closeButton.addEventListener("click", async () => {
+    slog.info("closeButtonListener: beginning");
+    errorModal.close();
+  });
+
+  const buttonSound = new ButtonSound();
+  buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1616.mp3");
 }
 
 /**

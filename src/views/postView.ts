@@ -426,12 +426,6 @@ export class PostView {
 
   private postToReplyToId: string = "";
 
-  // The info text above the sending message UI which indicates the reply target.
-  private replyToInfo!: HTMLParagraphElement;
-  // The icon to the right of the "Reply to user" information. When it is clicked,
-  // the page will stop replying to the selected post.
-  private closeReplyIcon!: HTMLElement;
-
   // The list of all posts displayed
   private postList!: HTMLOListElement;
   // The list of current top-level posts displayed
@@ -448,58 +442,6 @@ export class PostView {
 
   constructor() {
     console.log("RUN constructor of PostView");
-
-    /*
-    const originalMsgSection = document.getElementById("original-msg-inputs-plus-reply-section");
-
-    if (!(originalMsgSection instanceof HTMLElement)) {
-      return;
-    }
-
-    // I changed the code from document.getElementById("message")
-    // to originalMsgSection.querySelector("#message") .
-
-    // Get the input message and button
-    const msgInput = originalMsgSection.querySelector("#message");
-    const msgSend = originalMsgSection.querySelector("#send-button");
-
-    // Check their types
-    if (!(msgInput instanceof HTMLTextAreaElement)) {
-      slog.info("msgInput is not a textarea element");
-      throw new Error(`postView: Could not find the message input!`);
-    }
-
-    if (!(msgSend instanceof HTMLButtonElement)) {
-      slog.info("msgSend is not an button element");
-      throw new Error(`postView: Could not find the message send button!`);
-    }
-
-    // Get the replying to info container
-    const replyToInfo = originalMsgSection.querySelector("#reply-to-info");
-    if (!(replyToInfo instanceof HTMLParagraphElement)) {
-      console.log("replyToInfo is not a Paragraph element:", replyToInfo);
-      throw new Error(`postView: Could not find the reply to info text!`);
-    }
-    
-    this.replyToInfo = replyToInfo;
-    this.replyToInfo.style.display = "inline";
-    */
-
-    /*
-    // Get the replying to info container
-    const closeReplyIconEle = originalMsgSection.querySelector("#stop-reply-icon");
-    if (!(closeReplyIconEle instanceof HTMLElement)) {
-      console.log("closeReplyIconEle is not a element:", closeReplyIconEle);
-      throw new Error(
-        `postView: Could not find the button that closes a reply!`,
-      );
-    }
-    this.closeReplyIcon = closeReplyIconEle;
-    
-    this.closeReplyIcon.addEventListener("click", () => {
-      this.updateWhenUnselectPost();
-    });
-    */
 
     // Get the section with all posts.
     const postList = document.getElementById("comment-container");
@@ -555,13 +497,6 @@ export class PostView {
 
     this.postToReplyToPath = "";
     this.postToReplyToId = "";
-
-    /*
-    this.replyToInfo.innerHTML = `REPLY TO`;
-    this.replyToInfo.style.visibility = "hidden";
-
-    this.closeReplyIcon.style.visibility = "hidden";
-    */
 
     this.aPostIsSelected = false;
   }
@@ -635,23 +570,6 @@ export class PostView {
       if (!this.aPostIsSelected) {
         this.postToReplyToPath = post.path;
         this.postToReplyToId = post.path;
-
-        // Need to update the MessageSection element,
-        // to say "Reply to Albert Einstein" (if the person has
-        // just clicked the Reply Icon on an existing post by Albert Einstein).
-        
-        // ABC
-
-        // I moved the sending of the event from here to after I create the <MessageComponent> element.
-        // const newUpdateMessageSectionEvent = new CustomEvent("updateMessageSectionWhenSelectPostEvent", {detail: {usernameOfPostToReplyTo: post.user}});
-        // document.dispatchEvent(newUpdateMessageSectionEvent);
-
-        /*
-        this.replyToInfo.innerHTML = `Reply to ` + post.user;
-        this.replyToInfo.style.visibility = "visible";
-
-        this.closeReplyIcon.style.visibility = "visible";
-        */
 
         this.aPostIsSelected = true;
 
