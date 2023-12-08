@@ -1,6 +1,16 @@
 import { slog } from "./slog";
-import { SendMessageEvent, PageView, RefreshWorkspacesAndChannelsEvent, UpdatePostViewWhenUnselectPostEvent } from "./views/pageView";
-import { LoginView, LoginEvent, LogoutEvent, GetWorkspacesAndChannelsEvent } from "./views/loginView";
+import {
+  SendMessageEvent,
+  PageView,
+  RefreshWorkspacesAndChannelsEvent,
+  UpdatePostViewWhenUnselectPostEvent,
+} from "./views/pageView";
+import {
+  LoginView,
+  LoginEvent,
+  LogoutEvent,
+  GetWorkspacesAndChannelsEvent,
+} from "./views/loginView";
 import {
   WorkspaceView,
   Workspace,
@@ -22,18 +32,16 @@ import {
   SendReactionEvent,
   UpdateMessageSectionWhenSelectPostEvent,
 } from "./views/postView";
-import { 
-  Model, 
-  SSEUpdateEvent 
-} from "./model";
+import { Model, SSEUpdateEvent } from "./model";
 import TokenSchema from "../schemas/token.json";
 import PostSchema from "../schemas/post.json";
 import WorkspaceChannelSchema from "../schemas/workspacechannel.json";
 import PatchResponseSchema from "../schemas/patchResponse.json";
 import { PostComponent } from "./views/postView";
 import Ajv from "ajv";
-import {AudioView} from './views/audioView'
+import { AudioView } from "./views/audioView";
 
+// Interface that Model conforms to.
 interface DatabaseManager {
   subscribeCol(path: string, authToken: string): void;
   closeConnection(): void;
@@ -56,24 +64,32 @@ interface DatabaseManager {
   putDoc(path: string, authToken: string): Promise<number>;
   putCol(path: string, authToken: string): Promise<number>;
   getCol(path: string, authToken: string): Promise<any>;
-};
+}
 
+// Interface that PageView conforms to.
 interface PageManager {
   displayError(error: string): void;
 }
 
+// Interface that LoginView conforms to.
 interface LoginManager {
   updateLogin(token: string, escapedUsername: string): void;
   getUsername(): string;
   getAuthToken(): string;
 }
 
+// Interface that PostView conforms to.
 interface PostManager {
-  appendNewPost(post: Post, parent: Post | undefined, loggedInUser: string): void
+  appendNewPost(
+    post: Post,
+    parent: Post | undefined,
+    loggedInUser: string,
+  ): void;
   clearPosts(): void;
   addPendingReply(reply: Post): void;
 }
 
+// Interface that ChannelView conforms to.
 interface ChannelManager {
   getCurrentChannel(): Channel;
   deleteExistingChannel(
@@ -90,11 +106,12 @@ interface ChannelManager {
   updateChannels(selectedWorkspace: Workspace): void;
 }
 
+// Interface that WorkspaceView conforms to.
 interface WorkspaceManager {
   getSelectedWorkspace(): Workspace;
   deleteWorkspace(nameOfWorkspaceToDelete: string): void;
   addNewWorkspace(newWorkspace: Workspace): void;
-  updateWorkspaces(allWorkspaces: Workspace[]): void
+  updateWorkspaces(allWorkspaces: Workspace[]): void;
 }
 
 /**
@@ -134,145 +151,231 @@ export function main(): void {
 
   // Add a listener for LoginEvents
   document.addEventListener(
-    "loginEvent", function (evt: CustomEvent<LoginEvent>) {
+    "loginEvent",
+    function (evt: CustomEvent<LoginEvent>) {
       login(model, evt, ajv, loginView, pageView);
-    }
+    },
   );
 
   // Add a listener for LogoutEvents
   document.addEventListener(
-    "logoutEvent", function (evt: CustomEvent<LogoutEvent>) {
+    "logoutEvent",
+    function (evt: CustomEvent<LogoutEvent>) {
       logout(model, evt, loginView, pageView);
-    }
+    },
   );
 
   // Add a listeners for getting/refreshing workspace and channel events
   document.addEventListener(
-    "getWorkspacesAndChannelsEvent", function (evt: CustomEvent<GetWorkspacesAndChannelsEvent>) {
-      getCurrentWorkspacesAndChannels(model, evt, ajv, loginView, pageView, workspaceView, channelView, postView);
-    }
+    "getWorkspacesAndChannelsEvent",
+    function (evt: CustomEvent<GetWorkspacesAndChannelsEvent>) {
+      getCurrentWorkspacesAndChannels(
+        model,
+        evt,
+        ajv,
+        loginView,
+        pageView,
+        workspaceView,
+        channelView,
+        postView,
+      );
+    },
   );
   document.addEventListener(
-    "refreshWorkspacesAndChannelsEvent", function (evt: CustomEvent<RefreshWorkspacesAndChannelsEvent>) {
-      getCurrentWorkspacesAndChannels(model, evt, ajv, loginView, pageView, workspaceView, channelView, postView);
-    }
+    "refreshWorkspacesAndChannelsEvent",
+    function (evt: CustomEvent<RefreshWorkspacesAndChannelsEvent>) {
+      getCurrentWorkspacesAndChannels(
+        model,
+        evt,
+        ajv,
+        loginView,
+        pageView,
+        workspaceView,
+        channelView,
+        postView,
+      );
+    },
   );
 
-  // XYZW
   // UpdatePostViewWhenUnselectPostEvent
-  document.addEventListener("updatePostViewWhenUnselectPostEvent", function (evt: CustomEvent<UpdatePostViewWhenUnselectPostEvent>) {
-      // REMOVE THE <MessageSection> Component
-      const existingMessageSection = document.getElementById("unique-id-for-message-section");
-      if (existingMessageSection!=null && (existingMessageSection instanceof HTMLElement)) {
-        // So, if there already exists a <MessageSection> component in the DOM body
-        // then delete this <MessageSection> component from the DOM body.
-
-        // Assume that there does not exist more than one <MessageSection> component in the DOM body.
-        // If there is two <MessageSection> components in the DOM body,
-        // this code would only delete one <MessageSection> component,
-        // when really we would want to delete ALL existing <MessageSection> components,
-        // not just one.
-
+  document.addEventListener(
+    "updatePostViewWhenUnselectPostEvent",
+    function (evt: CustomEvent<UpdatePostViewWhenUnselectPostEvent>) {
+      const existingMessageSection = document.getElementById(
+        "unique-id-for-message-section",
+      );
+      if (
+        existingMessageSection != null &&
+        existingMessageSection instanceof HTMLElement
+      ) {
+        // Delete the MessageSection component from the DOM body.
         existingMessageSection.remove();
       }
 
-      // Add the <MessageComponent> to the bottom sidebar.
-
-      // const mainPageContent = document.getElementById("container");
-      
+      // Add the MessageComponent to the bottom sidebar.
       const bottomSidebarEle = document.getElementById("bottom-sidebar");
       if (!(bottomSidebarEle instanceof HTMLElement)) {
-
+        console.log("bottomSidebarEle is not an HTML element");
+        return;
       } else {
-        console.log("bottomSidebarEle instanceof HTMLElement");
-        const newMessageSectionInBottomSideBar = document.createElement("message-section");
+        const newMessageSectionInBottomSideBar =
+          document.createElement("message-section");
         newMessageSectionInBottomSideBar.id = "unique-id-for-message-section";
-        // mainPageContent.after(newMessageSectionInBottomSideBar);
         bottomSidebarEle.appendChild(newMessageSectionInBottomSideBar);
       }
-      
-
 
       postView.updateWhenUnselectPost();
-    }
+    },
   );
 
   // Add a listener for WorkspaceUpdateChannelsEvents
   document.addEventListener(
-    "updateChannelsEvent", function (evt: CustomEvent<UpdateChannelsEvent>) {
-      updateChannels(model, evt, ajv, loginView, pageView, workspaceView, channelView, postView);
-    }
+    "updateChannelsEvent",
+    function (evt: CustomEvent<UpdateChannelsEvent>) {
+      updateChannels(
+        model,
+        evt,
+        ajv,
+        loginView,
+        pageView,
+        workspaceView,
+        channelView,
+        postView,
+      );
+    },
   );
 
   // Add a listener for GetPostsEvents
   document.addEventListener(
-    "getPostsEvent", function (evt: CustomEvent<GetPostsEvent>) {
-      getPosts(model, evt, ajv, loginView, pageView, workspaceView, channelView, postView);
-    }
+    "getPostsEvent",
+    function (evt: CustomEvent<GetPostsEvent>) {
+      getPosts(
+        model,
+        evt,
+        ajv,
+        loginView,
+        pageView,
+        workspaceView,
+        channelView,
+        postView,
+      );
+    },
   );
 
   // Add a listener for ClearPostsEvents
   document.addEventListener(
-    "clearPostsEvent", function (evt: CustomEvent<ClearPostsEvent>) {
+    "clearPostsEvent",
+    function (evt: CustomEvent<ClearPostsEvent>) {
       clearPosts(model, evt, postView);
-    }
+    },
   );
 
   // Add a listener for CreateChannelEvents
   document.addEventListener(
-    "createChannelEvent", function (evt: CustomEvent<CreateChannelEvent>) {
-      createChannel(model, evt, loginView, pageView, workspaceView, channelView);
-    }    
+    "createChannelEvent",
+    function (evt: CustomEvent<CreateChannelEvent>) {
+      createChannel(
+        model,
+        evt,
+        loginView,
+        pageView,
+        workspaceView,
+        channelView,
+      );
+    },
   );
 
   // Add a listener for DeleteChannelEvents
   document.addEventListener(
-    "deleteChannelEvent", function (evt: CustomEvent<DeleteChannelEvent>) {
-      deleteChannel(model, evt, loginView, pageView, workspaceView, channelView, postView);
-    }
+    "deleteChannelEvent",
+    function (evt: CustomEvent<DeleteChannelEvent>) {
+      deleteChannel(
+        model,
+        evt,
+        loginView,
+        pageView,
+        workspaceView,
+        channelView,
+        postView,
+      );
+    },
   );
 
   // Add a listener for CreateWorkspaceEvents
   document.addEventListener(
-    "createWorkspaceEvent", function (evt: CustomEvent<CreateWorkspaceEvent>) {
+    "createWorkspaceEvent",
+    function (evt: CustomEvent<CreateWorkspaceEvent>) {
       createWorkspace(model, evt, loginView, pageView, workspaceView);
-    }
+    },
   );
 
   // Add a listener for DeleteWorkspaceEvents
   document.addEventListener(
-    "deleteWorkspaceEvent", function (evt: CustomEvent<DeleteWorkspaceEvent>) {
+    "deleteWorkspaceEvent",
+    function (evt: CustomEvent<DeleteWorkspaceEvent>) {
       deleteWorkspace(model, evt, loginView, pageView, workspaceView, postView);
-    }
+    },
   );
 
   // Add listeners for SSEs.
-  document.addEventListener("sseUpdateEvent", function (evt: CustomEvent<SSEUpdateEvent>) {
-    handleServerUpdateEvent(evt, ajv, loginView, postView);
-  });
+  document.addEventListener(
+    "sseUpdateEvent",
+    function (evt: CustomEvent<SSEUpdateEvent>) {
+      handleServerUpdateEvent(evt, ajv, loginView, postView);
+    },
+  );
 
   // Add a listener for this user's newly sent messages and reactions.
-  document.addEventListener("sendMessageEvent", function (evt: CustomEvent<SendMessageEvent>) {
-    const parentOfPost = postView.getPostToReplyToPath();
-    sendNewMessage(model, evt, loginView, pageView, workspaceView, channelView, parentOfPost);
-  });
-  document.addEventListener("sendReactionEvent", function (evt: CustomEvent<SendReactionEvent>) {
-    sendNewReaction(model, evt, ajv, loginView, pageView);
-  });
+  document.addEventListener(
+    "sendMessageEvent",
+    function (evt: CustomEvent<SendMessageEvent>) {
+      const parentOfPost = postView.getPostToReplyToPath();
+      sendNewMessage(
+        model,
+        evt,
+        loginView,
+        pageView,
+        workspaceView,
+        channelView,
+        parentOfPost,
+      );
+    },
+  );
+  document.addEventListener(
+    "sendReactionEvent",
+    function (evt: CustomEvent<SendReactionEvent>) {
+      sendNewReaction(model, evt, ajv, loginView, pageView);
+    },
+  );
 
   document.addEventListener(
-    "updateMessageSectionWhenSelectPostEvent", function (evt: CustomEvent<UpdateMessageSectionWhenSelectPostEvent>) {
-      pageView.updateMessageSectionWhenSelectPost(evt.detail.usernameOfPostToReplyTo);
-    }
+    "updateMessageSectionWhenSelectPostEvent",
+    function (evt: CustomEvent<UpdateMessageSectionWhenSelectPostEvent>) {
+      pageView.updateMessageSectionWhenSelectPost(
+        evt.detail.usernameOfPostToReplyTo,
+      );
+    },
   );
 
   slog.info("main: finished");
 }
 
 /**
- * 
+ * Performs user authentication and updates the UI based on the login event.
+ *
+ * @param model     the database manager
+ * @param evt       the custom event containing login details
+ * @param ajv       the Ajv instance for validating the response
+ * @param loginView the login manager
+ * @param pageView  the page manager
  */
-export function login(model: DatabaseManager, evt: CustomEvent<LoginEvent>, ajv: Ajv, loginView: LoginManager, pageView: PageManager): void {
+export function login(
+  model: DatabaseManager,
+  evt: CustomEvent<LoginEvent>,
+  ajv: Ajv,
+  loginView: LoginManager,
+  pageView: PageManager,
+): void {
   slog.info("login() beginning");
   let authToken: string;
 
@@ -284,9 +387,7 @@ export function login(model: DatabaseManager, evt: CustomEvent<LoginEvent>, ajv:
       if (!valid) {
         slog.info("LoginEvent: Failed to validate response.");
         console.log(ajv.errors);
-        throw new Error(
-          `Internal Server Error: Could not validate user token`,
-        );
+        throw new Error(`Internal Server Error: Could not validate user token`);
       }
       // Update the user's authentication token
       authToken = response.token;
@@ -307,16 +408,25 @@ export function login(model: DatabaseManager, evt: CustomEvent<LoginEvent>, ajv:
       } else {
         pageView.displayError(error.message);
       }
-    }
-  );
+    });
 }
 
 /**
- * 
+ * Logs out the user, invalidates the authentication token, and updates the UI accordingly.
+ *
+ * @param model       the database manager
+ * @param evt         the custom event triggering the logout process
+ * @param loginView   the login manager
+ * @param pageView    the page manager
  */
-export function logout(model: DatabaseManager, evt: CustomEvent<LogoutEvent>, loginView: LoginManager, pageView: PageManager): void {
+export function logout(
+  model: DatabaseManager,
+  evt: CustomEvent<LogoutEvent>,
+  loginView: LoginManager,
+  pageView: PageManager,
+): void {
   slog.info("logout() beginning");
-  
+
   model
     .logoutUser(process.env.AUTH_PATH, loginView.getAuthToken())
     .then((response: number) => {
@@ -344,24 +454,32 @@ export function logout(model: DatabaseManager, evt: CustomEvent<LogoutEvent>, lo
     .catch((error: Error) => {
       console.log(error.message);
       pageView.displayError(error.message);
-    }
-  );
+    });
 }
 
 /**
  * Gets the current and updated workspaces and channels in the given database.
  * Also tells the View to update the displayed UI with the updated data.
- * 
- * @param model
- * @param authToken
+ *
+ * @param model           the database manager
+ * @param authToken       the authentication token
  * @param evt             the custom event that needs the updated data
- * @param ajv
- * @param pageView
- * @param workspaceView
- * @param channelView
- * @param postView
+ * @param ajv             the Ajv instance for validating the response
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
+ * @param channelView     the channel manager
+ * @param postView        the post manager
  */
-export function getCurrentWorkspacesAndChannels(model: DatabaseManager, evt: CustomEvent, ajv: Ajv, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager, postView: PostManager): void {
+export function getCurrentWorkspacesAndChannels(
+  model: DatabaseManager,
+  evt: CustomEvent,
+  ajv: Ajv,
+  loginView: LoginManager,
+  pageView: PageManager,
+  workspaceView: WorkspaceManager,
+  channelView: ChannelManager,
+  postView: PostManager,
+): void {
   slog.info("getCurrentWorkspacesAndChannels() beginning");
 
   // Query all workspaces in database
@@ -370,16 +488,14 @@ export function getCurrentWorkspacesAndChannels(model: DatabaseManager, evt: Cus
     "Path that is being fetched: ",
     process.env.DATABASE_HOST + wsPath,
   );
-  
+
   let authToken = loginView.getAuthToken();
   model
     .getCol(wsPath, authToken)
     .then(async (result: JSON) => {
       // Check if the result is a JSON array
       if (!Array.isArray(result)) {
-        throw new Error(
-          `Internal Server Error: Could not validate workspace`,
-        );
+        throw new Error(`Internal Server Error: Could not validate workspace`);
       }
       let allWorkspaces: Workspace[] = [];
       for (let workspace of result) {
@@ -455,20 +571,35 @@ export function getCurrentWorkspacesAndChannels(model: DatabaseManager, evt: Cus
     .catch((error: Error) => {
       console.log(error.message);
       pageView.displayError(error.message);
-    }
-  );
+    });
 }
 
 /**
- * 
+ * Updates the list of channels in the workspace.
+ *
+ * @param model           the database manager
+ * @param evt             the custom event containing information about channel updates
+ * @param ajv             the Ajv instance for validating the response
+ * @param loginView       the login manager
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
+ * @param channelView     the channel manager
+ * @param postView        the post manager
  */
-export function updateChannels(model: DatabaseManager, evt: CustomEvent<UpdateChannelsEvent>, ajv: Ajv, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager, postView: PostManager): void {
+export function updateChannels(
+  model: DatabaseManager,
+  evt: CustomEvent<UpdateChannelsEvent>,
+  ajv: Ajv,
+  loginView: LoginManager,
+  pageView: PageManager,
+  workspaceView: WorkspaceManager,
+  channelView: ChannelManager,
+  postView: PostManager,
+): void {
   slog.info("updateChannels() beginning");
 
   const path =
-    process.env.DATABASE_PATH +
-    "/" +
-    workspaceView.getSelectedWorkspace().name;
+    process.env.DATABASE_PATH + "/" + workspaceView.getSelectedWorkspace().name;
   model
     .getCol(path, loginView.getAuthToken())
     .then(() => {
@@ -482,17 +613,43 @@ export function updateChannels(model: DatabaseManager, evt: CustomEvent<UpdateCh
         "refreshWorkspacesAndChannelsEvent",
         { detail: {} },
       );
-      getCurrentWorkspacesAndChannels(model, newRefreshEvent, ajv, loginView, pageView, workspaceView, channelView, postView);
+      getCurrentWorkspacesAndChannels(
+        model,
+        newRefreshEvent,
+        ajv,
+        loginView,
+        pageView,
+        workspaceView,
+        channelView,
+        postView,
+      );
       console.log(error.message);
       pageView.displayError(error.message);
-    }
-  );
+    });
 }
 
 /**
- * 
+ * Retrieves and displays posts for the specified channel.
+ *
+ * @param model           the database manager
+ * @param evt             the custom event containing information about channel updates
+ * @param ajv             the Ajv instance for validating the response
+ * @param loginView       the login manager
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
+ * @param channelView     the channel manager
+ * @param postView        the post manager
  */
-export function getPosts(model: DatabaseManager, evt: CustomEvent<GetPostsEvent>, ajv: Ajv, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager, postView: PostManager): void {
+export function getPosts(
+  model: DatabaseManager,
+  evt: CustomEvent<GetPostsEvent>,
+  ajv: Ajv,
+  loginView: LoginManager,
+  pageView: PageManager,
+  workspaceView: WorkspaceManager,
+  channelView: ChannelManager,
+  postView: PostManager,
+): void {
   slog.info("getPosts() beginning");
 
   let path =
@@ -515,26 +672,56 @@ export function getPosts(model: DatabaseManager, evt: CustomEvent<GetPostsEvent>
         "refreshWorkspacesAndChannelsEvent",
         { detail: {} },
       );
-      getCurrentWorkspacesAndChannels(model, newRefreshEvent, ajv, loginView, pageView, workspaceView, channelView, postView);
+      getCurrentWorkspacesAndChannels(
+        model,
+        newRefreshEvent,
+        ajv,
+        loginView,
+        pageView,
+        workspaceView,
+        channelView,
+        postView,
+      );
       console.log(error.message);
       pageView.displayError(error.message);
-    }
-  );
+    });
 }
 
 /**
- * 
+ * Clears and removes all posts from the UI for the specified channel.
+ *
+ * @param model           the database manager
+ * @param evt             the custom event for clearing posts
+ * @param postView        the post manager
  */
-export function clearPosts(model: DatabaseManager, evt: CustomEvent<ClearPostsEvent>, postView: PostManager): void {
+export function clearPosts(
+  model: DatabaseManager,
+  evt: CustomEvent<ClearPostsEvent>,
+  postView: PostManager,
+): void {
   console.log("clearPosts() beginning");
   model.closeConnection();
   postView.clearPosts();
 }
 
 /**
- * 
+ * Creates a new channel based on the provided event and updates the UI accordingly.
+ *
+ * @param model           the database manager
+ * @param evt             the custom event containing information about creating a channel
+ * @param loginView       the login manager
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
+ * @param channelView     the channel manager
  */
-export function createChannel(model: DatabaseManager, evt: CustomEvent<CreateChannelEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager) {
+export function createChannel(
+  model: DatabaseManager,
+  evt: CustomEvent<CreateChannelEvent>,
+  loginView: LoginManager,
+  pageView: PageManager,
+  workspaceView: WorkspaceManager,
+  channelView: ChannelManager,
+) {
   console.log("createChannel() beginning");
 
   // Create the appropriate path to the channel
@@ -568,9 +755,7 @@ export function createChannel(model: DatabaseManager, evt: CustomEvent<CreateCha
         throw new Error(`Channel already exists.`);
       } else {
         // Another error occurred from the database
-        throw new Error(
-          `Internal Server Error: Channel could not be created.`,
-        );
+        throw new Error(`Internal Server Error: Channel could not be created.`);
       }
     })
     .then(() => {
@@ -601,14 +786,29 @@ export function createChannel(model: DatabaseManager, evt: CustomEvent<CreateCha
     .catch((error: Error) => {
       console.log(error.message);
       pageView.displayError(error.message);
-    }
-  );
+    });
 }
 
 /**
- * 
+ * Deletes a channel based on the provided event and updates the UI accordingly.
+ *
+ * @param model           the database manager
+ * @param evt             the custom event containing information about deleting a channel
+ * @param loginView       the login manager
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
+ * @param channelView     the channel manager
+ * @param postView        the post manager
  */
-export function deleteChannel(model: DatabaseManager, evt: CustomEvent<DeleteChannelEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager, postView: PostManager) {
+export function deleteChannel(
+  model: DatabaseManager,
+  evt: CustomEvent<DeleteChannelEvent>,
+  loginView: LoginManager,
+  pageView: PageManager,
+  workspaceView: WorkspaceManager,
+  channelView: ChannelManager,
+  postView: PostManager,
+) {
   console.log("deleteChannel() beginning");
 
   // Create the appropriate path to the channel
@@ -644,9 +844,7 @@ export function deleteChannel(model: DatabaseManager, evt: CustomEvent<DeleteCha
         );
       } else {
         // Another error occurred from the database
-        throw new Error(
-          `Internal Server Error: Channel could not be deleted.`,
-        );
+        throw new Error(`Internal Server Error: Channel could not be deleted.`);
       }
     })
     .then(() => {
@@ -654,11 +852,7 @@ export function deleteChannel(model: DatabaseManager, evt: CustomEvent<DeleteCha
         name: evt.detail.channelName,
         posts: [],
       };
-      channelView.deleteExistingChannel(
-        currWorkspace,
-        existingChannel,
-        true,
-      );
+      channelView.deleteExistingChannel(currWorkspace, existingChannel, true);
       model.closeConnection();
       postView.clearPosts();
 
@@ -674,14 +868,25 @@ export function deleteChannel(model: DatabaseManager, evt: CustomEvent<DeleteCha
     .catch((error: Error) => {
       console.log(error.message);
       pageView.displayError(error.message);
-    }
-  );
+    });
 }
 
 /**
- * 
+ * Creates a new workspace based on the provided event and updates the UI accordingly.
+ *
+ * @param model           the database manager
+ * @param evt             the custom event containing information about creating a workspace
+ * @param loginView       the login manager
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
  */
-export function createWorkspace(model: DatabaseManager, evt: CustomEvent<CreateWorkspaceEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager): void {
+export function createWorkspace(
+  model: DatabaseManager,
+  evt: CustomEvent<CreateWorkspaceEvent>,
+  loginView: LoginManager,
+  pageView: PageManager,
+  workspaceView: WorkspaceManager,
+): void {
   console.log("createWorkspace() beginning");
 
   // Create the appropriate path to the workspace
@@ -745,14 +950,27 @@ export function createWorkspace(model: DatabaseManager, evt: CustomEvent<CreateW
     .catch((error: Error) => {
       console.log(error.message);
       pageView.displayError(error.message);
-    }
-  );
+    });
 }
 
 /**
- * 
+ * Deletes a workspace based on the provided event and updates the UI accordingly.
+ *
+ * @param model           the database manager
+ * @param evt             the custom event containing information about deleting a workspace
+ * @param loginView       the login manager
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
+ * @param postView        the post manager
  */
-export function deleteWorkspace(model: DatabaseManager, evt: CustomEvent<DeleteWorkspaceEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, postView: PostManager): void {
+export function deleteWorkspace(
+  model: DatabaseManager,
+  evt: CustomEvent<DeleteWorkspaceEvent>,
+  loginView: LoginManager,
+  pageView: PageManager,
+  workspaceView: WorkspaceManager,
+  postView: PostManager,
+): void {
   console.log("deleteWorkspace() beginning");
 
   // Create the appropriate path to the workspace
@@ -792,7 +1010,9 @@ export function deleteWorkspace(model: DatabaseManager, evt: CustomEvent<DeleteW
     })
     .then(() => {
       // Clear the posts and close the SSE connection if the current workspace was deleted
-      if (workspaceView.getSelectedWorkspace().name == evt.detail.workspaceName) {
+      if (
+        workspaceView.getSelectedWorkspace().name == evt.detail.workspaceName
+      ) {
         model.closeConnection();
         postView.clearPosts();
       }
@@ -818,8 +1038,7 @@ export function deleteWorkspace(model: DatabaseManager, evt: CustomEvent<DeleteW
     .catch((error: Error) => {
       console.log(error.message);
       pageView.displayError(error.message);
-    }
-  );
+    });
 }
 
 /**
@@ -827,11 +1046,16 @@ export function deleteWorkspace(model: DatabaseManager, evt: CustomEvent<DeleteW
  * and calls the appropriate update to the View.
  *
  * @param evt         the custom event for SSE updates
- * @param ajv
- * @param loginView
- * @param postView
+ * @param ajv         the Ajv instance for validating the response
+ * @param loginView   the login manager
+ * @param postView    the post manager
  */
-export function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>, ajv: Ajv, loginView: LoginManager, postView: PostManager): void {
+export function handleServerUpdateEvent(
+  evt: CustomEvent<SSEUpdateEvent>,
+  ajv: Ajv,
+  loginView: LoginManager,
+  postView: PostManager,
+): void {
   slog.info("handleServerUpdateEvent() beginning");
 
   // evt.detail.JSONdata has the "doc", "meta", "path" fields.
@@ -927,13 +1151,17 @@ export function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>, ajv: A
     const updatedPostChild = updatedPost.children[0];
     if (!(updatedPostChild instanceof PostComponent)) {
       console.log("updatedPostChild is NOT a PostComponent");
-      throw new Error(`New reaction event: Could not find the original post element!`);
+      throw new Error(
+        `New reaction event: Could not find the original post element!`,
+      );
     }
 
     const updatedPostPostElem = updatedPostChild.getPostElem();
     if (!(updatedPostPostElem instanceof HTMLElement)) {
       console.log("updatedPostPostElem is NOT a HTMLElement");
-      throw new Error(`New reaction event: Could not find the original post element!`);
+      throw new Error(
+        `New reaction event: Could not find the original post element!`,
+      );
     }
 
     updatedPostPostElem.dispatchEvent(newReactionEvent);
@@ -943,16 +1171,24 @@ export function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>, ajv: A
 /**
  * Creates a new post message in the database, and updates the view.
  *
- * @param model
- * @param authToken
+ * @param model           the database manager
+ * @param authToken       the authentication token
  * @param evt             the custom event containing data to POST the user's sent message
- * @param pageView
- * @param workspaceView
- * @param channelView
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
+ * @param channelView     the channel manager
  */
-export function sendNewMessage(model: DatabaseManager, evt: CustomEvent<SendMessageEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager, parentOfPost: string): void {
+export function sendNewMessage(
+  model: DatabaseManager,
+  evt: CustomEvent<SendMessageEvent>,
+  loginView: LoginManager,
+  pageView: PageManager,
+  workspaceView: WorkspaceManager,
+  channelView: ChannelManager,
+  parentOfPost: string,
+): void {
   slog.info("sendNewMessage() beginning");
-  
+
   // Create the path to the post
   let workspaceName = workspaceView.getSelectedWorkspace().name;
   let channelName = channelView.getCurrentChannel().name;
@@ -965,7 +1201,6 @@ export function sendNewMessage(model: DatabaseManager, evt: CustomEvent<SendMess
     "/posts/";
 
   // const parentOfPost = evt.detail.parent;
- 
 
   // Request model to send a new post to the database
   model
@@ -981,39 +1216,40 @@ export function sendNewMessage(model: DatabaseManager, evt: CustomEvent<SendMess
       } else if (responseCode == 401) {
         // User not authorized
         throw new Error(
-          `An issue with authorization occurred, so it was impossible to create a post.`
+          `An issue with authorization occurred, so it was impossible to create a post.`,
         );
       } else if (responseCode == 404) {
         // The database did NOT exist
-        throw new Error(
-          `The database was not found.`
-        );
+        throw new Error(`The database was not found.`);
       } else {
         // Another error occurred from the database
         console.log("Error: response code is ", responseCode);
-        throw new Error(
-          `Internal Server Error: Post could not be created.`,
-        );
+        throw new Error(`Internal Server Error: Post could not be created.`);
       }
     })
     .catch((error: Error) => {
       console.log(error.message);
       pageView.displayError(error.message);
-    }
-  );
+    });
 }
 
 /**
  * Sends the user's reaction. Modifies the reacted post.
  *
- * @param model
- * @param authToken
+ * @param model       the database manager
+ * @param authToken   the authentication token
  * @param evt         the custom event containing data to PATCH the user's reaction
- * @param ajv
+ * @param ajv         the Ajv instance for validating the response
  * @param loginView
- * @param pageView
+ * @param pageView    the page manager
  */
-export function sendNewReaction(model: DatabaseManager, evt: CustomEvent<SendReactionEvent>, ajv: Ajv, loginView: LoginManager, pageView: PageManager): void {
+export function sendNewReaction(
+  model: DatabaseManager,
+  evt: CustomEvent<SendReactionEvent>,
+  ajv: Ajv,
+  loginView: LoginManager,
+  pageView: PageManager,
+): void {
   slog.info("main: sendNewReaction() beginning");
 
   let docPath = process.env.DATABASE_PATH + evt.detail.path;
@@ -1023,7 +1259,13 @@ export function sendNewReaction(model: DatabaseManager, evt: CustomEvent<SendRea
   // JSONpath is the 4th argument of patchDoc
   // inside the post document's "doc" field. /reactions/frown
   model
-    .patchDoc(docPath, loginView.getAuthToken(), evt.detail.op, jsonPath, username)
+    .patchDoc(
+      docPath,
+      loginView.getAuthToken(),
+      evt.detail.op,
+      jsonPath,
+      username,
+    )
     .then((result: any) => {
       // Validate the PATCH result.
       const valid = ajv.validate(PatchResponseSchema, result);
@@ -1040,23 +1282,22 @@ export function sendNewReaction(model: DatabaseManager, evt: CustomEvent<SendRea
     .catch((error: Error) => {
       console.log(error.message);
       pageView.displayError(error.message);
-    }
-  );
+    });
 }
 
 /**
- * 
+ *
  */
 export function escapeInput(input: string): string {
   const sanitizeMap: { [key: string]: string } = {
-    "&": '&amp;',
-    "<": '&lt;',
-    ">": '&gt;',
-    '"': '&quot;',
-    "'": '&#x27;',
-    "/": '&#x2F;',
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#x27;",
+    "/": "&#x2F;",
   };
-  return input.replace(/[&<>"'/]/ig, (match) => (sanitizeMap[match]));
+  return input.replace(/[&<>"'/]/gi, (match) => sanitizeMap[match]);
 }
 
 /* Register event handler to run after the page is fully loaded. */

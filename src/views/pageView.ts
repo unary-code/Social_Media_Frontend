@@ -21,18 +21,20 @@ declare global {
 
 /* A web component to display the message section */
 class MessageSection extends HTMLElement {
-  private curMsgSection: HTMLElement|null;
+  private curMsgSection: HTMLElement | null;
 
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
 
-    const msgSectionTemplate = document.querySelector("#original-msg-section-template");
+    const msgSectionTemplate = document.querySelector(
+      "#original-msg-section-template",
+    );
     if (!(msgSectionTemplate instanceof HTMLTemplateElement)) {
       console.log("msgSectionTemplate is not a template:", msgSectionTemplate);
       throw new Error(`PostComponent: could not find a post's template!`);
     }
-    
+
     const msgSectionNode = msgSectionTemplate.content.cloneNode(true);
     if (this.shadowRoot) {
       this.shadowRoot.append(msgSectionNode);
@@ -41,13 +43,15 @@ class MessageSection extends HTMLElement {
       throw new Error(`MessageSection could not be created!`);
     }
 
-    const msgSectionEle = this.shadowRoot.querySelector("section.msg-inputs-plus-reply-section");
+    const msgSectionEle = this.shadowRoot.querySelector(
+      "section.msg-inputs-plus-reply-section",
+    );
     if (!(msgSectionEle instanceof HTMLElement)) {
       this.curMsgSection = null;
     } else {
       this.curMsgSection = msgSectionEle;
     }
-  } // END of MessageSection class' construtor
+  }
 
   connectedCallback(): void {
     this.addListenersForMessageSection();
@@ -59,9 +63,8 @@ class MessageSection extends HTMLElement {
     }
 
     // Get the replying to info container
-
-    // Originally it was document.getElementById("stop-reply-icon")
-    const stopReplyButton = this.curMsgSection.querySelector("#stop-reply-icon");
+    const stopReplyButton =
+      this.curMsgSection.querySelector("#stop-reply-icon");
     if (!(stopReplyButton instanceof HTMLElement)) {
       console.log("stopReplyButton is not a element!", stopReplyButton);
       return;
@@ -71,47 +74,38 @@ class MessageSection extends HTMLElement {
     stopReplyButton.addEventListener("click", async (event: MouseEvent) => {
       slog.info("MessageSection class: stopReplyButtonListener beginning");
 
-      // // this.remove();
-      // this.updateWhenUnselectPost();
-
-      // Changed from sending a stopReplyEvent to a UpdatePostViewWhenUnselectPostEvent
-
       // Send an event to main to refresh the workspaces and channels
-      const newUpdatePostViewWhenUnselectPostEvent = new CustomEvent("updatePostViewWhenUnselectPostEvent", { detail: {} });
+      const newUpdatePostViewWhenUnselectPostEvent = new CustomEvent(
+        "updatePostViewWhenUnselectPostEvent",
+        { detail: {} },
+      );
       document.dispatchEvent(newUpdatePostViewWhenUnselectPostEvent);
     });
 
-    /*
-    // Added a "click" listener to the stop reply X <iconify> icon.
-    const stopReplyButton = document.getElementById("stop-reply-icon");
-    if (!(stopReplyButton instanceof HTMLElement)) {
-      console.log("stopReplyButton is not a element!", stopReplyButton);
-      return;
-    }
-
-    stopReplyButton.addEventListener("click", async (event: MouseEvent) => {
-      slog.info("pageView: stopReplyButtonListener beginning");
-
-      // Send an event to main to refresh the workspaces and channels
-      const newRefreshEvent = new CustomEvent("stopReplyEvent", { detail: {} });
-      document.dispatchEvent(newRefreshEvent);
-    });
-
-    
-    */
-
     // Get the buttons.
-    const boldButton = this.curMsgSection.querySelector("#input-box-bold-button");
-    const italicButton = this.curMsgSection.querySelector("#input-box-italic-button");
-    const linkButton = this.curMsgSection.querySelector("#input-box-link-button");
-    const smileButton = this.curMsgSection.querySelector("#input-box-smile-button");
-    const frownButton = this.curMsgSection.querySelector("#input-box-frown-button");
-    const likeButton = this.curMsgSection.querySelector("#input-box-like-button");
+    const boldButton = this.curMsgSection.querySelector(
+      "#input-box-bold-button",
+    );
+    const italicButton = this.curMsgSection.querySelector(
+      "#input-box-italic-button",
+    );
+    const linkButton = this.curMsgSection.querySelector(
+      "#input-box-link-button",
+    );
+    const smileButton = this.curMsgSection.querySelector(
+      "#input-box-smile-button",
+    );
+    const frownButton = this.curMsgSection.querySelector(
+      "#input-box-frown-button",
+    );
+    const likeButton = this.curMsgSection.querySelector(
+      "#input-box-like-button",
+    );
     const celebrateButton = this.curMsgSection.querySelector(
       "#input-box-celebrate-button",
     );
 
-    // Confirm their types.
+    // Confirm the buttons are the expected types.
     if (!(boldButton instanceof HTMLButtonElement)) {
       slog.info("boldButton is not a button");
       throw new Error("boldButton is not an HTMLButtonElement");
@@ -238,20 +232,22 @@ class MessageSection extends HTMLElement {
       }
     });
 
+    // Get the elements for sending a message.
     const msgSend = this.curMsgSection.querySelector("#send-button");
+    const msgInput = this.curMsgSection.querySelector(".msg-input");
 
+    // Confirm the elements are the expected types.
     if (!(msgSend instanceof HTMLButtonElement)) {
       slog.info("msgSend is not a button element");
       throw new Error("msgSend is not an HTMLButtonElement");
     }
-
-    const msgInput = this.curMsgSection.querySelector(".msg-input");
 
     if (!(msgInput instanceof HTMLTextAreaElement)) {
       slog.info("msgInput is not a TextArea element");
       throw new Error("msgInput is not a TextArea element");
     }
 
+    // Handle clicks on the post message button.
     msgSend.addEventListener("click", async (event: MouseEvent) => {
       event.preventDefault();
       let msgContent = msgInput.value;
@@ -267,7 +263,10 @@ class MessageSection extends HTMLElement {
       const buttonSound = new ButtonSound();
       buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1313.mp3");
 
-      const newUnselectPostEvent = new CustomEvent("updatePostViewWhenUnselectPostEvent", { detail: {} });
+      const newUnselectPostEvent = new CustomEvent(
+        "updatePostViewWhenUnselectPostEvent",
+        { detail: {} },
+      );
       document.dispatchEvent(newUnselectPostEvent);
 
       msgInput.value = "";
@@ -276,7 +275,7 @@ class MessageSection extends HTMLElement {
 
   /**
    * Applies bold or italic text formatting.
-   * 
+   *
    * @param style the string that represents whether the text should be formatted as bold or italic
    */
   applyFormatting(style: string) {
@@ -332,7 +331,7 @@ class MessageSection extends HTMLElement {
 
     textElem.setSelectionRange(cursorPosition, cursorPosition);
     textElem.focus();
-  } // END of applyFormatting method.
+  }
 
   /**
    * Inserts a link.
@@ -396,10 +395,9 @@ class MessageSection extends HTMLElement {
     }
   }
 
-  // Function to insert an emoji
   /**
    * Inserts an emoji.
-   * 
+   *
    * @param style the emoji name
    */
   insertEmoji(style: string) {
@@ -435,22 +433,25 @@ class MessageSection extends HTMLElement {
     const cursorPosition = start + newText.length;
     textElem.setSelectionRange(cursorPosition, cursorPosition);
     textElem.focus();
-  } // END of insertEmoji method.
+  }
 
   /**
    * Displays the given error message to the user.
-   * 
+   *
    * @param error a string representing the error message
    */
   displayError(error: string): void {
     displayError(error);
   }
 
-
+  /**
+   * Makes the Message Component show the "Reply to" element, adds the
+   * replied-to username to the text of the "Reply to" element, and
+   * makes the X icon visible.
+   *
+   * @param usernameOfPostToReplyTo   the user of the post being replied to
+   */
   updateWhenSelectPost(usernameOfPostToReplyTo: string) {
-    // Make the Message Component show the "Reply to" element,
-    // add the replied-to username to the text of the "Reply to" element,
-    // and make the X icon visible.
     if (this.curMsgSection == null) {
       return;
     }
@@ -459,7 +460,7 @@ class MessageSection extends HTMLElement {
     if (!(replyToInfo instanceof HTMLParagraphElement)) {
       return;
     }
-    
+
     replyToInfo.innerHTML = `Reply to ` + usernameOfPostToReplyTo;
     replyToInfo.style.visibility = "visible";
 
@@ -468,12 +469,12 @@ class MessageSection extends HTMLElement {
       return;
     }
     stopReplyIcon.style.visibility = "visible";
+  }
 
-  } // END of updateWhenSelectPost method
-
+  /**
+   * Makes the Message Component hide the "Reply to" element and X icon.
+   */
   updateWhenUnselectPost() {
-    // Make the Message Component HIDE the "Reply to" element,
-    // and HIDE the X icon.
     if (this.curMsgSection == null) {
       return;
     }
@@ -500,9 +501,7 @@ customElements.define("message-section", MessageSection);
 export class PageView {
   constructor() {
     const bottomSidebarEle = document.getElementById("bottom-sidebar");
-    const refreshButton = document.getElementById(
-      "refresh-button",
-    );
+    const refreshButton = document.getElementById("refresh-button");
 
     if (!(bottomSidebarEle instanceof HTMLElement)) {
       console.log("bottomSidebarEle is not an HTML element:", bottomSidebarEle);
@@ -530,20 +529,21 @@ export class PageView {
       );
       document.dispatchEvent(newRefreshEvent);
     });
-  } // END of constructor().
+  }
 
   updateMessageSectionWhenSelectPost(usernameOfPostToReplyTo: string) {
     const messageSectionComponent = document.querySelector("message-section");
     if (messageSectionComponent == null) {
-
     } else {
-      (messageSectionComponent as MessageSection).updateWhenSelectPost(usernameOfPostToReplyTo);
+      (messageSectionComponent as MessageSection).updateWhenSelectPost(
+        usernameOfPostToReplyTo,
+      );
     }
   }
 
   /**
    * Displays the given error message to the user.
-   * 
+   *
    * @param error a string representing the error message
    */
   displayError(error: string): void {
@@ -553,7 +553,7 @@ export class PageView {
 
 /**
  * Displays the given error message to the user.
- * 
+ *
  * @param error a string representing the error message
  */
 function displayError(error: string): void {
@@ -601,12 +601,12 @@ function displayError(error: string): void {
  */
 export function escapeInput(input: string): string {
   const sanitizeMap: { [key: string]: string } = {
-    "&": '&amp;',
-    "<": '&lt;',
-    ">": '&gt;',
-    '"': '&quot;',
-    "'": '&#x27;',
-    "/": '&#x2F;',
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#x27;",
+    "/": "&#x2F;",
   };
-  return input.replace(/[&<>"'/]/ig, (match) => (sanitizeMap[match]));
+  return input.replace(/[&<>"'/]/gi, (match) => sanitizeMap[match]);
 }

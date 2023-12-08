@@ -68,7 +68,7 @@ ul#sidebar-channels-list {
 }
 
 .channel-sidebar {
-  ul { 
+  ul {
     list-style: none;
     padding-left: 0;
   }
@@ -344,7 +344,6 @@ section.main-page {
   display: flex;
   flex-direction: column;
 }
-
 
 #audio-icon-container {
   background-color: #0f0;

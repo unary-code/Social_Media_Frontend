@@ -31,9 +31,7 @@ export class LoginView {
     const loginModal = document.getElementById("login-modal");
     const username = document.getElementById("Username");
     const loginButton = document.getElementById("Login");
-    const workspacesModal = document.getElementById(
-      "workspaces-modal",
-    );
+    const workspacesModal = document.getElementById("workspaces-modal");
 
     // Confirm the login elements are the expected types.
     if (!(loginModal instanceof HTMLDialogElement)) {
@@ -56,10 +54,7 @@ export class LoginView {
     }
 
     if (!(workspacesModal instanceof HTMLDialogElement)) {
-      console.log(
-        "workspacesModal is not a dialog box:",
-        workspacesModal,
-      );
+      console.log("workspacesModal is not a dialog box:", workspacesModal);
       return;
     }
 
@@ -165,7 +160,7 @@ export class LoginView {
   /**
    * Updates the UI after a login has successfully occurred.
    * Hides the log in modal, and allows the user to access other parts of the app.
-   * 
+   *
    * @param token           the authentication token received after a successful login
    * @param escapedUsername the escaped username to be displayed
    */
@@ -230,7 +225,9 @@ export class LoginView {
     workspacesSettingsButton.removeAttribute("hidden");
 
     // Find the Audio Settings Button
-    const audioSettingsButton = document.getElementById("audio-settings-button");
+    const audioSettingsButton = document.getElementById(
+      "audio-settings-button",
+    );
 
     // Confirm the audio Settings Button is the expected type.
     if (!(audioSettingsButton instanceof HTMLButtonElement)) {

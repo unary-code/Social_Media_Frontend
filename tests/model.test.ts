@@ -14,8 +14,7 @@ let authToken: string;
  * @param options represents the options needed for the database API
  * @returns a number representing the response code
  */
-global.fetch = jest.fn((input: any,
-  init?: RequestInit): Promise<Response> => {
+global.fetch = jest.fn((input: any, init?: RequestInit): Promise<Response> => {
   let body: string = "";
   const inputAsStr = input as string;
   const initAsRequestInit = init as RequestInit;
@@ -90,7 +89,7 @@ global.fetch = jest.fn((input: any,
     headers: headers,
     json: () => Promise.resolve(JSON.parse(body)),
   } as Response;
-  
+
   return Promise.resolve(response);
 });
 
@@ -163,21 +162,25 @@ test("9. patchDoc", async () => {
 });
 
 test("10. typedFetch: !response.ok", async () => {
-  model.loginNewUser("Scott Rixner", env_AUTH_PATH)
-  .then((response) => {
-    throw new Error(response.statusText);
-  }).catch((error) => {
-    expect(error);
-  });
+  model
+    .loginNewUser("Scott Rixner", env_AUTH_PATH)
+    .then((response) => {
+      throw new Error(response.statusText);
+    })
+    .catch((error) => {
+      expect(error);
+    });
 });
 
 test("11. typedFetch: failed to convert database response to JSON", async () => {
-  model.loginNewUser("Dave Johnson", env_AUTH_PATH)
-  .then((response) => {
-    throw new Error(response);
-  }).catch((error) => {
-    expect(error);
-  });
+  model
+    .loginNewUser("Dave Johnson", env_AUTH_PATH)
+    .then((response) => {
+      throw new Error(response);
+    })
+    .catch((error) => {
+      expect(error);
+    });
 });
 
 test("12. onmessage empty event", async () => {
@@ -193,12 +196,12 @@ test("12. onmessage empty event", async () => {
   processSSE(msg);
 
   expect(handler).toHaveBeenCalledTimes(0);
-})
+});
 
 test("13. onmessage update event", async () => {
   const msg = {
     event: "update",
-    data: `{}`, 
+    data: `{}`,
     id: "",
     retry: undefined,
   };
@@ -208,7 +211,7 @@ test("13. onmessage update event", async () => {
   processSSE(msg);
 
   expect(handler).toHaveBeenCalledTimes(1);
-})
+});
 
 test("14. onmessage delete event", async () => {
   const msg = {
@@ -223,7 +226,7 @@ test("14. onmessage delete event", async () => {
   processSSE(msg);
 
   expect(handler).toHaveBeenCalledTimes(1);
-})
+});
 
 test("15. onmessage unknown event", async () => {
   const msg = {
@@ -238,9 +241,9 @@ test("15. onmessage unknown event", async () => {
   processSSE(msg);
 
   expect(handler).toHaveBeenCalledTimes(0);
-})
+});
 
 test("16. closeConnection", async () => {
   model.closeConnection();
   expect(true);
-})
+});
