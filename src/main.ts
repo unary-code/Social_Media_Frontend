@@ -34,6 +34,7 @@ import { PostComponent } from "./views/postView";
 import Ajv from "ajv";
 import {AudioView} from './views/audioView'
 
+// Interface that Model conforms to.
 interface DatabaseManager {
   subscribeCol(path: string, authToken: string): void;
   closeConnection(): void;
@@ -58,22 +59,26 @@ interface DatabaseManager {
   getCol(path: string, authToken: string): Promise<any>;
 };
 
+// Interface that PageView conforms to.
 interface PageManager {
   displayError(error: string): void;
 }
 
+// Interface that LoginView conforms to.
 interface LoginManager {
   updateLogin(token: string, escapedUsername: string): void;
   getUsername(): string;
   getAuthToken(): string;
 }
 
+// Interface that PostView conforms to.
 interface PostManager {
   appendNewPost(post: Post, parent: Post | undefined, loggedInUser: string): void
   clearPosts(): void;
   addPendingReply(reply: Post): void;
 }
 
+// Interface that ChannelView conforms to.
 interface ChannelManager {
   getCurrentChannel(): Channel;
   deleteExistingChannel(
@@ -90,6 +95,7 @@ interface ChannelManager {
   updateChannels(selectedWorkspace: Workspace): void;
 }
 
+// Interface that WorkspaceView conforms to.
 interface WorkspaceManager {
   getSelectedWorkspace(): Workspace;
   deleteWorkspace(nameOfWorkspaceToDelete: string): void;
@@ -158,40 +164,24 @@ export function main(): void {
     }
   );
 
-  // XYZW
   // UpdatePostViewWhenUnselectPostEvent
   document.addEventListener("updatePostViewWhenUnselectPostEvent", function (evt: CustomEvent<UpdatePostViewWhenUnselectPostEvent>) {
-      // REMOVE THE <MessageSection> Component
       const existingMessageSection = document.getElementById("unique-id-for-message-section");
       if (existingMessageSection!=null && (existingMessageSection instanceof HTMLElement)) {
-        // So, if there already exists a <MessageSection> component in the DOM body
-        // then delete this <MessageSection> component from the DOM body.
-
-        // Assume that there does not exist more than one <MessageSection> component in the DOM body.
-        // If there is two <MessageSection> components in the DOM body,
-        // this code would only delete one <MessageSection> component,
-        // when really we would want to delete ALL existing <MessageSection> components,
-        // not just one.
-
+        // Delete the MessageSection component from the DOM body.
         existingMessageSection.remove();
       }
 
-      // Add the <MessageComponent> to the bottom sidebar.
-
-      // const mainPageContent = document.getElementById("container");
-      
+      // Add the MessageComponent to the bottom sidebar.
       const bottomSidebarEle = document.getElementById("bottom-sidebar");
       if (!(bottomSidebarEle instanceof HTMLElement)) {
-
+        console.log("bottomSidebarEle is not an HTML element");
+        return;
       } else {
-        console.log("bottomSidebarEle instanceof HTMLElement");
         const newMessageSectionInBottomSideBar = document.createElement("message-section");
         newMessageSectionInBottomSideBar.id = "unique-id-for-message-section";
-        // mainPageContent.after(newMessageSectionInBottomSideBar);
         bottomSidebarEle.appendChild(newMessageSectionInBottomSideBar);
       }
-      
-
 
       postView.updateWhenUnselectPost();
     }
@@ -270,7 +260,13 @@ export function main(): void {
 }
 
 /**
+ * Performs user authentication and updates the UI based on the login event.
  * 
+ * @param model     the database manager
+ * @param evt       the custom event containing login details
+ * @param ajv       the Ajv instance for validating the response
+ * @param loginView the login manager
+ * @param pageView  the page manager
  */
 export function login(model: DatabaseManager, evt: CustomEvent<LoginEvent>, ajv: Ajv, loginView: LoginManager, pageView: PageManager): void {
   slog.info("login() beginning");
@@ -312,7 +308,12 @@ export function login(model: DatabaseManager, evt: CustomEvent<LoginEvent>, ajv:
 }
 
 /**
- * 
+ * Logs out the user, invalidates the authentication token, and updates the UI accordingly.
+ *
+ * @param model       the database manager
+ * @param evt         the custom event triggering the logout process
+ * @param loginView   the login manager
+ * @param pageView    the page manager
  */
 export function logout(model: DatabaseManager, evt: CustomEvent<LogoutEvent>, loginView: LoginManager, pageView: PageManager): void {
   slog.info("logout() beginning");
@@ -352,14 +353,14 @@ export function logout(model: DatabaseManager, evt: CustomEvent<LogoutEvent>, lo
  * Gets the current and updated workspaces and channels in the given database.
  * Also tells the View to update the displayed UI with the updated data.
  * 
- * @param model
- * @param authToken
+ * @param model           the database manager
+ * @param authToken       the authentication token
  * @param evt             the custom event that needs the updated data
- * @param ajv
- * @param pageView
- * @param workspaceView
- * @param channelView
- * @param postView
+ * @param ajv             the Ajv instance for validating the response
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
+ * @param channelView     the channel manager
+ * @param postView        the post manager
  */
 export function getCurrentWorkspacesAndChannels(model: DatabaseManager, evt: CustomEvent, ajv: Ajv, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager, postView: PostManager): void {
   slog.info("getCurrentWorkspacesAndChannels() beginning");
@@ -460,7 +461,16 @@ export function getCurrentWorkspacesAndChannels(model: DatabaseManager, evt: Cus
 }
 
 /**
- * 
+ * Updates the list of channels in the workspace.
+ *
+ * @param model           the database manager
+ * @param evt             the custom event containing information about channel updates
+ * @param ajv             the Ajv instance for validating the response
+ * @param loginView       the login manager
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
+ * @param channelView     the channel manager
+ * @param postView        the post manager
  */
 export function updateChannels(model: DatabaseManager, evt: CustomEvent<UpdateChannelsEvent>, ajv: Ajv, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager, postView: PostManager): void {
   slog.info("updateChannels() beginning");
@@ -490,7 +500,16 @@ export function updateChannels(model: DatabaseManager, evt: CustomEvent<UpdateCh
 }
 
 /**
+ * Retrieves and displays posts for the specified channel.
  * 
+ * @param model           the database manager
+ * @param evt             the custom event containing information about channel updates
+ * @param ajv             the Ajv instance for validating the response
+ * @param loginView       the login manager
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
+ * @param channelView     the channel manager
+ * @param postView        the post manager
  */
 export function getPosts(model: DatabaseManager, evt: CustomEvent<GetPostsEvent>, ajv: Ajv, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager, postView: PostManager): void {
   slog.info("getPosts() beginning");
@@ -523,7 +542,11 @@ export function getPosts(model: DatabaseManager, evt: CustomEvent<GetPostsEvent>
 }
 
 /**
+ * Clears and removes all posts from the UI for the specified channel.
  * 
+ * @param model           the database manager
+ * @param evt             the custom event for clearing posts
+ * @param postView        the post manager
  */
 export function clearPosts(model: DatabaseManager, evt: CustomEvent<ClearPostsEvent>, postView: PostManager): void {
   console.log("clearPosts() beginning");
@@ -532,7 +555,14 @@ export function clearPosts(model: DatabaseManager, evt: CustomEvent<ClearPostsEv
 }
 
 /**
+ * Creates a new channel based on the provided event and updates the UI accordingly.
  * 
+ * @param model           the database manager
+ * @param evt             the custom event containing information about creating a channel
+ * @param loginView       the login manager
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
+ * @param channelView     the channel manager
  */
 export function createChannel(model: DatabaseManager, evt: CustomEvent<CreateChannelEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager) {
   console.log("createChannel() beginning");
@@ -606,7 +636,15 @@ export function createChannel(model: DatabaseManager, evt: CustomEvent<CreateCha
 }
 
 /**
+ * Deletes a channel based on the provided event and updates the UI accordingly.
  * 
+ * @param model           the database manager
+ * @param evt             the custom event containing information about deleting a channel
+ * @param loginView       the login manager
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
+ * @param channelView     the channel manager
+ * @param postView        the post manager
  */
 export function deleteChannel(model: DatabaseManager, evt: CustomEvent<DeleteChannelEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager, postView: PostManager) {
   console.log("deleteChannel() beginning");
@@ -679,7 +717,13 @@ export function deleteChannel(model: DatabaseManager, evt: CustomEvent<DeleteCha
 }
 
 /**
+ * Creates a new workspace based on the provided event and updates the UI accordingly.
  * 
+ * @param model           the database manager
+ * @param evt             the custom event containing information about creating a workspace
+ * @param loginView       the login manager
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
  */
 export function createWorkspace(model: DatabaseManager, evt: CustomEvent<CreateWorkspaceEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager): void {
   console.log("createWorkspace() beginning");
@@ -750,7 +794,14 @@ export function createWorkspace(model: DatabaseManager, evt: CustomEvent<CreateW
 }
 
 /**
+ * Deletes a workspace based on the provided event and updates the UI accordingly.
  * 
+ * @param model           the database manager
+ * @param evt             the custom event containing information about deleting a workspace
+ * @param loginView       the login manager
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
+ * @param postView        the post manager
  */
 export function deleteWorkspace(model: DatabaseManager, evt: CustomEvent<DeleteWorkspaceEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, postView: PostManager): void {
   console.log("deleteWorkspace() beginning");
@@ -827,9 +878,9 @@ export function deleteWorkspace(model: DatabaseManager, evt: CustomEvent<DeleteW
  * and calls the appropriate update to the View.
  *
  * @param evt         the custom event for SSE updates
- * @param ajv
- * @param loginView
- * @param postView
+ * @param ajv         the Ajv instance for validating the response
+ * @param loginView   the login manager
+ * @param postView    the post manager
  */
 export function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>, ajv: Ajv, loginView: LoginManager, postView: PostManager): void {
   slog.info("handleServerUpdateEvent() beginning");
@@ -943,12 +994,12 @@ export function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>, ajv: A
 /**
  * Creates a new post message in the database, and updates the view.
  *
- * @param model
- * @param authToken
+ * @param model           the database manager
+ * @param authToken       the authentication token
  * @param evt             the custom event containing data to POST the user's sent message
- * @param pageView
- * @param workspaceView
- * @param channelView
+ * @param pageView        the page manager
+ * @param workspaceView   the workspace manager
+ * @param channelView     the channel manager
  */
 export function sendNewMessage(model: DatabaseManager, evt: CustomEvent<SendMessageEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager, parentOfPost: string): void {
   slog.info("sendNewMessage() beginning");
@@ -1006,12 +1057,12 @@ export function sendNewMessage(model: DatabaseManager, evt: CustomEvent<SendMess
 /**
  * Sends the user's reaction. Modifies the reacted post.
  *
- * @param model
- * @param authToken
+ * @param model       the database manager
+ * @param authToken   the authentication token
  * @param evt         the custom event containing data to PATCH the user's reaction
- * @param ajv
+ * @param ajv         the Ajv instance for validating the response
  * @param loginView
- * @param pageView
+ * @param pageView    the page manager
  */
 export function sendNewReaction(model: DatabaseManager, evt: CustomEvent<SendReactionEvent>, ajv: Ajv, loginView: LoginManager, pageView: PageManager): void {
   slog.info("main: sendNewReaction() beginning");

@@ -25,6 +25,7 @@ export type SelectPostEvent = {
   reply: Post;
 };
 
+// Event for updating the input box when replying to a post.
 export type UpdateMessageSectionWhenSelectPostEvent = {
   usernameOfPostToReplyTo: string;
 };
@@ -39,9 +40,7 @@ declare global {
   }
 }
 
-/**
- * A custom type that represents a post or reply in a channel.
- */
+// A custom type that represents a post or reply in a channel.
 export type Post = {
   path: string;
   msgContent: string;
@@ -197,7 +196,7 @@ class ReactionsDisplay extends HTMLElement {
       // Get the icon representing the reaction
       const curIcon = this.reactionNameToIconMap.get(reaction);
 
-      // IMPORTANT: Add the reaction name ("smile") to the reactionNames
+      // Add the reaction name to reactionNames
       this.reactionNames.add(reaction);
 
       // Creates a new reaction component.
@@ -426,13 +425,11 @@ export class PostView {
   private postList!: HTMLOListElement;
   // The list of current top-level posts displayed
   private posts: Post[] = [];
-
   /* 
   The Map of undisplayed replies waiting for their parents.
   Keys are parents and their values are the replies dependent on them
   */
   private pendingReplies: Map<string, Post[]> = new Map<string, Post[]>();
-
   // A boolean indicating if a reply post is selected.
   private aPostIsSelected: boolean = false;
 
@@ -450,17 +447,13 @@ export class PostView {
     return this.postToReplyToPath;
   }
 
-  addClickListenerForMsgSendButton(msgSend: HTMLButtonElement, msgInput: HTMLTextAreaElement) {
-    // Handle message sends
-    //
-  }
-
   /**
    * Updates the UI when a post is no longer being replied to.
    * Unhighlights the reply target and updates the "Reply to" text.
    */
   updateWhenUnselectPost(): void {
     slog.info("postView: updateWhenUnselectPost() beginning");
+
     const selectedPostLIEle = document.getElementById(this.postToReplyToId);
     if (!(selectedPostLIEle instanceof HTMLLIElement)) {
       console.log(
@@ -568,25 +561,8 @@ export class PostView {
         let position = this.findReplyPosition(Date.now(), post, post.children);
         let previousPost = position[0];
         if (previousPost) {
-          // Check to see if the bottom sidebar has a <MessageSection> component,
-          // or possibly the <ol> of posts has a <MessageSection> component.
-          // If it does, then remove that <MessageSection> component.
-
-          // I just need to create a new <MessageSection> component,
-          // and I need to enclose that in a <li>,
-          // and I need to insert that <li> right after "previousPost".
-
           const existingMessageSection = document.getElementById("unique-id-for-message-section");
           if (existingMessageSection!=null && (existingMessageSection instanceof HTMLElement)) {
-            // So, if there already exists a <MessageSection> component in the DOM body
-            // then delete this <MessageSection> component from the DOM body.
-
-            // Assume that there does not exist more than one <MessageSection> component in the DOM body.
-            // If there is two <MessageSection> components in the DOM body,
-            // this code would only delete one <MessageSection> component,
-            // when really we would want to delete ALL existing <MessageSection> components,
-            // not just one.
-
             existingMessageSection.remove();
           }
 

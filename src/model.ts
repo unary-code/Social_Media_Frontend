@@ -180,9 +180,9 @@ export class Model {
    * Queries a collection to retrieve all its documents by calling the given
    * database's GET method.
    *
-   * @param path   a string that represents the collection path
+   * @param path      a string that represents the collection path
    * @param authToken a string that represents the user's authentication token to the database
-   * @returns      a Promise of type any that represents a JSON object that was returned
+   * @returns         a Promise of type any that represents a JSON object that was returned
    */
   getCol(path: string, authToken: string): Promise<any> {
     const options = {
@@ -199,8 +199,9 @@ export class Model {
   /**
    * Subscribes to the given collection. Opens a connection for
    * server-sent events, and sends events back to main with the data.
-   * @param path  a string that represents the path to the document the collection
-   *              should be added to
+   * 
+   * @param path      a string that represents the path to the document the collection
+   *                  should be added to
    * @param authToken a string that represents the user's authentication token to the database
    */
   subscribeCol(path: string, authToken: string): void {
@@ -273,9 +274,9 @@ export class Model {
   /**
    * Deletes a document with a specific name
    *
-   * @param path  a string that represents the path to the desired document.
+   * @param path      a string that represents the path to the desired document.
    * @param authToken a string that represents the user's authentication token to the database
-   * @returns     a Promise of type number that represents the response code returned by the database.
+   * @returns         a Promise of type number that represents the response code returned by the database.
    */
   deleteDoc(path: string, authToken: string): Promise<number> {
     const options = {
