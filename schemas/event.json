@@ -12,6 +12,5 @@
     },
     "retry": {}
   },
-  "required": ["event", "data", "id"],
-  "additionalProperties": false
+  "required": ["event", "data", "id"]
 }
