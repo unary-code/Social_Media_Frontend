@@ -157,7 +157,7 @@ export class ChannelView {
     this.channelBanner.textContent = "";
     this.clearChannels();
 
-    // Retreive the channels associated with the selected workspace.
+    // Retrieve the channels associated with the selected workspace.
     const wsChannels = selectedWorkspace.channels;
     console.log("workspace channels:", wsChannels);
 
@@ -168,11 +168,11 @@ export class ChannelView {
 
     // Add appropriate properties to these HTML elements
     chanLabel.textContent = "Create Channel:";
-    chanLabel.id = "labelElementForCreateChannel";
+    chanLabel.id = "create-channel-label";
 
-    chanInput.id = "newChannel";
+    chanInput.id = "new-channel-name";
     chanInput.name = "newChannel";
-    chanButton.id = "createChannelButton";
+    chanButton.id = "create-channel-button";
     chanButton.textContent = "+";
     chanButton.style.marginLeft = "5px";
 
@@ -181,7 +181,7 @@ export class ChannelView {
       // Prevent default
       event.preventDefault();
 
-      let newChannelName = chanInput.value;
+      const newChannelName = chanInput.value;
       // Send event to main to create a new channel in the database
       slog.info(
         "ChannelView: createChannelButtonListener: creating new channel",
@@ -220,6 +220,7 @@ export class ChannelView {
    * @param newChannel            the channel to be added to the UI
    * @param addChannelToWorkspace a boolean indicating if the given channel should be added to
    *                              the given workspace's list of channels
+   * @param escapedChannelName
    */
   addNewChannel(
     selectedWorkspace: Workspace,
@@ -240,7 +241,9 @@ export class ChannelView {
 
     wsChannel.id = "channel-component-" + encodeURIComponent(newChannel.name);
 
-    wsChannel.buttonName = newChannel.name;
+    // Escape user input.
+    const escapedChannelName = escapeInput(newChannel.name);
+    wsChannel.buttonName = escapedChannelName;
 
     const chanShadow = wsChannel.shadowRoot;
 
@@ -263,7 +266,7 @@ export class ChannelView {
       this.currChannel = { name: newChannel.name, posts: newChannel.posts };
 
       // Display the channel's name on the main page.
-      this.channelBanner.textContent = newChannel.name;
+      this.channelBanner.textContent = escapedChannelName;
       this.channelBanner.style.fontSize = "20px";
       this.channelBanner.style.fontWeight = "bold";
 
@@ -275,20 +278,20 @@ export class ChannelView {
       document.dispatchEvent(newPostsEvent);
     });
 
-    const labelForCreateChannel = this.channelsList.querySelector(
-      "#labelElementForCreateChannel",
+    const createChannelLabel = this.channelsList.querySelector(
+      "#create-channel-label",
     );
     if (
-      labelForCreateChannel == undefined ||
-      labelForCreateChannel == null ||
-      !(labelForCreateChannel instanceof HTMLLabelElement)
+      createChannelLabel == undefined ||
+      createChannelLabel == null ||
+      !(createChannelLabel instanceof HTMLLabelElement)
     ) {
       console.log(
-        "labelForCreateChannel is undefined or null or not a HTMLLabelElement:",
-        labelForCreateChannel,
+        "createChannelLabel is undefined, null, or not a HTMLLabelElement:",
+        createChannelLabel,
       );
     } else {
-      this.channelsList.insertBefore(wsChannel, labelForCreateChannel);
+      this.channelsList.insertBefore(wsChannel, createChannelLabel);
     }
   }
 
@@ -348,4 +351,19 @@ export class ChannelView {
   getCurrentChannel(): Channel {
     return this.currChannel;
   }
+}
+
+/**
+ * 
+ */
+export function escapeInput(input: string): string {
+  const sanitizeMap: { [key: string]: string } = {
+    "&": '&amp;',
+    "<": '&lt;',
+    ">": '&gt;',
+    '"': '&quot;',
+    "'": '&#x27;',
+    "/": '&#x2F;',
+  };
+  return input.replace(/[&<>"'/]/ig, (match) => (sanitizeMap[match]));
 }

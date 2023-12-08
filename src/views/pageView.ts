@@ -3,37 +3,128 @@ import { ButtonSound } from "../buttonSound";
 
 export type RefreshWorkspacesAndChannelsEvent = {};
 
+export type UpdatePostViewWhenUnselectPostEvent = {};
+
+// export type StopReplyEvent = {};
+
+
 declare global {
   // Map containing the events that will be sent between view and main.
   interface DocumentEventMap {
     refreshWorkspacesAndChannelsEvent: CustomEvent<RefreshWorkspacesAndChannelsEvent>;
+    updatePostViewWhenUnselectPostEvent: CustomEvent<UpdatePostViewWhenUnselectPostEvent>;
   }
 }
 
-export class PageView {
+class MessageSection extends HTMLElement {
+  private curMsgSection: HTMLElement|null;
+
   constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+
+    const msgSectionTemplate = document.querySelector("#original-msg-section-template");
+    if (!(msgSectionTemplate instanceof HTMLTemplateElement)) {
+      console.log("msgSectionTemplate is not a template:", msgSectionTemplate);
+      throw new Error(`PostComponent: could not find a post's template!`);
+    }
+    
+    const msgSectionNode = msgSectionTemplate.content.cloneNode(true);
+    if (this.shadowRoot) {
+      this.shadowRoot.append(msgSectionNode);
+    } else {
+      console.log("MessageSection: Could not create shadow root!");
+      throw new Error(`MessageSection could not be created!`);
+    }
+
+    const msgSectionEle = this.shadowRoot.querySelector("section.msg-inputs-plus-reply-section");
+    if (!(msgSectionEle instanceof HTMLElement)) {
+      this.curMsgSection = null;
+    } else {
+      this.curMsgSection = msgSectionEle;
+    }
+
+
+    //
+
+  } // END of MessageSection class' construtor
+
+  connectedCallback(): void {
+    
+    this.addListenersForMessageSection();
+  }
+  
+
+  addListenersForMessageSection() {
+    console.log("RUN addListenersForMessageSection");
+    if (this.curMsgSection == null) {
+      return;
+    }
+
+    // Get the replying to info container
+
+    // Originally it was document.getElementById("stop-reply-icon")
+    const stopReplyButton = this.curMsgSection.querySelector("#stop-reply-icon");
+    if (!(stopReplyButton instanceof HTMLElement)) {
+      console.log("stopReplyButton is not a element!", stopReplyButton);
+      return;
+    }
+
+    console.log("stopReplyButton.addEventListener click");
+
+    // Add a "click" listener to the stop reply X <iconify> icon.
+    stopReplyButton.addEventListener("click", async (event: MouseEvent) => {
+      slog.info("MessageSection class: stopReplyButtonListener beginning");
+
+      // // this.remove();
+      // this.updateWhenUnselectPost();
+
+      // Changed from sending a stopReplyEvent to a UpdatePostViewWhenUnselectPostEvent
+
+      // Send an event to main to refresh the workspaces and channels
+      const newUpdatePostViewWhenUnselectPostEvent = new CustomEvent("updatePostViewWhenUnselectPostEvent", { detail: {} });
+      document.dispatchEvent(newUpdatePostViewWhenUnselectPostEvent);
+    });
+
+    /*
+    // Added a "click" listener to the stop reply X <iconify> icon.
+    const stopReplyButton = document.getElementById("stop-reply-icon");
+    if (!(stopReplyButton instanceof HTMLElement)) {
+      console.log("stopReplyButton is not a element!", stopReplyButton);
+      return;
+    }
+
+    stopReplyButton.addEventListener("click", async (event: MouseEvent) => {
+      slog.info("pageView: stopReplyButtonListener beginning");
+
+      // Send an event to main to refresh the workspaces and channels
+      const newRefreshEvent = new CustomEvent("stopReplyEvent", { detail: {} });
+      document.dispatchEvent(newRefreshEvent);
+    });
+
+    
+    */
+
+
+    //
+
     // Get the buttons.
-    const refreshButton = document.getElementById(
-      "refreshWorkspacesAndChannels",
-    );
-    const boldButton = document.getElementById("input-box-bold-button");
-    const italicButton = document.getElementById("input-box-italic-button");
-    const linkButton = document.getElementById("input-box-link-button");
-    const smileButton = document.getElementById("input-box-smile-button");
-    const frownButton = document.getElementById("input-box-frown-button");
-    const likeButton = document.getElementById("input-box-like-button");
-    const celebrateButton = document.getElementById(
-      "input-box-celebrate-button",
+
+    const boldButton = this.curMsgSection.querySelector("#input-box-bold-button");
+    const italicButton = this.curMsgSection.querySelector("#input-box-italic-button");
+    const linkButton = this.curMsgSection.querySelector("#input-box-link-button");
+    const smileButton = this.curMsgSection.querySelector("#input-box-smile-button");
+    const frownButton = this.curMsgSection.querySelector("#input-box-frown-button");
+    const likeButton = this.curMsgSection.querySelector("#input-box-like-button");
+    const celebrateButton = this.curMsgSection.querySelector(
+      "#input-box-celebrate-button",
     );
 
     // Confirm their types.
-    if (!(refreshButton instanceof HTMLButtonElement)) {
-      slog.info("refreshButton is not a button");
-      throw new Error("refreshButton is not an HTMLButtonElement");
-    }
 
     if (!(boldButton instanceof HTMLButtonElement)) {
       slog.info("boldButton is not a button");
+      // slog.info(boldButton);
       throw new Error("boldButton is not an HTMLButtonElement");
     }
 
@@ -66,18 +157,6 @@ export class PageView {
       slog.info("celebrateButton is not a button");
       throw new Error("celebrateButton is not an HTMLButtonElement");
     }
-
-    refreshButton.addEventListener("click", async (event: MouseEvent) => {
-      event.preventDefault();
-      slog.info("pageView: refreshButtonListener beginning");
-
-      // Send an event to main to refresh the workspaces and channels
-      const newRefreshEvent = new CustomEvent(
-        "refreshWorkspacesAndChannelsEvent",
-        { detail: {} },
-      );
-      document.dispatchEvent(newRefreshEvent);
-    });
 
     // Handle clicks on input box toolbar.
     boldButton.addEventListener("click", async (event: MouseEvent) => {
@@ -129,8 +208,12 @@ export class PageView {
       this.insertEmoji("celebrate");
     });
 
+
+    
+
+    //
     // Handles "Enter" key presses when the input box is in focus.
-    const inputBox = document.getElementById("message");
+    const inputBox = this.curMsgSection.querySelector("#message");
 
     if (!(inputBox instanceof HTMLTextAreaElement)) {
       slog.info("inputBox is not a textarea element");
@@ -150,39 +233,70 @@ export class PageView {
       if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
 
+        // document to this.curMsgSection
         // Submit the post.
-        const submitButton = document.getElementById("send-button");
+        if (this.curMsgSection) {
+          const submitButton = this.curMsgSection.querySelector("#send-button");
 
-        if (!(submitButton instanceof HTMLButtonElement)) {
-          slog.info("submitButton is not a button element");
-          throw new Error("submitButton is not an HTMLButtonElement");
+          if (!(submitButton instanceof HTMLButtonElement)) {
+            slog.info("submitButton is not a button element");
+            throw new Error("submitButton is not an HTMLButtonElement");
+          }
+
+          submitButton.click();
+
+          // Clear the message input box.
+          inputBox.value = "";
         }
-
-        submitButton.click();
-
-        // Clear the message input box.
-        inputBox.value = "";
       }
     });
 
-    // Added a "click" listener to the stop reply X <iconify> icon.
-    const stopReplyButton = document.getElementById("stop-reply-icon");
-    if (!(stopReplyButton instanceof HTMLElement)) {
-      console.log("stopReplyButton is not a element!", stopReplyButton);
-      return;
+
+    const msgSend = this.curMsgSection.querySelector("#send-button");
+
+    if (!(msgSend instanceof HTMLButtonElement)) {
+      slog.info("msgSend is not a button element");
+      throw new Error("msgSend is not an HTMLButtonElement");
     }
 
-    stopReplyButton.addEventListener("click", async (event: MouseEvent) => {
-      slog.info("pageView: stopReplyButtonListener beginning");
+    const msgInput = this.curMsgSection.querySelector(".msg-input");
 
-      // Send an event to main to refresh the workspaces and channels
-      const newRefreshEvent = new CustomEvent("stopReplyEvent", { detail: {} });
-      document.dispatchEvent(newRefreshEvent);
+    if (!(msgInput instanceof HTMLTextAreaElement)) {
+      slog.info("msgInput is not a TextArea element");
+      throw new Error("msgInput is not a TextArea element");
+    }
+
+    msgSend.addEventListener("click", async (event: MouseEvent) => {
+      event.preventDefault();
+      let msgContent = msgInput.value;
+
+      // Send a sendMessageEvent to main to create a post
+      const newMessageEvent = new CustomEvent("sendMessageEvent", {
+        detail: {
+          // We will get postView.postToReplyToPath in main.ts, instead of in the event here.
+          // parent: this.postToReplyToPath,
+          msg: msgContent,
+        },
+      });
+      document.dispatchEvent(newMessageEvent);
+
+      const buttonSound = new ButtonSound();
+      buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1313.mp3");
+
+      // this.updateWhenUnselectPost();
+      const newUnselectPostEvent = new CustomEvent("updatePostViewWhenUnselectPostEvent", { detail: {} });
+      document.dispatchEvent(newUnselectPostEvent);
+
+      msgInput.value = "";
     });
   }
 
+
   // Function to apply bold or italic text formatting
   applyFormatting(style: string) {
+    if (this.curMsgSection == null) {
+      return;
+    }
     style = style.replace(/bold|italic/g, (match) => {
       switch (match) {
         case "bold":
@@ -194,7 +308,7 @@ export class PageView {
       }
     });
 
-    let textElem = document.getElementById("message");
+    let textElem = this.curMsgSection.querySelector("#message");
 
     if (!(textElem instanceof HTMLTextAreaElement)) {
       slog.info("textElem is not a TextArea element");
@@ -232,11 +346,15 @@ export class PageView {
 
     textElem.setSelectionRange(cursorPosition, cursorPosition);
     textElem.focus();
-  }
+  } // END of applyFormatting method.
 
   // Function to insert a link
   insertLink() {
-    let textElem = document.getElementById("message");
+    if (this.curMsgSection == null) {
+      return;
+    }
+
+    let textElem = this.curMsgSection.querySelector("#message");
 
     if (!(textElem instanceof HTMLTextAreaElement)) {
       slog.info("textElem is not a TextArea element");
@@ -260,6 +378,9 @@ export class PageView {
     let url = prompt("Enter URL:");
 
     if (url) {
+      // Escape user input.
+      url = escapeInput(url);
+
       if (!url.startsWith("https://")) {
         url = "https://" + url;
       }
@@ -279,6 +400,8 @@ export class PageView {
 
       textElem.setSelectionRange(cursorPosition, cursorPosition);
       textElem.focus();
+    } else if (url === null) {
+      console.log("insertLink: cancel button was pressed");
     } else {
       console.log("insertLink: no URL was provided");
       this.displayError(`URL is empty`);
@@ -287,7 +410,11 @@ export class PageView {
 
   // Function to insert an emoji
   insertEmoji(style: string) {
-    let textElem = document.getElementById("message");
+    if (this.curMsgSection == null) {
+      return;
+    }
+
+    let textElem = this.curMsgSection.querySelector("#message");
 
     if (!(textElem instanceof HTMLTextAreaElement)) {
       slog.info("textElem is not a TextArea element");
@@ -316,13 +443,132 @@ export class PageView {
     const cursorPosition = start + newText.length;
     textElem.setSelectionRange(cursorPosition, cursorPosition);
     textElem.focus();
-  }
+  } // END of insertEmoji method.
 
   /**
    * Displays the given error message to the user.
    * @param error A string representing the error message.
    */
   displayError(error: string): void {
+    PageView.displayError(error);
+  }
+
+
+  updateWhenSelectPost(usernameOfPostToReplyTo: string) {
+    // Make the Message Component show the "Reply to" element,
+    // add the replied-to username to the text of the "Reply to" element,
+    // and make the X icon visible.
+    if (this.curMsgSection == null) {
+      return;
+    }
+
+    console.log("RUN updateWhenSelectPost");
+
+    const replyToInfo = this.curMsgSection.querySelector("#reply-to-info");
+    if (!(replyToInfo instanceof HTMLParagraphElement)) {
+      return;
+    }
+    
+    replyToInfo.innerHTML = `Reply to ` + usernameOfPostToReplyTo;
+    replyToInfo.style.visibility = "visible";
+
+    const stopReplyIcon = this.curMsgSection.querySelector("#stop-reply-icon");
+    if (!(stopReplyIcon instanceof HTMLElement)) {
+      return;
+    }
+    stopReplyIcon.style.visibility = "visible";
+
+  } // END of updateWhenSelectPost method
+
+  updateWhenUnselectPost() {
+    // Make the Message Component HIDE the "Reply to" element,
+    // and HIDE the X icon.
+    if (this.curMsgSection == null) {
+      return;
+    }
+
+    console.log("RUN updateWhenSelectPost");
+
+    const replyToInfo = this.curMsgSection.querySelector("#reply-to-info");
+    if (!(replyToInfo instanceof HTMLParagraphElement)) {
+      return;
+    }
+
+    replyToInfo.innerHTML = `Reply to `;
+    replyToInfo.style.visibility = "hidden";
+
+    const stopReplyIcon = this.curMsgSection.querySelector("#stop-reply-icon");
+    if (!(stopReplyIcon instanceof HTMLElement)) {
+      return;
+    }
+    stopReplyIcon.style.visibility = "hidden";
+
+  }
+}
+
+customElements.define("message-section", MessageSection);
+
+
+export class PageView {
+  
+
+  constructor() {
+    console.log("PageView RUN Constructor");
+
+    const bottomSidebarEle = document.getElementById("bottom-sidebar");
+    if (!(bottomSidebarEle instanceof HTMLElement)) {
+
+    } else {
+      console.log("bottomSidebarEle instanceof HTMLElement");
+      const messageSectionOfPage = document.createElement("message-section");
+      messageSectionOfPage.id = "unique-id-for-message-section";
+      // mainPageContent.after(messageSectionOfPage);
+      bottomSidebarEle.appendChild(messageSectionOfPage);
+    }
+
+    const refreshButton = document.getElementById(
+      "refresh-button",
+    );
+    if (!(refreshButton instanceof HTMLButtonElement)) {
+      slog.info("refreshButton is not a button");
+      throw new Error("refreshButton is not an HTMLButtonElement");
+    }
+
+
+    refreshButton.addEventListener("click", async (event: MouseEvent) => {
+      event.preventDefault();
+      slog.info("pageView: refreshButtonListener beginning");
+
+      // Send an event to main to refresh the workspaces and channels
+      const newRefreshEvent = new CustomEvent(
+        "refreshWorkspacesAndChannelsEvent",
+        { detail: {} },
+      );
+      document.dispatchEvent(newRefreshEvent);
+    });
+
+    
+       
+  } // END of constructor().
+
+
+
+  updateMessageSectionWhenSelectPost(usernameOfPostToReplyTo: string) {
+    const messageSectionComponent = document.querySelector("message-section");
+    if (messageSectionComponent == null) {
+
+    } else {
+      (messageSectionComponent as MessageSection).updateWhenSelectPost(usernameOfPostToReplyTo);
+    }
+
+
+  }
+
+  /**
+   * Displays the given error message to the user.
+   * @param error A string representing the error message.
+   */
+  static displayError(error: string): void {
     slog.info("pageView: displayError() beginning");
 
     const errorModal = document.getElementById("error-modal");
@@ -358,4 +604,19 @@ export class PageView {
     const buttonSound = new ButtonSound();
     buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1616.mp3");
   }
+}
+
+/**
+ * 
+ */
+export function escapeInput(input: string): string {
+  const sanitizeMap: { [key: string]: string } = {
+    "&": '&amp;',
+    "<": '&lt;',
+    ">": '&gt;',
+    '"': '&quot;',
+    "'": '&#x27;',
+    "/": '&#x2F;',
+  };
+  return input.replace(/[&<>"'/]/ig, (match) => (sanitizeMap[match]));
 }

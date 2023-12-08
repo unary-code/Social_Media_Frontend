@@ -3,7 +3,7 @@ import { ButtonSound } from "../buttonSound";
 
 // Event for a user sending a new message in a channel.
 export type SendMessageEvent = {
-  parent: string;
+  // parent: string;
   msg: string;
 };
 
@@ -31,6 +31,11 @@ export type SelectPostEvent = {
   reply: Post;
 };
 
+
+export type UpdateMessageSectionWhenSelectPostEvent = {
+  usernameOfPostToReplyTo: string;
+};
+
 declare global {
   // Map containing the events that will be sent between view and main.
   interface DocumentEventMap {
@@ -38,6 +43,7 @@ declare global {
     updateReactionEvent: CustomEvent<UpdateReactionEvent>;
     sendReactionEvent: CustomEvent<SendReactionEvent>;
     displayNewReplyEvent: CustomEvent<DisplayNewReplyEvent>;
+    updateMessageSectionWhenSelectPostEvent: CustomEvent<UpdateMessageSectionWhenSelectPostEvent>;
   }
 }
 
@@ -132,6 +138,8 @@ class ReactionComponent extends HTMLElement {
       this.reactButton.style.backgroundColor = "#fa0";
     }
   }
+
+ 
 
   /**
    * Returns whether the current reaction has already been reacted to by
@@ -410,6 +418,8 @@ export class PostComponent extends HTMLElement {
 customElements.define("reaction-component", ReactionComponent);
 customElements.define("post-component", PostComponent);
 
+
+
 export class PostView {
   // The post that the next message will reply to. Empty implies a top-level post.
   private postToReplyToPath: string = "";
@@ -437,9 +447,21 @@ export class PostView {
   private aPostIsSelected: boolean = false;
 
   constructor() {
+    console.log("RUN constructor of PostView");
+
+    /*
+    const originalMsgSection = document.getElementById("original-msg-inputs-plus-reply-section");
+
+    if (!(originalMsgSection instanceof HTMLElement)) {
+      return;
+    }
+
+    // I changed the code from document.getElementById("message")
+    // to originalMsgSection.querySelector("#message") .
+
     // Get the input message and button
-    const msgInput = document.getElementById("message");
-    const msgSend = document.getElementById("send-button");
+    const msgInput = originalMsgSection.querySelector("#message");
+    const msgSend = originalMsgSection.querySelector("#send-button");
 
     // Check their types
     if (!(msgInput instanceof HTMLTextAreaElement)) {
@@ -453,16 +475,19 @@ export class PostView {
     }
 
     // Get the replying to info container
-    const replyToInfo = document.getElementById("reply-to-info");
+    const replyToInfo = originalMsgSection.querySelector("#reply-to-info");
     if (!(replyToInfo instanceof HTMLParagraphElement)) {
-      console.log("replyToInfoDiv is not a Paragraph element:", replyToInfo);
+      console.log("replyToInfo is not a Paragraph element:", replyToInfo);
       throw new Error(`postView: Could not find the reply to info text!`);
     }
+    
     this.replyToInfo = replyToInfo;
     this.replyToInfo.style.display = "inline";
+    */
 
+    /*
     // Get the replying to info container
-    const closeReplyIconEle = document.getElementById("stop-reply-icon");
+    const closeReplyIconEle = originalMsgSection.querySelector("#stop-reply-icon");
     if (!(closeReplyIconEle instanceof HTMLElement)) {
       console.log("closeReplyIconEle is not a element:", closeReplyIconEle);
       throw new Error(
@@ -470,9 +495,11 @@ export class PostView {
       );
     }
     this.closeReplyIcon = closeReplyIconEle;
+    
     this.closeReplyIcon.addEventListener("click", () => {
       this.updateWhenUnselectPost();
     });
+    */
 
     // Get the section with all posts.
     const postList = document.getElementById("comment-container");
@@ -482,27 +509,18 @@ export class PostView {
     }
     this.postList = postList;
 
+    console.log("this.postList=", this.postList);
+    // this.addClickListenerForMsgSendButton(msgSend, msgInput);
+    
+  }
+
+  getPostToReplyToPath(): string {
+    return this.postToReplyToPath;
+  }
+
+  addClickListenerForMsgSendButton(msgSend: HTMLButtonElement, msgInput: HTMLTextAreaElement) {
     // Handle message sends
-    msgSend.addEventListener("click", async (event: MouseEvent) => {
-      event.preventDefault();
-      let msgContent = msgInput.value;
-
-      // Send a sendMessageEvent to main to create a post
-      const newMessageEvent = new CustomEvent("sendMessageEvent", {
-        detail: {
-          parent: this.postToReplyToPath,
-          msg: msgContent,
-        },
-      });
-      document.dispatchEvent(newMessageEvent);
-
-      const buttonSound = new ButtonSound();
-      buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1313.mp3");
-
-      this.updateWhenUnselectPost();
-
-      msgInput.value = "";
-    });
+    //
   }
 
   /**
@@ -538,10 +556,12 @@ export class PostView {
     this.postToReplyToPath = "";
     this.postToReplyToId = "";
 
+    /*
     this.replyToInfo.innerHTML = `REPLY TO`;
     this.replyToInfo.style.visibility = "hidden";
 
     this.closeReplyIcon.style.visibility = "hidden";
+    */
 
     this.aPostIsSelected = false;
   }
@@ -599,10 +619,14 @@ export class PostView {
 
     // Get the reply icon element
     const replyButton = postShadow.querySelector(".replyToPostIconContainer");
+    console.log("replyButton");
     if (!(replyButton instanceof HTMLElement)) {
       console.log("replyButton is not an HTML element:", replyButton);
       throw new Error(`displayNewPost(): Could not find the post's reply icon!`);
     }
+
+    console.log("replyButton is a HTMLElement");
+
 
     replyButton.style.marginLeft = "auto";
 
@@ -612,10 +636,22 @@ export class PostView {
         this.postToReplyToPath = post.path;
         this.postToReplyToId = post.path;
 
+        // Need to update the MessageSection element,
+        // to say "Reply to Albert Einstein" (if the person has
+        // just clicked the Reply Icon on an existing post by Albert Einstein).
+        
+        // ABC
+
+        // I moved the sending of the event from here to after I create the <MessageComponent> element.
+        // const newUpdateMessageSectionEvent = new CustomEvent("updateMessageSectionWhenSelectPostEvent", {detail: {usernameOfPostToReplyTo: post.user}});
+        // document.dispatchEvent(newUpdateMessageSectionEvent);
+
+        /*
         this.replyToInfo.innerHTML = `Reply to ` + post.user;
         this.replyToInfo.style.visibility = "visible";
 
         this.closeReplyIcon.style.visibility = "visible";
+        */
 
         this.aPostIsSelected = true;
 
@@ -625,9 +661,96 @@ export class PostView {
         let position = this.findReplyPosition(Date.now(), post, post.children);
         let previousPost = position[0];
         if (previousPost) {
+          /*
           let exampleHTML = document.createElement("section");
           exampleHTML.innerText = "example of where the message box will go for a reply";
           previousPost.after(exampleHTML);
+          */
+
+          // Check to see if the bottom sidebar has a <MessageSection> component,
+          // or possibly the <ol> of posts has a <MessageSection> component.
+          // If it does, then remove that <MessageSection> component.
+
+          // I just need to create a new <MessageSection> component,
+          // and I need to enclose that in a <li>,
+          // and I need to insert that <li> right after "previousPost".
+
+          const existingMessageSection = document.getElementById("unique-id-for-message-section");
+          if (existingMessageSection!=null && (existingMessageSection instanceof HTMLElement)) {
+            // So, if there already exists a <MessageSection> component in the DOM body
+            // then delete this <MessageSection> component from the DOM body.
+
+            // Assume that there does not exist more than one <MessageSection> component in the DOM body.
+            // If there is two <MessageSection> components in the DOM body,
+            // this code would only delete one <MessageSection> component,
+            // when really we would want to delete ALL existing <MessageSection> components,
+            // not just one.
+
+            existingMessageSection.remove();
+          }
+
+          const newMessageSectionComponent = document.createElement("message-section");
+          newMessageSectionComponent.id = "unique-id-for-message-section";
+
+          const newLIElement = document.createElement("li");
+          newLIElement.appendChild(newMessageSectionComponent);
+          previousPost.after(newLIElement);
+
+          const newUpdateMessageSectionEvent = new CustomEvent("updateMessageSectionWhenSelectPostEvent", {detail: {usernameOfPostToReplyTo: post.user}});
+          document.dispatchEvent(newUpdateMessageSectionEvent);
+  
+
+          /*
+          const msgInputsPlusReplySection = document.querySelector("#original-msg-inputs-plus-reply-section");
+          if (!(msgInputsPlusReplySection instanceof HTMLElement)) {
+            
+          } else {
+            console.log("msgInputsPlusReplySection instanceof HTMLElement");
+            const clonedReplySection = msgInputsPlusReplySection.cloneNode(true);
+
+            const orderedListEle = document.querySelector("#comment-container");
+            if (!(orderedListEle instanceof HTMLOListElement)) {
+              console.log("orderedListEle is NOT HTMLOListElement", orderedListEle);
+        
+            } else {
+              const newLIElement = document.createElement("li");
+              newLIElement.appendChild(clonedReplySection);
+              previousPost.after(newLIElement);
+
+              msgInputsPlusReplySection.innerHTML = ``;
+
+              // Add all the event listeners to all the parts of the Message Section.
+
+
+              // Because I inserted "newLIElement" right after the previousPost LI Element
+              // inside the <ol>, orderedListEle (the <ol> element) should now
+              // contain a #message and a #send-button element.
+
+              const msgInput = orderedListEle.querySelector("#message") as HTMLTextAreaElement;
+              const msgSend = orderedListEle.querySelector("#send-button") as HTMLButtonElement;
+              if (msgInput != null && msgSend != null) {
+                this.addClickListenerForMsgSendButton(msgSend, msgInput);
+              }
+
+              const stopReplyButton = orderedListEle.querySelector("#stop-reply-icon");
+              if (!(stopReplyButton instanceof HTMLElement)) {
+                console.log("stopReplyButton is not a element!", stopReplyButton);
+                return;
+              }
+
+              stopReplyButton.addEventListener("click", async (event: MouseEvent) => {
+                slog.info("pageView: stopReplyButtonListener beginning");
+
+                // Send an event to main to refresh the workspaces and channels
+                const newRefreshEvent = new CustomEvent("stopReplyEvent", { detail: {} });
+                document.dispatchEvent(newRefreshEvent);
+              });
+
+
+            }
+          } // END of else (orderedListEle instanceof HTMLOListElement)
+          */
+
         }
       }
     });
@@ -745,6 +868,26 @@ export class PostView {
     parent: Post | undefined,
     loggedInUser: string,
   ): void {
+
+    console.log("RUN appendNewPost");
+
+    console.log("loggedInUser=", loggedInUser);
+    console.log("post.user=", post.user);
+
+
+    // The logged-in user is NOT the creator of the new post
+    if (!(loggedInUser === post.user)) {
+      
+      // The logged-in user has already selected a post to reply to.
+      if (this.aPostIsSelected) {
+        const postContainerEle = document.getElementById("container");
+        if (postContainerEle!=null && (postContainerEle instanceof HTMLElement)) {
+          postContainerEle.scrollTop = postContainerEle.scrollTop + 160;
+        }
+      }
+    }
+    //
+
     const newPostLiElem = this.displayNewPost(post, loggedInUser);
 
     let lst = this.posts;
@@ -865,7 +1008,7 @@ export class PostView {
 
     // Clear the post list.
     this.postList.innerHTML = "";
-    this.replyToInfo.textContent = "REPLY TO";
+    // this.replyToInfo.textContent = "REPLY TO";
 
     this.postToReplyToPath = "";
     this.postToReplyToId = "";

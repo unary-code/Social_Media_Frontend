@@ -10,10 +10,6 @@
     <script defer type="module" src="../src/main.ts"></script>
   </head>
 
-  <script>
-    
-  </script>
-
   <body>
     <dialog modal id="login-modal" data-backdrop="static" data-keyboard="false" keyboard="false">
       <section class="modal-content login-modal-content">
@@ -34,14 +30,14 @@
       </section>
     </dialog>
 
-    <dialog modal id="workspacesSettingsModal">
+    <dialog modal id="workspaces-modal">
       <section class="modal-content settings-modal-content">
         <section class="close-modal-button-container">
           <button id="workspace-close-button">
             <iconify-icon icon="lucide:x" aria-label="close"></iconify-icon>
           </button>
         </section>
-        <h2>Edit Workspaces</h2>
+        <h2>Workspaces</h2>
         <section id="workspaces-settings-list-of-workspaces-section"></section>
         <form>
           <label for="new-workspace-input">Create Workspace:</label><br />
@@ -75,7 +71,6 @@
 
         <section id="audio-images-grid">
           <section class="audio-images-grid-row">
-            
 
             <section class="audio-images-grid-cell">
               <img id="Purple_Dream" src="../src/audio_thumbnails/Purple_Dream.jpeg" width="50" height="50">
@@ -97,10 +92,10 @@
         </section>
 
         <form id="new-audio-form">
-          <p>Choose a MP3 file</p>
+          <p>Choose an MP3 file</p>
           <input id="audio-file-input" type="file" accept=".mp3,audio/*" name="new-audio-input">
 
-          <p>Choose a image for icon (optional)</p>
+          <p>Choose an image for icon (optional)</p>
           <input id="new-audio-thumbnail-input" type="file" name="new-audio-thumbnail-input" accept="image/png, image/gif, image/jpeg" />
           <input id="new-audio-form-submit-input" type="submit" />
         </form>
@@ -131,7 +126,7 @@
       <section id="main-page" class="app-page">
         <section id="main-page-sidebar" class="left-sidebar">
           <section class="sidebar-content">
-            <button id="refreshWorkspacesAndChannels" class="refresh-button">
+            <button id="refresh-button" class="refresh-button">
               Refresh Workspaces and Channels
             </button>
             <section for="workspaces" id="workspace-name-info" class="workspace-banner"></section>
@@ -142,10 +137,9 @@
                 Now playing:
               </section>
 
-
               <section id="audio-settings-button-plus-info">
                 
-                <button id="audio-settings-button" hidden>Music♫</button>
+                <button id="audio-settings-button" hidden>Music</button>
                 <iconify-icon id="audio-play-or-pause-icon" icon="mdi:play" aria-label="close" width="50" heigth="50"></iconify-icon>
               </section>
             
@@ -159,83 +153,91 @@
             <ol class="comment-container" id="comment-container"></ol>
           </section>
 
-          <section class="msg-inputs-plus-reply-section">
-            <section
-              class="msg-section-row-1"
-              style="display: flex; align-items: center"
-            >
-              <p
-                class="reply-to-info"
-                id="reply-to-info"
-                style="visibility: hidden"
-              >REPLY TO
-              </p>
-              <iconify-icon
-                icon="ph:x-circle-bold"
-                aria-label="close"
-                id="stop-reply-icon"
-                class="stop-reply-icon"
-                style="font-size: 26px; visibility: hidden; margin-left: 10px;"
-              ></iconify-icon>
-            </section>
-
-            <section class="msg-input-box-toolbar">
-              <button id="input-box-bold-button">
-                <iconify-icon
-                  icon="lucide:bold"
-                  aria-label="bold"
-                ></iconify-icon>
-              </button>
-              <button id="input-box-italic-button">
-                <iconify-icon
-                  icon="lucide:italic"
-                  aria-label="italic"
-                ></iconify-icon>
-              </button>
-              <button id="input-box-link-button">
-                <iconify-icon
-                  icon="lucide:link-2"
-                  aria-label="link"
-                ></iconify-icon>
-              </button>
-              <button id="input-box-smile-button">
-                <iconify-icon
-                  icon="lucide:smile"
-                  aria-label="smile"
-                ></iconify-icon>
-              </button>
-              <button id="input-box-frown-button">
-                <iconify-icon
-                  icon="lucide:frown"
-                  aria-label="frown"
-                ></iconify-icon>
-              </button>
-              <button id="input-box-like-button">
-                <iconify-icon
-                  icon="lucide:thumbs-up"
-                  aria-label="thumbs-up"
-                ></iconify-icon>
-              </button>
-              <button id="input-box-celebrate-button">
-                <iconify-icon
-                  icon="lucide:party-popper"
-                  aria-label="party-popper"
-                ></iconify-icon>
-              </button>
-            </section>
-
-            <section class="msg-section-row-3">
-              <textarea
-                class="msg-input"
-                name="message"
-                placeholder="Type message here..."
-                id="message"
-              ></textarea>
-              <button class="send-button" name="send-button" id="send-button">
-                Post
-              </button>
-            </section>
+          <section class="bottom-sidebar" id="bottom-sidebar">
           </section>
+
+          <template id="original-msg-section-template">
+
+            <section class="msg-inputs-plus-reply-section" id="original-msg-inputs-plus-reply-section">
+              <section
+                class="msg-section-row-1"
+                style="display: flex; align-items: center"
+              >
+                <p
+                  class="reply-to-info"
+                  id="reply-to-info"
+                  style="visibility: hidden"
+                >REPLY TO
+                </p>
+                <iconify-icon
+                  icon="ph:x-circle-bold"
+                  aria-label="close"
+                  id="stop-reply-icon"
+                  class="stop-reply-icon"
+                  style="font-size: 26px; visibility: hidden; margin-left: 10px;"
+                ></iconify-icon>
+              </section>
+
+              
+              <section class="msg-input-box-toolbar">
+                <button id="input-box-bold-button">
+                  <iconify-icon
+                    icon="lucide:bold"
+                    aria-label="bold"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-italic-button">
+                  <iconify-icon
+                    icon="lucide:italic"
+                    aria-label="italic"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-link-button">
+                  <iconify-icon
+                    icon="lucide:link-2"
+                    aria-label="link"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-smile-button">
+                  <iconify-icon
+                    icon="lucide:smile"
+                    aria-label="smile"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-frown-button">
+                  <iconify-icon
+                    icon="lucide:frown"
+                    aria-label="frown"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-like-button">
+                  <iconify-icon
+                    icon="lucide:thumbs-up"
+                    aria-label="thumbs-up"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-celebrate-button">
+                  <iconify-icon
+                    icon="lucide:party-popper"
+                    aria-label="party-popper"
+                  ></iconify-icon>
+                </button>
+              </section>
+
+              <section class="msg-section-row-3">
+                <textarea
+                  class="msg-input"
+                  name="message"
+                  placeholder="Type message here..."
+                  id="message"
+                ></textarea>
+                <button class="send-button" name="send-button" id="send-button">
+                  Post
+                </button>
+              </section>
+            </section>
+
+          </template>
           
         </section>
       </section>
