@@ -46,7 +46,7 @@ export class AudioView {
     
             if (audioIsPlaying) {
                 curAudio.pause();
-                playIcon.setAttribute("icon", "material-symbols:pause"); 
+                playIcon.setAttribute("icon", "mdi:play"); 
                 this.anAudioIsPlaying = false;
             } else {
                 if (this.anAudioIsPlaying) {
@@ -86,7 +86,7 @@ export class AudioView {
                     console.log("curAudioName=", curAudioName);
                     this.idOfAudioPlaying = curAudioName;
                     this.eleOfAudioPlaying = curAudio;
-                    playIcon.setAttribute("icon", "mdi:play");
+                    playIcon.setAttribute("icon", "material-symbols:pause");
     
                     curAudioInfo.innerHTML = "Now playing:" + curAudioName;
                 }
@@ -177,7 +177,7 @@ export class AudioView {
                         }
 
                         newAudioEle.addEventListener("ended", () => {
-                            playIcon.setAttribute("icon", "material-symbols:pause");
+                            playIcon.setAttribute("icon", "mdi:play");
                             curAudioInfo.innerHTML = "Now playing:";
                             this.anAudioIsPlaying = false;
                             this.eleOfAudioPlaying = null;
@@ -240,7 +240,7 @@ export class AudioView {
             curImage.addEventListener("click", () => { handleClickOnSongThumbnail(curAudio, IMAGE_IDS[i]+"-audio"); });
 
             curAudio.addEventListener("ended", () => {
-                playIcon.setAttribute("icon", "material-symbols:pause");
+                playIcon.setAttribute("icon", "mdi:play");
                 curAudioInfo.innerHTML = "Now playing:";
             });
         }

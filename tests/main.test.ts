@@ -11,6 +11,9 @@ import {
   DeleteWorkspaceEvent,
 } from "../src/views/workspaceView";
 import {
+  SendMessageEvent,
+} from "../src/views/pageView";
+import {
   Channel,
   CreateChannelEvent,
   GetPostsEvent,
@@ -18,7 +21,6 @@ import {
 } from "../src/views/channelView";
 import {
   Post,
-  SendMessageEvent,
   SendReactionEvent,
 } from "../src/views/postView";
 import { 
