@@ -217,8 +217,6 @@ export function login(model: Model, evt: CustomEvent<LoginEvent>, ajv: Ajv, logi
   return model
     .loginNewUser(evt.detail.username, process.env.AUTH_PATH)
     .then((response: any) => {
-      console.log("response is", response);
-
       // Validate response as a token string
       const valid = ajv.validate(TokenSchema, response);
       if (!valid) {
@@ -231,15 +229,18 @@ export function login(model: Model, evt: CustomEvent<LoginEvent>, ajv: Ajv, logi
       // Update the user's authentication token
       if (response.token != undefined) {
         authToken = response.token;
-        console.log("authToken=", authToken);
+        console.log("authToken:", authToken);
       } else {
         slog.info("LoginEvent: response token is undefined.");
         throw new Error(`Internal Server Error: Could not log in`);
       }
       console.log("Got auth token: " + authToken);
 
-      // Update the UI
-      loginView.updateLogin(authToken);
+      // Escape user input.
+      const escapedUsername = escapeInput(evt.detail.username);
+
+      // Update the UI.
+      loginView.updateLogin(authToken, escapedUsername);
       return authToken;
     })
     .catch((error: Error) => {
@@ -411,7 +412,8 @@ export function updateChannels(model: Model, evt: CustomEvent<UpdateChannelsEven
     .getCol(path, loginView.getAuthToken())
     .then(() => {
       console.log("updateChannelsEvent", evt);
-      // Call the updateChannels function in channelView
+
+      // Update the UI.
       channelView.updateChannels(evt.detail.currWorkspace);
     })
     .catch((error: Error) => {
@@ -962,6 +964,21 @@ export function sendNewReaction(model: Model, evt: CustomEvent<SendReactionEvent
       PageView.displayError(error.message);
     }
   );
+}
+
+/**
+ * 
+ */
+export function escapeInput(input: string): string {
+  const sanitizeMap: { [key: string]: string } = {
+    "&": '&amp;',
+    "<": '&lt;',
+    ">": '&gt;',
+    '"': '&quot;',
+    "'": '&#x27;',
+    "/": '&#x2F;',
+  };
+  return input.replace(/[&<>"'/]/ig, (match) => (sanitizeMap[match]));
 }
 
 /* Register event handler to run after the page is fully loaded. */

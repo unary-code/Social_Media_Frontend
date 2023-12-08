@@ -380,6 +380,8 @@ class MessageSection extends HTMLElement {
 
     let url = prompt("Enter URL:");
 
+    // Sanitize URL!
+
     if (url) {
       if (!url.startsWith("https://")) {
         url = "https://" + url;
