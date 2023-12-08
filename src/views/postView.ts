@@ -54,7 +54,7 @@ export type Post = {
 };
 
 /* A web component to display a single reaction */
-class ReactionComponent extends HTMLElement {
+export class ReactionComponent extends HTMLElement {
   // Represents whether a reaction has been clicked by the current user.
   private isClicked: boolean = false;
   // The HTML element of this reaction component's button
@@ -161,7 +161,7 @@ class ReactionComponent extends HTMLElement {
 }
 
 /* A web component to display a post's reactions */
-class ReactionsDisplay extends HTMLElement {
+export class ReactionsDisplay extends HTMLElement {
   // The set of reactions currently used.
   private reactionNames: Set<string> = new Set<string>();
   // A list of the currently supported reactions.
@@ -403,6 +403,7 @@ export class PostComponent extends HTMLElement {
       );
     }) as EventListener);
   }
+
 
   /**
    * Gets the current post's HTML representation.
