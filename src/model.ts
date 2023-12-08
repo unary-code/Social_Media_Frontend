@@ -139,7 +139,7 @@ export class Model {
    * @param authToken a string that represents the user's authentication token to the database
    * @returns     a Promise of type any that represents a JSON object that was returned by the given database.
    */
-  putDoc(path: string, authToken: string): Promise<any> {
+  putDoc(path: string, authToken: string): Promise<number> {
     const options = {
       method: "PUT",
       body: `{}`,
@@ -164,7 +164,7 @@ export class Model {
    * @param authToken a string that represents the user's authentication token to the database
    * @returns     a Promise of type any that represents a JSON object that was returned
    */
-  putCol(path: string, authToken: string): Promise<any> {
+  putCol(path: string, authToken: string): Promise<number> {
     const options = {
       method: "PUT",
       headers: {
@@ -249,7 +249,7 @@ export class Model {
     authToken: string,
     msg: string,
     parent: string,
-  ): Promise<any> {
+  ): Promise<number> {
     const options = {
       method: "POST",
       body: `{"msg": "${msg}",
@@ -267,11 +267,7 @@ export class Model {
       },
     };
     const docUrl = this.url + path;
-
-    console.log("RUN of postDoc");
-    console.log("docUrl=", docUrl);
-    console.log("options.body=", options.body);
-    return typedFetch<JSON>(docUrl, options);
+    return checkResponseFetch(docUrl, options);
   }
 
   /**

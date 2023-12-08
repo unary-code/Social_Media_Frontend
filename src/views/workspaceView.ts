@@ -196,7 +196,7 @@ export class WorkspaceView {
 
     // Update the workspace modal list UI
     allWorkspaces.forEach((workspace) => {
-      this.addNewWorkspaceToModal(workspace);
+      this.addNewWorkspace(workspace);
     });
   }
 
@@ -233,11 +233,8 @@ export class WorkspaceView {
   /**
    * Adds a single, new workspace to the workspace settings Modal UI
    * @param newWorkspace the new workspace object, with all its relevant properties.
-   * We should always call addNewWorkspace before addNewWorkspaceToModal,
-   * because addNewWorkspaceToModal assumes that this.currWorkspaces already contains the
-   * new workspace newWorkspace.
    */
-  addNewWorkspaceToModal(newWorkspace: Workspace): void {
+  addNewWorkspace(newWorkspace: Workspace): void {
     this.currWorkspaces.push(newWorkspace);
     
     // const workspacesSettingsModal = document.getElementById("workspacesSettingsModal");

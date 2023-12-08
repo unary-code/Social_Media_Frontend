@@ -1,6 +1,14 @@
 import { slog } from "./slog";
-import { PageView, RefreshWorkspacesAndChannelsEvent } from "./views/pageView";
-import { LoginView, LoginEvent, LogoutEvent, GetWorkspacesAndChannelsEvent } from "./views/loginView";
+import { 
+  PageView, 
+  RefreshWorkspacesAndChannelsEvent 
+} from "./views/pageView";
+import { 
+  LoginView, 
+  LoginEvent, 
+  LogoutEvent, 
+  GetWorkspacesAndChannelsEvent 
+} from "./views/loginView";
 import {
   WorkspaceView,
   Workspace,
@@ -22,17 +30,75 @@ import {
   SendMessageEvent,
   SendReactionEvent,
 } from "./views/postView";
-import { Model, SSEUpdateEvent } from "./model";
+import { 
+  Model, 
+  SSEUpdateEvent 
+} from "./model";
 import TokenSchema from "../schemas/token.json";
 import PostSchema from "../schemas/post.json";
 import WorkspaceChannelSchema from "../schemas/workspacechannel.json";
 import PatchResponseSchema from "../schemas/patchResponse.json";
-
 import { PostComponent } from "./views/postView";
 import Ajv from "ajv";
+// import {AudioView} from './views/audioView'
 
+interface DatabaseManager {
+  subscribeCol(path: string, authToken: string): void;
+  closeConnection(): void;
+  loginNewUser(username: string, authPath: string): Promise<any>;
+  patchDoc(
+    path: string,
+    authToken: string,
+    op: string,
+    jsonPath: string,
+    jsonValue: string,
+  ): Promise<any>;
+  postDoc(
+    path: string,
+    authToken: string,
+    msg: string,
+    parent: string,
+  ): Promise<number>;
+  deleteDoc(path: string, authToken: string): Promise<number>;
+  putDoc(path: string, authToken: string): Promise<number>;
+  putCol(path: string, authToken: string): Promise<number>;
+};
 
-import {AudioView} from './views/audioView'
+interface PageManager {
+  displayError(error: string): void;
+}
+
+interface LoginManager {
+  updateLogin(token: string): void;
+  getUsername(): string;
+  getAuthToken(): string;
+}
+
+interface PostManager {
+  appendNewPost(post: Post, parent: Post | undefined, loggedInUser: string): void
+  clearPosts(): void;
+  addPendingReply(reply: Post): void;
+}
+
+interface ChannelManager {
+  getCurrentChannel(): Channel;
+  deleteExistingChannel(
+    selectedWorkspace: Workspace,
+    channelToDelete: Channel,
+    deleteChannelFromWorkspace: boolean,
+  ): void;
+  addNewChannel(
+    selectedWorkspace: Workspace,
+    newChannel: Channel,
+    addChannelToWorkspace: boolean,
+  ): void;
+}
+
+interface WorkspaceManager {
+  getSelectedWorkspace(): Workspace;
+  deleteWorkspace(nameOfWorkspaceToDelete: string): void;
+  addNewWorkspace(newWorkspace: Workspace): void;
+}
 
 /**
  * Declare names and types of environment variables.
@@ -63,7 +129,7 @@ export function main(): void {
   const workspaceView = new WorkspaceView();
   const channelView = new ChannelView();
   const postView = new PostView();
-  const audioView = new AudioView();
+  // const audioView = new AudioView();
 
   // Create a JSON schema validator.
   const Ajv = require("ajv");
@@ -163,11 +229,11 @@ export function main(): void {
 /**
  * 
  */
-export function login(model: Model, evt: CustomEvent<LoginEvent>, ajv: Ajv, loginView: LoginView, pageView: PageView): Promise<string> {
+export function login(model: DatabaseManager, evt: CustomEvent<LoginEvent>, ajv: Ajv, loginView: LoginManager, pageView: PageManager): void {
   slog.info("login() beginning");
   let authToken: string;
 
-  return model
+  model
     .loginNewUser(evt.detail.username, process.env.AUTH_PATH)
     .then((response: any) => {
       console.log("response is", response);
@@ -193,7 +259,6 @@ export function login(model: Model, evt: CustomEvent<LoginEvent>, ajv: Ajv, logi
 
       // Update the UI
       loginView.updateLogin(authToken);
-      return authToken;
     })
     .catch((error: Error) => {
       console.log(error.message);
@@ -203,7 +268,6 @@ export function login(model: Model, evt: CustomEvent<LoginEvent>, ajv: Ajv, logi
       } else {
         pageView.displayError(error.message);
       }
-      return "";
     }
   );
 }
@@ -415,7 +479,7 @@ export function getPosts(model: Model, evt: CustomEvent<GetPostsEvent>, ajv: Ajv
 /**
  * 
  */
-export function clearPosts(model: Model, evt: CustomEvent<ClearPostsEvent>, postView: PostView): void {
+export function clearPosts(model: DatabaseManager, evt: CustomEvent<ClearPostsEvent>, postView: PostManager): void {
   console.log("clearPosts() beginning");
   model.closeConnection();
   postView.clearPosts();
@@ -424,7 +488,7 @@ export function clearPosts(model: Model, evt: CustomEvent<ClearPostsEvent>, post
 /**
  * 
  */
-export function createChannel(model: Model, evt: CustomEvent<CreateChannelEvent>, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView) {
+export function createChannel(model: DatabaseManager, evt: CustomEvent<CreateChannelEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager) {
   console.log("createChannel() beginning");
 
   // Create the appropriate path to the channel
@@ -498,7 +562,7 @@ export function createChannel(model: Model, evt: CustomEvent<CreateChannelEvent>
 /**
  * 
  */
-export function deleteChannel(model: Model, evt: CustomEvent<DeleteChannelEvent>, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView, postView: PostView) {
+export function deleteChannel(model: DatabaseManager, evt: CustomEvent<DeleteChannelEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager, postView: PostManager) {
   console.log("deleteChannel() beginning");
 
   // Create the appropriate path to the channel
@@ -516,7 +580,7 @@ export function deleteChannel(model: Model, evt: CustomEvent<DeleteChannelEvent>
     "/channels/" +
     evt.detail.channelName;
 
-  // Call PUT on model to create a channel
+  // Call DELETE on the given channel
   model
     .deleteDoc(path, loginView.getAuthToken())
     .then((responseCode: number) => {
@@ -540,14 +604,6 @@ export function deleteChannel(model: Model, evt: CustomEvent<DeleteChannelEvent>
       }
     })
     .then(() => {
-      let currWorkspace = workspaceView.getSelectedWorkspace();
-      if (currWorkspace.name == "") {
-        pageView.displayError(
-          `No workspace is selected. Please select a workspace before deleting a channel`,
-        );
-        return;
-      }
-
       let existingChannel: Channel = {
         name: evt.detail.channelName,
         posts: [],
@@ -579,7 +635,7 @@ export function deleteChannel(model: Model, evt: CustomEvent<DeleteChannelEvent>
 /**
  * 
  */
-export function createWorkspace(model: Model, evt: CustomEvent<CreateWorkspaceEvent>, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView): void {
+export function createWorkspace(model: DatabaseManager, evt: CustomEvent<CreateWorkspaceEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager): void {
   console.log("createWorkspace() beginning");
 
   // Create the appropriate path to the workspace
@@ -628,8 +684,7 @@ export function createWorkspace(model: Model, evt: CustomEvent<CreateWorkspaceEv
               name: evt.detail.workspaceName,
               channels: [],
             };
-            // workspaceView.addNewWorkspace(newWorkspace);
-            workspaceView.addNewWorkspaceToModal(newWorkspace);
+            workspaceView.addNewWorkspace(newWorkspace);
           } else {
             throw new Error(
               `Internal Server Error: Collection "channels" could not be created for new workspace.`,
@@ -651,7 +706,7 @@ export function createWorkspace(model: Model, evt: CustomEvent<CreateWorkspaceEv
 /**
  * 
  */
-export function deleteWorkspace(model: Model, evt: CustomEvent<DeleteWorkspaceEvent>, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, postView: PostView): void {
+export function deleteWorkspace(model: DatabaseManager, evt: CustomEvent<DeleteWorkspaceEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, postView: PostManager): void {
   console.log("deleteWorkspace() beginning");
 
   // Create the appropriate path to the workspace
@@ -730,7 +785,7 @@ export function deleteWorkspace(model: Model, evt: CustomEvent<DeleteWorkspaceEv
  * @param loginView
  * @param postView
  */
-export function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>, ajv: Ajv, loginView: LoginView, postView: PostView): void {
+export function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>, ajv: Ajv, loginView: LoginManager, postView: PostManager): void {
   slog.info("handleServerUpdateEvent() beginning");
 
   // evt.detail.JSONdata has the "doc", "meta", "path" fields.
@@ -741,7 +796,7 @@ export function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>, ajv: A
   if (!valid) {
     slog.info("handleServerUpdateEvent: Failed to validate response.");
     console.log(ajv.errors);
-    throw new Error(`Internal Server Error: Could not validate event data`);
+    return;
   }
 
   let postParent: string;
@@ -849,7 +904,7 @@ export function handleServerUpdateEvent(evt: CustomEvent<SSEUpdateEvent>, ajv: A
  * @param workspaceView
  * @param channelView
  */
-export function sendNewMessage(model: Model, evt: CustomEvent<SendMessageEvent>, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView): void {
+export function sendNewMessage(model: DatabaseManager, evt: CustomEvent<SendMessageEvent>, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager): void {
   slog.info("sendNewMessage() beginning");
 
   // Create the path to the post
@@ -866,6 +921,32 @@ export function sendNewMessage(model: Model, evt: CustomEvent<SendMessageEvent>,
   // Request model to send a new post to the database
   model
     .postDoc(path, loginView.getAuthToken(), evt.detail.msg, evt.detail.parent)
+    .then((responseCode: number) => {
+      // A new workspace/channel was successfully created
+      if (responseCode == 201) {
+        slog.info(
+          "main(): sendNewMessage: with message " +
+            evt.detail.msg +
+            " successfully created.",
+        );
+      } else if (responseCode == 401) {
+        // User not authorized
+        throw new Error(
+          `An issue with authorization occurred, so it was impossible to create a post.`
+        );
+      } else if (responseCode == 404) {
+        // The database did NOT exist
+        throw new Error(
+          `The database was not found.`
+        );
+      } else {
+        // Another error occurred from the database
+        console.log("Error: response code is ", responseCode);
+        throw new Error(
+          `Internal Server Error: Post could not be created.`,
+        );
+      }
+    })
     .catch((error: Error) => {
       console.log(error.message);
       pageView.displayError(error.message);
@@ -883,7 +964,7 @@ export function sendNewMessage(model: Model, evt: CustomEvent<SendMessageEvent>,
  * @param loginView
  * @param pageView
  */
-export function sendNewReaction(model: Model, evt: CustomEvent<SendReactionEvent>, ajv: Ajv, loginView: LoginView, pageView: PageView): void {
+export function sendNewReaction(model: DatabaseManager, evt: CustomEvent<SendReactionEvent>, ajv: Ajv, loginView: LoginManager, pageView: PageManager): void {
   slog.info("main: sendNewReaction() beginning");
 
   let docPath = process.env.DATABASE_PATH + evt.detail.path;
