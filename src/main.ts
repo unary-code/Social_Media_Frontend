@@ -513,7 +513,6 @@ export function getCurrentWorkspacesAndChannels(
 
         // Create a new workspace object
         const workspaceName = workspace.path.slice(1);
-        console.log("getCol: returned workspace name:", workspaceName);
         const newWorkspace = <Workspace>{
           name: workspaceName,
           channels: [],

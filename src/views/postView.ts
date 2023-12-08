@@ -406,7 +406,6 @@ export class PostComponent extends HTMLElement {
     }) as EventListener);
   }
 
-
   /**
    * Gets the current post's HTML representation.
    *
