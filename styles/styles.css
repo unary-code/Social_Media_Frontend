@@ -278,16 +278,9 @@ section.main-page {
   background-color: #fff;
 }
 
-/* 
-
-I deleted some styles for the message section from styles.css
-
-*/
-
 .container {
   background-color: #fff;
   overflow: hidden;
-  /* overflow: auto; */
   height: calc(100% - 120px);
   scroll-behavior: auto;
 }
@@ -363,7 +356,6 @@ I deleted some styles for the message section from styles.css
   display: flex;
   align-items: center;
   justify-content: center;
-  
 }
 
 #audio-song-info {
@@ -373,15 +365,11 @@ I deleted some styles for the message section from styles.css
 
 #audio-play-or-pause-icon {
   margin-bottom: 50px;
-
 }
 
 .bottom-sidebar {
   background-color: #f0e9df;
   height: 120px;
-  position: absolute;
-  width: 100%;
-  bottom: 0;
 }
 
 .bottom-sidebar message-component {
