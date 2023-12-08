@@ -252,15 +252,15 @@ export class WorkspaceView {
     newWorkspaceNameDiv.innerHTML =
       `<section class="workspaceNameAndOpenArrowContainer" tabindex="0"><section>` +
       newWorkspace.name +
-      `</section><span class="openAndOpenArrowContainer">Open<iconify-icon icon="emojione:right-arrow" aria-label="close" class="rightArrowIcon"></iconify-icon></span></section><button id="` +
+      `</section><section class="openAndOpenArrowContainer">Open<iconify-icon icon="emojione:right-arrow" aria-label="close" class="rightArrowIcon"></iconify-icon></section></section><button id="` +
       encodedNewWorkspaceName +
       `Button"><iconify-icon icon="lucide:x" aria-label="close"></iconify-icon></button>`;
 
     const workspaceNameAndOpenArrowContainerElem =
       newWorkspaceNameDiv.querySelector(".workspaceNameAndOpenArrowContainer");
-    if (!(workspaceNameAndOpenArrowContainerElem instanceof HTMLSpanElement)) {
+    if (!(workspaceNameAndOpenArrowContainerElem instanceof HTMLElement)) {
       console.log(
-        "workspaceNameAndOpenArrowContainerElem is not a Span element!",
+        "workspaceNameAndOpenArrowContainerElem is not a Section element!",
         workspaceNameAndOpenArrowContainerElem,
       );
       return;
