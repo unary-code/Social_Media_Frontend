@@ -326,8 +326,10 @@ button.send-button {
 
 .container {
   background-color: #fff;
-  overflow: auto;
+  overflow: hidden;
+  /* overflow: auto; */
   height: calc(100% - 120px);
+  scroll-behavior: auto;
 }
 
 .channel-banner {
@@ -415,8 +417,11 @@ button.send-button {
 }
 
 .bottom-sidebar {
-  background-color: #f00;
+  background-color: #f0e9df;
   height: 120px;
+  position: absolute;
+  width: 100%;
+  bottom: 0;
 }
 
 .bottom-sidebar message-component {
