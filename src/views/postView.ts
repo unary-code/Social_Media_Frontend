@@ -611,7 +611,9 @@ export class PostView {
       );
     }
 
-    msgContent.innerHTML = this.renderMarkdown(post.msgContent);
+    // Escape user input.
+    const escapedMsgContent = escapeInput(post.msgContent);
+    msgContent.innerHTML = this.renderMarkdown(escapedMsgContent);
     msgContent.style.marginTop = "5px";
     msgContent.style.marginBottom = "10px";
     const date = new Date(post.time).toString();
@@ -624,9 +626,6 @@ export class PostView {
       console.log("replyButton is not an HTML element:", replyButton);
       throw new Error(`displayNewPost(): Could not find the post's reply icon!`);
     }
-
-    console.log("replyButton is a HTMLElement");
-
 
     replyButton.style.marginLeft = "auto";
 
@@ -1065,4 +1064,19 @@ export class PostView {
 
     return text;
   }
+}
+
+/**
+ * 
+ */
+export function escapeInput(input: string): string {
+  const sanitizeMap: { [key: string]: string } = {
+    "&": '&amp;',
+    "<": '&lt;',
+    ">": '&gt;',
+    '"': '&quot;',
+    "'": '&#x27;',
+    "/": '&#x2F;',
+  };
+  return input.replace(/[&<>"'/]/ig, (match) => (sanitizeMap[match]));
 }

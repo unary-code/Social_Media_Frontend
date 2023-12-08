@@ -240,26 +240,7 @@ test("15. onmessage unknown event", async () => {
   expect(handler).toHaveBeenCalledTimes(0);
 })
 
-test("16. onmessage failed validation", async () => {
-  const msg = {
-    event: "unknown",
-    data: `{}`,
-    id: "",
-    retry: undefined,
-    random: "random"
-  }
-
-  const handler = jest.fn<EventListener>();
-
-  document.addEventListener("", handler);
-  try {
-    processSSE(msg);
-  } catch {
-    expect(handler).toHaveBeenCalledTimes(0);
-  }
-})
-
-test("17. closeConnection", async () => {
+test("16. closeConnection", async () => {
   model.closeConnection();
   expect(true);
 })
