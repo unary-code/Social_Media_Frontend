@@ -599,59 +599,6 @@ export class PostView {
 
           const newUpdateMessageSectionEvent = new CustomEvent("updateMessageSectionWhenSelectPostEvent", {detail: {usernameOfPostToReplyTo: post.user}});
           document.dispatchEvent(newUpdateMessageSectionEvent);
-  
-
-          /*
-          const msgInputsPlusReplySection = document.querySelector("#original-msg-inputs-plus-reply-section");
-          if (!(msgInputsPlusReplySection instanceof HTMLElement)) {
-            
-          } else {
-            console.log("msgInputsPlusReplySection instanceof HTMLElement");
-            const clonedReplySection = msgInputsPlusReplySection.cloneNode(true);
-
-            const orderedListEle = document.querySelector("#comment-container");
-            if (!(orderedListEle instanceof HTMLOListElement)) {
-              console.log("orderedListEle is NOT HTMLOListElement", orderedListEle);
-        
-            } else {
-              const newLIElement = document.createElement("li");
-              newLIElement.appendChild(clonedReplySection);
-              previousPost.after(newLIElement);
-
-              msgInputsPlusReplySection.innerHTML = ``;
-
-              // Add all the event listeners to all the parts of the Message Section.
-
-
-              // Because I inserted "newLIElement" right after the previousPost LI Element
-              // inside the <ol>, orderedListEle (the <ol> element) should now
-              // contain a #message and a #send-button element.
-
-              const msgInput = orderedListEle.querySelector("#message") as HTMLTextAreaElement;
-              const msgSend = orderedListEle.querySelector("#send-button") as HTMLButtonElement;
-              if (msgInput != null && msgSend != null) {
-                this.addClickListenerForMsgSendButton(msgSend, msgInput);
-              }
-
-              const stopReplyButton = orderedListEle.querySelector("#stop-reply-icon");
-              if (!(stopReplyButton instanceof HTMLElement)) {
-                console.log("stopReplyButton is not a element!", stopReplyButton);
-                return;
-              }
-
-              stopReplyButton.addEventListener("click", async (event: MouseEvent) => {
-                slog.info("pageView: stopReplyButtonListener beginning");
-
-                // Send an event to main to refresh the workspaces and channels
-                const newRefreshEvent = new CustomEvent("stopReplyEvent", { detail: {} });
-                document.dispatchEvent(newRefreshEvent);
-              });
-
-
-            }
-          } // END of else (orderedListEle instanceof HTMLOListElement)
-          */
-
         }
       }
     });
