@@ -33,12 +33,13 @@ import WorkspaceChannelSchema from "../schemas/workspacechannel.json";
 import PatchResponseSchema from "../schemas/patchResponse.json";
 import { PostComponent } from "./views/postView";
 import Ajv from "ajv";
-// import {AudioView} from './views/audioView'
+import {AudioView} from './views/audioView'
 
 interface DatabaseManager {
   subscribeCol(path: string, authToken: string): void;
   closeConnection(): void;
   loginNewUser(username: string, authPath: string): Promise<any>;
+  logoutUser(authPath: string, authToken: string): Promise<number>;
   patchDoc(
     path: string,
     authToken: string,
@@ -55,6 +56,7 @@ interface DatabaseManager {
   deleteDoc(path: string, authToken: string): Promise<number>;
   putDoc(path: string, authToken: string): Promise<number>;
   putCol(path: string, authToken: string): Promise<number>;
+  getCol(path: string, authToken: string): Promise<any>;
 };
 
 interface PageManager {
@@ -85,12 +87,15 @@ interface ChannelManager {
     newChannel: Channel,
     addChannelToWorkspace: boolean,
   ): void;
+  clearChannels(): void;
+  updateChannels(selectedWorkspace: Workspace): void;
 }
 
 interface WorkspaceManager {
   getSelectedWorkspace(): Workspace;
   deleteWorkspace(nameOfWorkspaceToDelete: string): void;
   addNewWorkspace(newWorkspace: Workspace): void;
+  updateWorkspaces(allWorkspaces: Workspace[]): void
 }
 
 /**
@@ -122,7 +127,7 @@ export function main(): void {
   const workspaceView = new WorkspaceView();
   const channelView = new ChannelView();
   const postView = new PostView();
-  // const audioView = new AudioView();
+  new AudioView();
 
   // Create a JSON schema validator.
   const Ajv = require("ajv");
@@ -285,13 +290,7 @@ export function login(model: DatabaseManager, evt: CustomEvent<LoginEvent>, ajv:
         );
       }
       // Update the user's authentication token
-      if (response.token != undefined) {
-        authToken = response.token;
-        console.log("authToken:", authToken);
-      } else {
-        slog.info("LoginEvent: response token is undefined.");
-        throw new Error(`Internal Server Error: Could not log in`);
-      }
+      authToken = response.token;
       console.log("Got auth token: " + authToken);
 
       // Escape user input.
@@ -316,7 +315,7 @@ export function login(model: DatabaseManager, evt: CustomEvent<LoginEvent>, ajv:
 /**
  * 
  */
-export function logout(model: Model, evt: CustomEvent<LogoutEvent>, loginView: LoginView, pageView: PageView): void {
+export function logout(model: DatabaseManager, evt: CustomEvent<LogoutEvent>, loginView: LoginManager, pageView: PageManager): void {
   slog.info("logout() beginning");
   
   model
@@ -363,7 +362,7 @@ export function logout(model: Model, evt: CustomEvent<LogoutEvent>, loginView: L
  * @param channelView
  * @param postView
  */
-export function getCurrentWorkspacesAndChannels(model: Model, evt: CustomEvent, ajv: Ajv, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView, postView: PostView): void {
+export function getCurrentWorkspacesAndChannels(model: DatabaseManager, evt: CustomEvent, ajv: Ajv, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager, postView: PostManager): void {
   slog.info("getCurrentWorkspacesAndChannels() beginning");
 
   // Query all workspaces in database
@@ -376,7 +375,13 @@ export function getCurrentWorkspacesAndChannels(model: Model, evt: CustomEvent, 
   let authToken = loginView.getAuthToken();
   model
     .getCol(wsPath, authToken)
-    .then(async (result) => {
+    .then(async (result: JSON) => {
+      // Check if the result is a JSON array
+      if (!Array.isArray(result)) {
+        throw new Error(
+          `Internal Server Error: Could not validate workspace`,
+        );
+      }
       let allWorkspaces: Workspace[] = [];
       for (let workspace of result) {
         // Validate the workspace from the query
@@ -442,11 +447,11 @@ export function getCurrentWorkspacesAndChannels(model: Model, evt: CustomEvent, 
         slog.info(
           "main: getCurrentWorkspacesAndChannels(): updating workspaces and clearing channels/posts.",
         );
-        workspaceView.updateWorkspaces(allWorkspaces);
-        channelView.clearChannels();
-        model.closeConnection();
-        postView.clearPosts();
       }
+      workspaceView.updateWorkspaces(allWorkspaces);
+      channelView.clearChannels();
+      model.closeConnection();
+      postView.clearPosts();
     })
     .catch((error: Error) => {
       console.log(error.message);
@@ -458,7 +463,7 @@ export function getCurrentWorkspacesAndChannels(model: Model, evt: CustomEvent, 
 /**
  * 
  */
-export function updateChannels(model: Model, evt: CustomEvent<UpdateChannelsEvent>, ajv: Ajv, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView, postView: PostView): void {
+export function updateChannels(model: DatabaseManager, evt: CustomEvent<UpdateChannelsEvent>, ajv: Ajv, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager, postView: PostManager): void {
   slog.info("updateChannels() beginning");
 
   const path =
@@ -488,7 +493,7 @@ export function updateChannels(model: Model, evt: CustomEvent<UpdateChannelsEven
 /**
  * 
  */
-export function getPosts(model: Model, evt: CustomEvent<GetPostsEvent>, ajv: Ajv, loginView: LoginView, pageView: PageView, workspaceView: WorkspaceView, channelView: ChannelView, postView: PostView): void {
+export function getPosts(model: DatabaseManager, evt: CustomEvent<GetPostsEvent>, ajv: Ajv, loginView: LoginManager, pageView: PageManager, workspaceView: WorkspaceManager, channelView: ChannelManager, postView: PostManager): void {
   slog.info("getPosts() beginning");
 
   let path =

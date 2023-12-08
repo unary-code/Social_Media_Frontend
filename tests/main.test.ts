@@ -1,23 +1,19 @@
 import { test, expect, jest } from "@jest/globals";
-// import { 
-//   RefreshWorkspacesAndChannelsEvent 
-// } from "../src/views/pageView";
 import { 
   LoginEvent, 
-//   LogoutEvent, 
-//   GetWorkspacesAndChannelsEvent 
+  LogoutEvent, 
 } from "../src/views/loginView";
 import {
   Workspace,
   CreateWorkspaceEvent,
-  // UpdateChannelsEvent,
+  UpdateChannelsEvent,
   ClearPostsEvent,
   DeleteWorkspaceEvent,
 } from "../src/views/workspaceView";
 import {
   Channel,
   CreateChannelEvent,
-  // GetPostsEvent,
+  GetPostsEvent,
   DeleteChannelEvent,
 } from "../src/views/channelView";
 import {
@@ -30,10 +26,10 @@ import {
 } from "../src/model";
 import { 
   login, 
-  // logout, 
-  // getCurrentWorkspacesAndChannels,
-  // updateChannels,
-  // getPosts,
+  logout, 
+  getCurrentWorkspacesAndChannels,
+  updateChannels,
+  getPosts,
   clearPosts,
   createChannel,
   deleteChannel,
@@ -69,12 +65,29 @@ class ModelDummy {
     return new Promise((resolve, reject) => {
       if (username == "fail") {
         resolve({});
+      } else if (username == "undefined") {
+        resolve(undefined);
       } else if (username != "" && authPath != "") {
         resolve({"token": "newAuthToken"});
       } else {
-        reject(new Error("Invalid name or path"));
+        reject(new Error("Failed to fetch"));
       }
     });
+  }
+
+  // Logs out the current user
+  logoutUser(authPath: string, authToken: string): Promise<number> {
+    return new Promise((resolve, reject) => {
+      if (authToken == "bad request") {
+        resolve(400);
+      } else if (authToken == "unauth") {
+        resolve(401);
+      } else if (authPath != "" && authToken != "") { 
+        resolve(204);
+      } else {
+        reject(new Error("Bad request"));
+      }
+    })
   }
 
   // Returns a post response
@@ -176,6 +189,54 @@ class ModelDummy {
       }
     });
   }
+
+  // Returns a collection query response
+  getCol(path: string, authToken: string): Promise<any> {
+    return new Promise((resolve, reject) => {
+      if (authToken == "not array") {
+        resolve({goofy: "self"});
+      } else if (authToken == "invalid") {
+        resolve([{goofy: "self"}]);
+      } else if (path == "undefined/tring/channels/" && authToken == "col invalid") {
+        resolve([
+          {
+            "path": "string",
+            "doc": {
+              "additionalProp1": "string",
+              "additionalProp2": "string",
+              "additionalProp3": "string"
+            },
+            "meta": {
+              "createdAt": 0,
+              "createdBy": "string",
+              "lastModifiedAt": 0,
+              "lastModifiedBy": "string"
+            }
+          },
+          {goofy: "self"}
+        ]);
+      } else if (path != "" && authToken != "") { 
+        resolve([
+          {
+            "path": "string",
+            "doc": {
+              "additionalProp1": "string",
+              "additionalProp2": "string",
+              "additionalProp3": "string"
+            },
+            "meta": {
+              "createdAt": 0,
+              "createdBy": "string",
+              "lastModifiedAt": 0,
+              "lastModifiedBy": "string"
+            }
+          }
+        ]);
+      } else {
+        reject(new Error("Bad request"));
+      }
+    });
+  }
   
   // Returns the current connection status
   getConnection(): boolean {
@@ -265,8 +326,8 @@ class ChannelViewDummy {
   private currChannel: Channel = { name: "Dummy", posts: [] };
 
   // Overwrites the current channels
-  updateChannels(workspace: Workspace): void {
-    this.channels = workspace.channels;
+  updateChannels(selectedWorkspace: Workspace): void {
+    this.channels = selectedWorkspace.channels;
   }
 
   // Adds one channel
@@ -322,8 +383,8 @@ class WorkspaceViewDummy {
   constructor() {}
 
   // Overwrites the current workspaces
-  updateWorkspaces(newWorkspaces: Workspace[]): void {
-    this.workspaces = newWorkspaces;
+  updateWorkspaces(allWorkspaces: Workspace[]): void {
+    this.workspaces = allWorkspaces;
   }
 
   // Gets the current workspace
@@ -396,6 +457,42 @@ test("1. login success", async () => {
   await new Promise((r) => setTimeout(r, 500));
 
   expect(loginView.getAuthToken()).toBe("newAuthToken");
+});
+
+test("2. login undefined", async () => {
+  const pageView = new PageViewDummy();
+  const loginView = new LoginViewDummy();
+
+  const testEvent = new CustomEvent("loginEvent", {
+    detail: { username: "undefined" },
+  }) as CustomEvent<LoginEvent>;
+
+  const spy = jest.spyOn(pageView, "displayError");
+
+  login(model, testEvent, ajv, loginView, pageView);
+
+  // Wait .5 second
+  await new Promise((r) => setTimeout(r, 500));
+
+  expect(spy).toBeCalledTimes(1);
+});
+
+test("3. login fetch failed", async () => {
+  const pageView = new PageViewDummy();
+  const loginView = new LoginViewDummy();
+
+  const testEvent = new CustomEvent("loginEvent", {
+    detail: { username: "" },
+  }) as CustomEvent<LoginEvent>;
+
+  const spy = jest.spyOn(pageView, "displayError");
+
+  login(model, testEvent, ajv, loginView, pageView);
+
+  // Wait .5 second
+  await new Promise((r) => setTimeout(r, 500));
+
+  expect(spy).toBeCalledTimes(1);
 });
 
 test("2. login invalid", async () => {
@@ -1117,6 +1214,256 @@ test("5. create channel current workspace not found", async () => {
 
   createChannel(model, testEvent, loginView, pageView, workspaceView, channelView);
 
+  // Wait .5 second
+  await new Promise((r) => setTimeout(r, 500));
+
+  expect(spy).toBeCalledTimes(1);
+});
+
+test("1. get posts success", async () => {
+  let pageView = new PageViewDummy();
+  let workspaceView = new WorkspaceViewDummy();
+  let channelView = new ChannelViewDummy();
+  let postView = new PostViewDummy();
+  let loginView = new LoginViewDummy();
+
+  loginView.updateLogin("zach", "zach");
+
+  const testEvent = new CustomEvent("getPostsEvent", {
+    detail: {  
+      workspace: "dummy",
+      channel: "dummy"
+    },
+  }) as CustomEvent<GetPostsEvent>;
+
+  const spy = jest.spyOn(model, "subscribeCol");
+
+  getPosts(model, testEvent, ajv, loginView, pageView, workspaceView, channelView, postView);
+
+  // Wait .5 second
+  await new Promise((r) => setTimeout(r, 500));
+
+  expect(spy).toBeCalledTimes(1);
+});
+
+test("2. get posts fail", async () => {
+  let pageView = new PageViewDummy();
+  let workspaceView = new WorkspaceViewDummy();
+  let channelView = new ChannelViewDummy();
+  let postView = new PostViewDummy();
+  let loginView = new LoginViewDummy();
+
+  loginView.updateLogin("", "");
+
+  const testEvent = new CustomEvent("getPostsEvent", {
+    detail: {  
+      workspace: "dummy",
+      channel: "dummy"
+    },
+  }) as CustomEvent<GetPostsEvent>;
+
+  const spy = jest.spyOn(pageView, "displayError");
+
+  getPosts(model, testEvent, ajv, loginView, pageView, workspaceView, channelView, postView);
+
+  // Wait .5 second
+  await new Promise((r) => setTimeout(r, 500));
+
+  expect(spy).toBeCalledTimes(2);
+});
+
+test("1. update channels success", async () => {
+  let pageView = new PageViewDummy();
+  let workspaceView = new WorkspaceViewDummy();
+  let channelView = new ChannelViewDummy();
+  let postView = new PostViewDummy();
+  let loginView = new LoginViewDummy();
+
+  loginView.updateLogin("zach", "zach");
+
+  const testEvent = new CustomEvent("updateChannelsEvent", {
+    detail: { currWorkspace: "dummy" }
+  }) as unknown as CustomEvent<UpdateChannelsEvent>;
+
+  const spy = jest.spyOn(channelView, "updateChannels");
+
+  updateChannels(model, testEvent, ajv, loginView, pageView, workspaceView, channelView, postView);
+
+  // Wait .5 second
+  await new Promise((r) => setTimeout(r, 500));
+
+  expect(spy).toBeCalledTimes(1);
+});
+
+test("2. update channels fail", async () => {
+  let pageView = new PageViewDummy();
+  let workspaceView = new WorkspaceViewDummy();
+  let channelView = new ChannelViewDummy();
+  let postView = new PostViewDummy();
+  let loginView = new LoginViewDummy();
+
+  loginView.updateLogin("", "");
+
+  const testEvent = new CustomEvent("updateChannelsEvent", {
+    detail: { currWorkspace: "dummy" }
+  }) as unknown as CustomEvent<UpdateChannelsEvent>;
+
+  const spy = jest.spyOn(pageView, "displayError");
+
+  updateChannels(model, testEvent, ajv, loginView, pageView, workspaceView, channelView, postView);
+
+  // Wait .5 second
+  await new Promise((r) => setTimeout(r, 500));
+
+  expect(spy).toBeCalledTimes(2);
+});
+
+test("1. get workspaces and channels success", async () => {
+  let pageView = new PageViewDummy();
+  let workspaceView = new WorkspaceViewDummy();
+  let channelView = new ChannelViewDummy();
+  let postView = new PostViewDummy();
+  let loginView = new LoginViewDummy();
+
+  loginView.updateLogin("zach", "zach");
+
+  const testEvent = new CustomEvent("createChannelEvent", {
+    detail: {},
+  }) as CustomEvent<CreateChannelEvent>;
+
+  const spy = jest.spyOn(workspaceView, "updateWorkspaces");
+
+  getCurrentWorkspacesAndChannels(model, testEvent, ajv, loginView, pageView, workspaceView, channelView, postView);
+
+  // Wait .5 second
+  await new Promise((r) => setTimeout(r, 500));
+
+  expect(spy).toBeCalledTimes(1);
+});
+
+test("2. get workspaces and channels not array", async () => {
+  let pageView = new PageViewDummy();
+  let workspaceView = new WorkspaceViewDummy();
+  let channelView = new ChannelViewDummy();
+  let postView = new PostViewDummy();
+  let loginView = new LoginViewDummy();
+
+  loginView.updateLogin("not array", "zach");
+
+  const testEvent = new CustomEvent("createChannelEvent", {
+    detail: {},
+  }) as CustomEvent<CreateChannelEvent>;
+
+  const spy = jest.spyOn(pageView, "displayError");
+
+  getCurrentWorkspacesAndChannels(model, testEvent, ajv, loginView, pageView, workspaceView, channelView, postView);
+
+  // Wait .5 second
+  await new Promise((r) => setTimeout(r, 500));
+
+  expect(spy).toBeCalledTimes(1);
+});
+
+test("3. get workspaces and channels invalid", async () => {
+  let pageView = new PageViewDummy();
+  let workspaceView = new WorkspaceViewDummy();
+  let channelView = new ChannelViewDummy();
+  let postView = new PostViewDummy();
+  let loginView = new LoginViewDummy();
+
+  loginView.updateLogin("invalid", "zach");
+
+  const testEvent = new CustomEvent("createChannelEvent", {
+    detail: {},
+  }) as CustomEvent<CreateChannelEvent>;
+
+  const spy = jest.spyOn(pageView, "displayError");
+
+  getCurrentWorkspacesAndChannels(model, testEvent, ajv, loginView, pageView, workspaceView, channelView, postView);
+
+  // Wait .5 second
+  await new Promise((r) => setTimeout(r, 500));
+
+  expect(spy).toBeCalledTimes(1);
+});
+
+test("4. get workspaces and channels col invalid", async () => {
+  let pageView = new PageViewDummy();
+  let workspaceView = new WorkspaceViewDummy();
+  let channelView = new ChannelViewDummy();
+  let postView = new PostViewDummy();
+  let loginView = new LoginViewDummy();
+
+  loginView.updateLogin("col invalid", "zach");
+
+  const testEvent = new CustomEvent("createChannelEvent", {
+    detail: {},
+  }) as CustomEvent<CreateChannelEvent>;
+
+  const spy = jest.spyOn(pageView, "displayError");
+
+  getCurrentWorkspacesAndChannels(model, testEvent, ajv, loginView, pageView, workspaceView, channelView, postView);
+
+  // Wait .5 second
+  await new Promise((r) => setTimeout(r, 500));
+
+  expect(spy).toBeCalledTimes(1);
+});
+
+test("1. logout success", async () => {
+  let pageView = new PageViewDummy();
+  let loginView = new LoginViewDummy();
+
+  loginView.updateLogin("zach", "zach");
+
+  const testEvent = new CustomEvent("createChannelEvent", {
+    detail: {},
+  }) as CustomEvent<LogoutEvent>;
+
+  const spy = jest.spyOn(pageView, "displayError");
+
+  logout(model, testEvent, loginView, pageView);
+
+  // Wait .5 second
+  await new Promise((r) => setTimeout(r, 500));
+
+  expect(spy).toBeCalledTimes(0);
+});
+
+test("2. logout bad request", async () => {
+  let pageView = new PageViewDummy();
+  let loginView = new LoginViewDummy();
+
+  loginView.updateLogin("bad request", "zach");
+
+  const testEvent = new CustomEvent("createChannelEvent", {
+    detail: {},
+  }) as CustomEvent<LogoutEvent>;
+
+  const spy = jest.spyOn(pageView, "displayError");
+
+  logout(model, testEvent, loginView, pageView);
+  
+  // Wait .5 second
+  await new Promise((r) => setTimeout(r, 500));
+
+  expect(spy).toBeCalledTimes(1);
+});
+
+test("3. logout unauth", async () => {
+  let pageView = new PageViewDummy();
+  let loginView = new LoginViewDummy();
+
+  loginView.updateLogin("unauth", "zach");
+
+  const testEvent = new CustomEvent("createChannelEvent", {
+    detail: {},
+  }) as CustomEvent<LogoutEvent>;
+
+  const spy = jest.spyOn(pageView, "displayError");
+
+  logout(model, testEvent, loginView, pageView);
+  
   // Wait .5 second
   await new Promise((r) => setTimeout(r, 500));
 

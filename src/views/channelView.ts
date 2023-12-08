@@ -151,7 +151,7 @@ export class ChannelView {
    * @param selectedWorkspace a Workspace object representing the
    *                          currently selected workspaces
    */
-  updateChannels(selectedWorkspace: Workspace) {
+  updateChannels(selectedWorkspace: Workspace): void {
     slog.info("channelView: updateChannels() beginning");
 
     // Clear the existing content in the channel list.
