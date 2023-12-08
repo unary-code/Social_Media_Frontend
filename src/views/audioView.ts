@@ -1,5 +1,6 @@
 import { slog } from "../slog";
 
+// The view that manages audio.
 export class AudioView {
     private anAudioIsPlaying: boolean;
     private idOfAudioPlaying: string|null;
@@ -24,6 +25,7 @@ export class AudioView {
             return;
         }
 
+        // Handle clicks on the play icon.
         playIcon.addEventListener("click", (ev) => {
             if (this.eleOfAudioPlaying != null && this.idOfAudioPlaying != null) {
                 handleClickOnSongThumbnail(this.eleOfAudioPlaying, this.idOfAudioPlaying);
@@ -32,9 +34,6 @@ export class AudioView {
 
         // Add ability for user to click on Play/Pause Icon, to resume playing
         // or to stop playing the song.
-        
-
-
         const curAudioInfo = document.querySelector("#audio-song-info");
         if (!(curAudioInfo instanceof HTMLElement)) {
             console.log("curAudioInfo is not a HTMLElement");
@@ -51,51 +50,34 @@ export class AudioView {
             } else {
                 if (this.anAudioIsPlaying) {
                     // Need to stop the audio that is currently playing.
-    
-    
                     if (this.idOfAudioPlaying != null) {
-                        // const audioThatIsPlaying = document.querySelector("#" + this.idOfAudioPlaying);
-                        // if (!(audioThatIsPlaying instanceof HTMLAudioElement)) {
-                            // console.log("Element with id: #" + this.idOfAudioPlaying + "is not a HTMLAudioElement.");
-                        // } else {
-                            // An audio *was* playing before the user clicked,
-                            // and a different audio *is* still playing after the user clicked,
-                            // so therefore we should not change the 'this.anAudioIsPlaying'
-                            // property.
-                        
                         if (this.eleOfAudioPlaying != null) {
                             this.eleOfAudioPlaying.pause();
                             this.eleOfAudioPlaying.currentTime = 0;
     
                             curAudio.play();
                             
-                            //  + "-audio"
-                            console.log("curAudioName=", curAudioName);
                             this.idOfAudioPlaying = curAudioName;
                             this.eleOfAudioPlaying = curAudio;
-                            curAudioInfo.innerHTML = "Now playing:" + curAudioName;
-    
+                            curAudioInfo.innerHTML = "Now playing: " + curAudioName;
                         }    
                     }
-    
                 } else {
                     this.anAudioIsPlaying = true;
                     curAudio.play();
 
-                    // + "-audio"
-                    console.log("curAudioName=", curAudioName);
                     this.idOfAudioPlaying = curAudioName;
                     this.eleOfAudioPlaying = curAudio;
                     playIcon.setAttribute("icon", "material-symbols:pause");
     
-                    curAudioInfo.innerHTML = "Now playing:" + curAudioName;
+                    curAudioInfo.innerHTML = "Now playing: " + curAudioName;
                 }
             }
-    
-        
         }
 
+        // Get the audio settings modal.
         const audioSettingsModal = document.getElementById("audio-settings-modal");
+        
         // Confirm that the audio Settings button is the expected type.
         if (!(audioSettingsModal instanceof HTMLDialogElement)) {
             console.log(
@@ -105,32 +87,31 @@ export class AudioView {
             return;
         }
 
+        // Get the other audio elements.
         const audioSettingsGrid = audioSettingsModal.querySelector("#audio-images-grid");
+        const audioThumbnailInput = document.querySelector("#new-audio-thumbnail-input");
+
+        // Confirm that the audio elements are the expected types.
         if (!(audioSettingsGrid instanceof HTMLElement)) {
             return;
         }
 
-        const audioThumbnailInput = document.querySelector("#new-audio-thumbnail-input");
         if (!(audioThumbnailInput instanceof HTMLInputElement)) {
             console.log("audioThumbnailInput is not a HTMLInputElement");
         } else {
-
-        // audio-file-input
-        const audioFileInput = document.querySelector("#audio-file-input");
-        if (!(audioFileInput instanceof HTMLInputElement)) {
-            console.log("audioFileInput is not a HTMLInputElement");
-        } else {
-
-            const newAudioForm = document.querySelector("#new-audio-form");
-            if (!(newAudioForm instanceof HTMLFormElement)) {
-                console.log("newAudioForm is not a HTMLFormElement");
+            const audioFileInput = document.querySelector("#audio-file-input");
+            
+            if (!(audioFileInput instanceof HTMLInputElement)) {
+                console.log("audioFileInput is not a HTMLInputElement");
             } else {
-                console.log("Adds a submit listener to the form");
-
-                newAudioForm.addEventListener("submit", (ev) => {
-                    // Changed function (ev) to (ev) =>
+                const newAudioForm = document.querySelector("#new-audio-form");
+                if (!(newAudioForm instanceof HTMLFormElement)) {
+                    console.log("newAudioForm is not a HTMLFormElement");
+                    return;
+                } else {
+                    // Handle new audio submissions.
+                    newAudioForm.addEventListener("submit", (ev) => {
                     ev.preventDefault();
-                    console.log("RUN newAudioForm submit");
                     if (audioFileInput.files != null && audioThumbnailInput.files != null && audioFileInput.value != "") {
                         console.log("audioFileInput.files is not null");
 
@@ -146,14 +127,9 @@ export class AudioView {
 
                         const newAudioEle = document.createElement("audio");
                         const url = URL.createObjectURL(audioFileInput.files[0]);
-                        // newAudioEle.setAttribute("controls", "");
                         newAudioEle.src = url;
-                        console.log("encodeURI of url is=", encodeURI(url));
 
-                        const encodedURL = encodeURIComponent(url);
-
-                        console.log("encodeURIComponent of url is=", encodeURIComponent(url));
-                        
+                        const encodedURL = encodeURIComponent(url);                        
                         newAudioEle.id = encodedURL+"-audio";
 
                         if (audioThumbnailInput.value != "") {
@@ -184,28 +160,14 @@ export class AudioView {
                             this.idOfAudioPlaying = null;
                         });
 
-
                         newSectionCell.appendChild(newSongTitle);
                         newSectionCell.appendChild(newAudioEle);
-
                         newSectionRow.appendChild(newSectionCell);
-
                         audioSettingsGrid.appendChild(newSectionRow);
                     }
                 });
             }
-
             } // END of else block for (audioFileInput instanceof HTMLInputElement).
- 
-            /*
-            audioFileInput.addEventListener("change", function (ev) {
-                if (this.files != null) {
-                    const url = URL.createObjectURL(this.files[0]);
-                    document.getElementById('track').setAttribute('src', url);   
-                }
-            });
-            */
-          
         }
 
         const audioSettingsButton = document.getElementById("audio-settings-button");
@@ -241,59 +203,9 @@ export class AudioView {
 
             curAudio.addEventListener("ended", () => {
                 playIcon.setAttribute("icon", "mdi:play");
-                curAudioInfo.innerHTML = "Now playing:";
+                curAudioInfo.innerHTML = "Now playing: ";
             });
         }
-
-
-        /*
-        const AUDIO_THUMBNAILS_URLS = ["~/audio_thumbnails/Thunderstorm.webp", "./audio_thumbnails/Purple_Dream.jpeg"];
-        const AUDIO_URLS = ["../src/audios/STORM_Rain.mp3" , "../src/audios/Ghostrifter-Official-Purple-Dream.mp3"]
-        const NUM_ROWS_IN_AUDIO_MODAL = 2;
-        const NUM_COLS_IN_AUDIO_MODAL = 1;
-
-        const audioSettingsGrid = audioSettingsModal.querySelector("#audio-images-grid");
-        if (!(audioSettingsGrid instanceof HTMLElement)) {
-            return;
-        }
-
-        for (let i=0; i<NUM_ROWS_IN_AUDIO_MODAL; i++) {
-            const audioSettingsGridRow = document.createElement("section");
-            audioSettingsGridRow.classList.add("audio-images-grid-row");
-            for (let j=0; j<NUM_COLS_IN_AUDIO_MODAL; j++) {
-                const ind_of_audio_thumbnail = i*NUM_COLS_IN_AUDIO_MODAL + j;
-                const audioSettingsGridCell = document.createElement("section");
-                audioSettingsGridCell.classList.add("audio-images-grid-cell");
-
-                // const audioSettingsGridCellImg = document.createElement("img");
-                const audioSettingsGridCellImg = new Image();
-                audioSettingsGridCellImg.src = AUDIO_THUMBNAILS_URLS[ind_of_audio_thumbnail];
-                // audioSettingsGridCellImg.src = "./audio Purple_Dream.jpeg"
-                // audioSettingsGridCellImg.setAttribute("src", AUDIO_THUMBNAILS_URLS[ind_of_audio_thumbnail]);
-
-                audioSettingsGridCell.appendChild(audioSettingsGridCellImg);
-
-                audioSettingsGridRow.appendChild(audioSettingsGridCell);
-            }
-
-            audioSettingsGrid.appendChild(audioSettingsGridRow);
-        }
-        */
-
-
-        /*
-        const thunderstormImage = audioSettingsModal.querySelector("#Thunderstorm");
-        if (!(thunderstormImage instanceof HTMLImageElement)) {
-        console.log(
-            "thunderstormImage is not a image:",
-            thunderstormImage,
-        );
-        return;
-        }
-
-        thunderstormImage.onclick = () => {console.log("CLICK"); var audio = new Audio("https://bigsoundbank.com/UPLOAD/mp3/0740.mp3");
-        audio.play();};
-        */
 
         const audioCloseButton = audioSettingsModal.querySelector("#audio-close-button");
         if (!(audioCloseButton instanceof HTMLButtonElement)) {
