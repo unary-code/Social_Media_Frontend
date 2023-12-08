@@ -270,9 +270,6 @@ class MessageSection extends HTMLElement {
       event.preventDefault();
       let msgContent = msgInput.value;
 
-
-      
-
       // Send a sendMessageEvent to main to create a post
       const newMessageEvent = new CustomEvent("sendMessageEvent", {
         detail: {
@@ -380,9 +377,10 @@ class MessageSection extends HTMLElement {
 
     let url = prompt("Enter URL:");
 
-    // Sanitize URL!
-
     if (url) {
+      // Escape user input.
+      url = escapeInput(url);
+
       if (!url.startsWith("https://")) {
         url = "https://" + url;
       }
@@ -402,6 +400,8 @@ class MessageSection extends HTMLElement {
 
       textElem.setSelectionRange(cursorPosition, cursorPosition);
       textElem.focus();
+    } else if (url === null) {
+      console.log("insertLink: cancel button was pressed");
     } else {
       console.log("insertLink: no URL was provided");
       this.displayError(`URL is empty`);
@@ -527,7 +527,7 @@ export class PageView {
     }
 
     const refreshButton = document.getElementById(
-      "refreshWorkspacesAndChannels",
+      "refresh-button",
     );
     if (!(refreshButton instanceof HTMLButtonElement)) {
       slog.info("refreshButton is not a button");
@@ -604,9 +604,19 @@ export class PageView {
     const buttonSound = new ButtonSound();
     buttonSound.playSound("https://bigsoundbank.com/UPLOAD/mp3/1616.mp3");
   }
+}
 
-
-
-  
-  
+/**
+ * 
+ */
+export function escapeInput(input: string): string {
+  const sanitizeMap: { [key: string]: string } = {
+    "&": '&amp;',
+    "<": '&lt;',
+    ">": '&gt;',
+    '"': '&quot;',
+    "'": '&#x27;',
+    "/": '&#x2F;',
+  };
+  return input.replace(/[&<>"'/]/ig, (match) => (sanitizeMap[match]));
 }

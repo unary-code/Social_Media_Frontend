@@ -248,8 +248,6 @@ export class WorkspaceView {
 
     // Escape user input.
     const escapedWorkspaceName = escapeInput(newWorkspace.name);
-    console.log("original name:", newWorkspace.name);
-    console.log("escapedWorkspaceName:", escapedWorkspaceName);
 
     newWorkspaceSection.innerHTML =
       `<section class="workspaceNameAndOpenArrowContainer" tabindex="0"><section>` +
@@ -379,7 +377,6 @@ export class WorkspaceView {
       },
     );
 
-    // const deleteCurrentWorkspaceButton = newWorkspaceNameDiv.querySelector(`#` + encodedNewWorkspaceName + `Button`);
     const deleteCurrentWorkspaceButton =
       newWorkspaceSection.querySelector("button");
     if (!(deleteCurrentWorkspaceButton instanceof HTMLButtonElement)) {

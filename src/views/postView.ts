@@ -477,7 +477,7 @@ export class PostView {
     // Get the replying to info container
     const replyToInfo = originalMsgSection.querySelector("#reply-to-info");
     if (!(replyToInfo instanceof HTMLParagraphElement)) {
-      console.log("replyToInfoDiv is not a Paragraph element:", replyToInfo);
+      console.log("replyToInfo is not a Paragraph element:", replyToInfo);
       throw new Error(`postView: Could not find the reply to info text!`);
     }
     
