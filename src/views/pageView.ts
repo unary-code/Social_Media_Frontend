@@ -47,7 +47,7 @@ class MessageSection extends HTMLElement {
     } else {
       this.curMsgSection = msgSectionEle;
     }
-  } // END of MessageSection class' construtor
+  }
 
   connectedCallback(): void {
     this.addListenersForMessageSection();
@@ -59,8 +59,6 @@ class MessageSection extends HTMLElement {
     }
 
     // Get the replying to info container
-
-    // Originally it was document.getElementById("stop-reply-icon")
     const stopReplyButton = this.curMsgSection.querySelector("#stop-reply-icon");
     if (!(stopReplyButton instanceof HTMLElement)) {
       console.log("stopReplyButton is not a element!", stopReplyButton);
@@ -71,34 +69,10 @@ class MessageSection extends HTMLElement {
     stopReplyButton.addEventListener("click", async (event: MouseEvent) => {
       slog.info("MessageSection class: stopReplyButtonListener beginning");
 
-      // // this.remove();
-      // this.updateWhenUnselectPost();
-
-      // Changed from sending a stopReplyEvent to a UpdatePostViewWhenUnselectPostEvent
-
       // Send an event to main to refresh the workspaces and channels
       const newUpdatePostViewWhenUnselectPostEvent = new CustomEvent("updatePostViewWhenUnselectPostEvent", { detail: {} });
       document.dispatchEvent(newUpdatePostViewWhenUnselectPostEvent);
     });
-
-    /*
-    // Added a "click" listener to the stop reply X <iconify> icon.
-    const stopReplyButton = document.getElementById("stop-reply-icon");
-    if (!(stopReplyButton instanceof HTMLElement)) {
-      console.log("stopReplyButton is not a element!", stopReplyButton);
-      return;
-    }
-
-    stopReplyButton.addEventListener("click", async (event: MouseEvent) => {
-      slog.info("pageView: stopReplyButtonListener beginning");
-
-      // Send an event to main to refresh the workspaces and channels
-      const newRefreshEvent = new CustomEvent("stopReplyEvent", { detail: {} });
-      document.dispatchEvent(newRefreshEvent);
-    });
-
-    
-    */
 
     // Get the buttons.
     const boldButton = this.curMsgSection.querySelector("#input-box-bold-button");
@@ -111,7 +85,7 @@ class MessageSection extends HTMLElement {
       "#input-box-celebrate-button",
     );
 
-    // Confirm their types.
+    // Confirm the buttons are the expected types.
     if (!(boldButton instanceof HTMLButtonElement)) {
       slog.info("boldButton is not a button");
       throw new Error("boldButton is not an HTMLButtonElement");
@@ -238,20 +212,22 @@ class MessageSection extends HTMLElement {
       }
     });
 
+    // Get the elements for sending a message.
     const msgSend = this.curMsgSection.querySelector("#send-button");
+    const msgInput = this.curMsgSection.querySelector(".msg-input");
 
+    // Confirm the elements are the expected types.
     if (!(msgSend instanceof HTMLButtonElement)) {
       slog.info("msgSend is not a button element");
       throw new Error("msgSend is not an HTMLButtonElement");
     }
-
-    const msgInput = this.curMsgSection.querySelector(".msg-input");
 
     if (!(msgInput instanceof HTMLTextAreaElement)) {
       slog.info("msgInput is not a TextArea element");
       throw new Error("msgInput is not a TextArea element");
     }
 
+    // Handle clicks on the post message button.
     msgSend.addEventListener("click", async (event: MouseEvent) => {
       event.preventDefault();
       let msgContent = msgInput.value;
@@ -332,7 +308,7 @@ class MessageSection extends HTMLElement {
 
     textElem.setSelectionRange(cursorPosition, cursorPosition);
     textElem.focus();
-  } // END of applyFormatting method.
+  }
 
   /**
    * Inserts a link.
@@ -396,7 +372,6 @@ class MessageSection extends HTMLElement {
     }
   }
 
-  // Function to insert an emoji
   /**
    * Inserts an emoji.
    * 
@@ -435,7 +410,7 @@ class MessageSection extends HTMLElement {
     const cursorPosition = start + newText.length;
     textElem.setSelectionRange(cursorPosition, cursorPosition);
     textElem.focus();
-  } // END of insertEmoji method.
+  }
 
   /**
    * Displays the given error message to the user.
@@ -446,11 +421,14 @@ class MessageSection extends HTMLElement {
     displayError(error);
   }
 
-
+  /**
+   * Makes the Message Component show the "Reply to" element, adds the
+   * replied-to username to the text of the "Reply to" element, and
+   * makes the X icon visible.
+   * 
+   * @param usernameOfPostToReplyTo   the user of the post being replied to
+   */
   updateWhenSelectPost(usernameOfPostToReplyTo: string) {
-    // Make the Message Component show the "Reply to" element,
-    // add the replied-to username to the text of the "Reply to" element,
-    // and make the X icon visible.
     if (this.curMsgSection == null) {
       return;
     }
@@ -468,12 +446,12 @@ class MessageSection extends HTMLElement {
       return;
     }
     stopReplyIcon.style.visibility = "visible";
+  }
 
-  } // END of updateWhenSelectPost method
-
+  /**
+   * Makes the Message Component hide the "Reply to" element and X icon.
+   */
   updateWhenUnselectPost() {
-    // Make the Message Component HIDE the "Reply to" element,
-    // and HIDE the X icon.
     if (this.curMsgSection == null) {
       return;
     }
@@ -530,7 +508,7 @@ export class PageView {
       );
       document.dispatchEvent(newRefreshEvent);
     });
-  } // END of constructor().
+  }
 
   updateMessageSectionWhenSelectPost(usernameOfPostToReplyTo: string) {
     const messageSectionComponent = document.querySelector("message-section");
