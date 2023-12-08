@@ -95,20 +95,12 @@ ul#sidebar-channels-list {
   background-color: #aa0;
 }
 
-.reply-to-info-div {
-  background-color: #770;
-  border-top-right-radius: 15px;
-}
 
 .msg-section-column-2 {
   display: flex;
   flex-direction: column;
   width: 50px;
   background-color: #55f;
-}
-
-.dummy-div {
-  visibility: hidden;
 }
 
 .send-button:hover {
@@ -189,7 +181,7 @@ ul#sidebar-channels-list {
   margin-right: 10px;
 }
 
-.workspaceNameWithDeleteButtonContainer span {
+.workspaceNameWithDeleteButtonContainer section {
   margin-left: 10px;
 }
 
@@ -454,4 +446,16 @@ button.send-button {
 #audio-play-or-pause-icon {
   margin-bottom: 50px;
 
+}
+
+.bottom-sidebar {
+  background-color: #f00;
+  /* background-color: #f0e9df; */
+  height: 120px;
+  /* height: 10px; */
+  /* display: table-row; */
+}
+
+.bottom-sidebar message-component {
+  height: 100%;
 }

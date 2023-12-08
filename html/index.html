@@ -159,83 +159,91 @@
             <ol class="comment-container" id="comment-container"></ol>
           </section>
 
-          <section class="msg-inputs-plus-reply-section">
-            <section
-              class="msg-section-row-1"
-              style="display: flex; align-items: center"
-            >
-              <p
-                class="reply-to-info"
-                id="reply-to-info"
-                style="visibility: hidden"
-              >REPLY TO
-              </p>
-              <iconify-icon
-                icon="ph:x-circle-bold"
-                aria-label="close"
-                id="stop-reply-icon"
-                class="stop-reply-icon"
-                style="font-size: 26px; visibility: hidden; margin-left: 10px;"
-              ></iconify-icon>
-            </section>
-
-            <section class="msg-input-box-toolbar">
-              <button id="input-box-bold-button">
-                <iconify-icon
-                  icon="lucide:bold"
-                  aria-label="bold"
-                ></iconify-icon>
-              </button>
-              <button id="input-box-italic-button">
-                <iconify-icon
-                  icon="lucide:italic"
-                  aria-label="italic"
-                ></iconify-icon>
-              </button>
-              <button id="input-box-link-button">
-                <iconify-icon
-                  icon="lucide:link-2"
-                  aria-label="link"
-                ></iconify-icon>
-              </button>
-              <button id="input-box-smile-button">
-                <iconify-icon
-                  icon="lucide:smile"
-                  aria-label="smile"
-                ></iconify-icon>
-              </button>
-              <button id="input-box-frown-button">
-                <iconify-icon
-                  icon="lucide:frown"
-                  aria-label="frown"
-                ></iconify-icon>
-              </button>
-              <button id="input-box-like-button">
-                <iconify-icon
-                  icon="lucide:thumbs-up"
-                  aria-label="thumbs-up"
-                ></iconify-icon>
-              </button>
-              <button id="input-box-celebrate-button">
-                <iconify-icon
-                  icon="lucide:party-popper"
-                  aria-label="party-popper"
-                ></iconify-icon>
-              </button>
-            </section>
-
-            <section class="msg-section-row-3">
-              <textarea
-                class="msg-input"
-                name="message"
-                placeholder="Type message here..."
-                id="message"
-              ></textarea>
-              <button class="send-button" name="send-button" id="send-button">
-                Post
-              </button>
-            </section>
+          <section class="bottom-sidebar" id="bottom-sidebar">
           </section>
+
+          <template id="original-msg-section-template">
+
+            <section class="msg-inputs-plus-reply-section" id="original-msg-inputs-plus-reply-section">
+              <section
+                class="msg-section-row-1"
+                style="display: flex; align-items: center"
+              >
+                <p
+                  class="reply-to-info"
+                  id="reply-to-info"
+                  style="visibility: hidden"
+                >REPLY TO
+                </p>
+                <iconify-icon
+                  icon="ph:x-circle-bold"
+                  aria-label="close"
+                  id="stop-reply-icon"
+                  class="stop-reply-icon"
+                  style="font-size: 26px; visibility: hidden; margin-left: 10px;"
+                ></iconify-icon>
+              </section>
+
+              
+              <section class="msg-input-box-toolbar">
+                <button id="input-box-bold-button">
+                  <iconify-icon
+                    icon="lucide:bold"
+                    aria-label="bold"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-italic-button">
+                  <iconify-icon
+                    icon="lucide:italic"
+                    aria-label="italic"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-link-button">
+                  <iconify-icon
+                    icon="lucide:link-2"
+                    aria-label="link"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-smile-button">
+                  <iconify-icon
+                    icon="lucide:smile"
+                    aria-label="smile"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-frown-button">
+                  <iconify-icon
+                    icon="lucide:frown"
+                    aria-label="frown"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-like-button">
+                  <iconify-icon
+                    icon="lucide:thumbs-up"
+                    aria-label="thumbs-up"
+                  ></iconify-icon>
+                </button>
+                <button id="input-box-celebrate-button">
+                  <iconify-icon
+                    icon="lucide:party-popper"
+                    aria-label="party-popper"
+                  ></iconify-icon>
+                </button>
+              </section>
+
+              <section class="msg-section-row-3">
+                <textarea
+                  class="msg-input"
+                  name="message"
+                  placeholder="Type message here..."
+                  id="message"
+                ></textarea>
+                <button class="send-button" name="send-button" id="send-button">
+                  Post
+                </button>
+              </section>
+            </section>
+
+          </template>
           
         </section>
       </section>
